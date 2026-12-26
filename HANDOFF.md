@@ -59,7 +59,7 @@ Zie ook testen/TESTERS.md voor de volledige uitnodiging en testen/OBSERVATIE.md 
 
 ## Laatste stand
 
-Fase 1 is klaar. Alle negen taken zijn afgerond. Taak 7 voegde een opslagmodule en "Alles wissen"-knop toe. Taak 8 voegde Signal-groepslinks en uitnodigingslinks met hash-controle toe. Taak 9 maakte de app tweetalig (NL/EN). Zie plan/fase-1.md voor de statustabel.
+Fase 1 is klaar met tien taken. Taak 10 paste de teksten aan: "instaan" is nu duidelijk als nagespeeld, en de app verstuurt nooit zelf geld. Taak 11 (denkronde fase 2) vergeleek drie geheugenplekken; Codex en agy adviseren beide telefoons plus Signal zonder eigen administratie. De SHA-256-controle in uitnodigingslinks is nu beschreven als controle op beschadiging, niet bescherming tegen wijzigen. Zie plan/fase-1.md voor de statustabel.
 
 ## Codex-aanroep
 

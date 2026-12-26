@@ -57,3 +57,5 @@ De link in de definitieve uitnodiging wordt https://systemplot.com.
 | 7 | klaar | codex/opslag | Opslagmodule, review goedgekeurd |
 | 8 | klaar | codex/uitnodiging | Signal-link en hash-controle |
 | 9 | klaar | agy/tweetalig | NL/EN tekstentabel, taalknop |
+| 10 | klaar | codex/eerlijke-teksten | Instaan nagespeeld, app verstuurt geen geld |
+| 11 | klaar | | Denkronde fase 2: beide adviseren telefoons plus Signal |

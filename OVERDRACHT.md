@@ -47,7 +47,7 @@ Ingevuld door de vorige AI, en dus vrij te wijzigen:
 | Sleutel maken (ECDSA P-256, WebCrypto) | Werkt, maar de sleutel wordt nog nergens voor gebruikt |
 | Reservekopie maken en terugzetten | Werkt, onversleuteld |
 | Eigen groep, meerdere kringen, verlaten, wissen | Werkt op één toestel |
-| Uitnodigingscodes | Worden willekeurig gemaakt, maar nergens gecontroleerd |
+| Uitnodigingscodes | Link met SHA-256-controle op beschadiging. Dit is geen bescherming tegen wijzigen; echte bescherming vraagt een handtekening en hoort bij fase 2. |
 | Instaan, ontmoeten, toelaten | Nagespeeld met knoppen in oranje stippelkaders |
 | Berichten | Alleen lokaal, onversleuteld |
 | Betalen | Alleen een notitie, geen wallet |
