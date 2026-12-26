@@ -101,7 +101,15 @@ De hoofdroute, een afwijzing, een eigen groep, wissen en terugzetten zijn één 
 - **Privacywet.** Een schuilnaam is meestal nog een persoonsgegeven onder de AVG. Een groep kan bovendien geloof, gezondheid, politieke opvatting of geaardheid verraden, en daarvoor gelden strengere regels. Laat dit juridisch toetsen vóór een echte proef.
 - **Beloftes in de tekst.** Noem berichten pas versleuteld als ze dat zijn, en noem de app niet anoniem zolang een server of betaling mensen herkenbaar maakt.
 
-## 7. Open besluiten voor de eigenaar
+## 7. Wat Tafel niet bewaart
+
+Dit is een proefversie die alleen op je eigen telefoon draait. Er is geen server.
+
+Tafel bewaart niets buiten je telefoon: geen e-mailadres, telefoonnummer, echte naam of walletadres. De groepen, schuilnamen, berichten en keuzes staan alleen in de browseropslag van je eigen toestel. Niemand anders kan ze zien, ook de eigenaar niet.
+
+Met "Alles wissen" verdwijnt alles definitief. Zonder reservekopie is er geen manier om iets terug te halen.
+
+## 8. Open besluiten voor de eigenaar
 
 1. **Mag de server weten wie voor wie instond?** Advies van de vorige AI: nee, bewaar dat alleen versleuteld op de telefoons van de betrokkenen. Dat is meer werk, maar past bij wat het startscherm belooft.
 2. **Wie beslist er mee in een nieuwe groep met één lid?** Mogelijkheid: de eerste gast wordt door de oprichter alleen toegelaten, en vanaf drie leden gelden twee instemmers.
@@ -112,7 +120,7 @@ De hoofdroute, een afwijzing, een eigen groep, wissen en terugzetten zijn één 
 
 Vul deze antwoorden niet zelf in. Leg ze voor.
 
-## 8. Voorgestelde volgorde
+## 9. Voorgestelde volgorde
 
 **Fase 1: prototype aanscherpen.** Laat enkele mensen het zonder uitleg doorlopen en noteer waar ze aarzelen. Los de gebreken 3 tot en met 6 op. Klaar als een nieuwe tester zonder hulp van het startscherm tot in de kring komt.
 
@@ -122,7 +130,7 @@ Vul deze antwoorden niet zelf in. Leg ze voor.
 
 **Fase 4: betalen.** Pas na besluit 5 en een juridische toets.
 
-## 9. Werkafspraken
+## 10. Werkafspraken
 
 - De eigenaar doet elke `git push` zelf. Bereid commits voor, maar push nooit.
 - Schrijf in het Nederlands: direct en droog, zonder reclametaal en zonder opsommingen met pijltjes.
@@ -130,10 +138,10 @@ Vul deze antwoorden niet zelf in. Leg ze voor.
 - Verzin geen gebruikers, cijfers of testresultaten. Markeer voorbeeldinhoud als proef.
 - Zet geen sleutels, reservekopieën of gegevens van testers in de repo.
 
-## 10. Hosting
+## 11. Hosting
 
 Het plan is GitHub Pages, repo `wiard/tafel`, vanaf `main` en de hoofdmap. Of dat al is ingericht, is bij het schrijven niet bekend. GitHub Pages kan alleen vaste bestanden tonen, dus de server uit fase 2 draait elders.
 
-## 11. Eerste opdracht
+## 12. Eerste opdracht
 
 Lees `index.html` en doorloop de hoofdroute zelf. Controleer hoofdstuk 5 tegen de code. Meld wat afwijkt van dit document, leg de besluiten 1 en 2 voor, en wijzig nog niets voordat die beantwoord zijn.

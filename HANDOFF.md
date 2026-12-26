@@ -27,9 +27,9 @@ De lokale repo is klaar. Om de testversie online te zetten:
 
 ### Stap 2: Uitnodiging naar de eerste tester
 
-Stuur deze tekst naar de eerste tester:
+**Nederlands:**
 
-> Ik werk aan een idee voor een app: Tafel. Die brengt gelijkgestemden bij elkaar, eerst aan tafel, daarna in een kring die langzaam groeit. Er is nu een eerste proefversie en ik ben benieuwd of die voor zichzelf spreekt.
+> Ik werk aan een idee voor een app: Tafel. Die brengt gelijkgestemden bij elkaar, eerst aan tafel, daarna in een kring die langzaam groeit. Dit is een proefversie: je ziet alleen wat op je eigen telefoon staat.
 >
 > Je opent hem gewoon in je browser, zonder account. De groepen en leden zijn verzonnen, en er gaat geen geld om. In de oranje kaders speel je na wat anderen zouden doen.
 >
@@ -40,13 +40,26 @@ Stuur deze tekst naar de eerste tester:
 > 4. Wat miste je?
 > 5. Zou je het een vriend aanraden, en waarom?
 
+**English:**
+
+> I'm working on an idea for an app: Tafel. It brings like-minded people together, first at a table, then in a circle that grows slowly. This is a test version: you only see what's on your own phone.
+>
+> Just open it in your browser, no account needed. The groups and members are made up, and no real money is involved. In the orange boxes you act out what others would do.
+>
+> Open https://systemplot.com and then tell me:
+> 1. Where did you hesitate?
+> 2. What didn't you understand?
+> 3. What would stop you from joining?
+> 4. What did you miss?
+> 5. Would you recommend it to a friend, and why?
+
 Zie ook testen/TESTERS.md voor de volledige uitnodiging en testen/OBSERVATIE.md voor het observatieformulier.
 
 ---
 
 ## Laatste stand
 
-Fase 1 is klaar. Alle zes taken zijn afgerond. Zie plan/fase-1.md voor de statustabel.
+Fase 1 is klaar. Alle negen taken zijn afgerond. Taak 7 voegde een opslagmodule en "Alles wissen"-knop toe. Taak 8 voegde Signal-groepslinks en uitnodigingslinks met hash-controle toe. Taak 9 maakte de app tweetalig (NL/EN). Zie plan/fase-1.md voor de statustabel.
 
 ## Codex-aanroep
 

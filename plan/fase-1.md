@@ -32,6 +32,9 @@ Fase 2 (twee telefoons, server) valt **buiten** dit plan. Besluit 1 wordt hier a
 | 4 | **Besluit 2 verwerken** (lost ook gebrek 5 op): in een groep met minder dan drie leden beslist de oprichter alleen; vanaf drie leden zijn twee instemmers nodig. De proefteksten zeggen dat ook zo, zonder een "tweede lid" dat er nog niet is. | Codex | agy | 1 | doorlopen van een eigen groep tot het derde lid; teksten kloppen in elke stap |
 | 5 | **Testversie en testerspakket.** (a) `README.md` met wat Tafel is, dat het een proef is, en hoe je hem lokaal opent. (b) `testen/TESTERS.md`: een korte uitnodiging in gewone taal, gebaseerd op de tekst van de eigenaar hieronder, plus vijf vragen die de tester na afloop beantwoordt (waar twijfelde je, wat begreep je niet, wat zou je ervan weerhouden mee te doen, wat miste je, zou je het een vriend aanraden). (c) `testen/OBSERVATIE.md`: een formulier voor de eigenaar om per tester te noteren waar die aarzelde. (d) Laat de app bij de eerste start één keer een korte melding tonen dat het een proef is en dat er geen geld om gaat. (e) Leg besluit 1 vast in README.md bij "Wat er nog komt". | agy | Codex | 2, 3, 4 | bestanden aanwezig; melding verschijnt één keer en is weg te klikken; geen beloften die de code niet waarmaakt |
 | 6 | **Afronden.** Statustabel en HANDOFF.md bijwerken. Bovenaan HANDOFF.md een blok "Voor de eigenaar" met de stappen voor B1 (pushen, Pages aanzetten op main/hoofdmap, Enforce HTTPS) en daarna B2 (uitnodiging naar de eerste tester met link https://systemplot.com). | dirigent | | 1 t/m 5 | blok staat bovenaan |
+| 7 | **Opslag.** Alle `localStorage`-toegang via één kleine opslagmodule (lezen, schrijven, wissen). Voeg een knop "Alles wissen" toe met één bevestiging. In BESLUITEN.md bij besluit 1 en 2 toevoegen: "Geldt vanaf de versie met database, nu niet bouwen." | Codex | agy | 6 | alle localStorage-aanroepen lopen via de module; knop werkt met bevestiging |
+| 8 | **Uitnodiging en Signal.** Optioneel veld "Signal-groepslink" bij het maken van een groep (alleen `https://signal.group/` toegestaan). De uitnodigingslink draagt groepsgegevens achter `#` plus SHA-256-hash over canonieke JSON. Bij ongeldige hash: "Deze uitnodiging is gewijzigd" en niets doen. Betalen blijft wallet naar wallet: alleen ingevoerd adres tonen, niets opslaan, nooit zelf versturen. Geen externe verzoeken (controleer met zoeken naar `http` in index.html). | Codex | agy | 7 | hash-controle werkt; geen http-verzoeken in de code |
+| 9 | **Tweetalig.** Alle schermteksten in één tekstentabel, Nederlands en Engels, taal volgens `navigator.language`, NL/EN-knop die keuze onthoudt. Natuurlijk kort Engels. De naam "Tafel" blijft. Test op 360 px breed. | agy | Codex | 8 | beide talen werken; knop onthoudt keuze; layout klopt op 360 px |
 
 ## Tekst van de eigenaar voor de eerste tester (basis voor taak 5b)
 
@@ -51,3 +54,6 @@ De link in de definitieve uitnodiging wordt https://systemplot.com.
 | 4 | klaar | codex/besluit-2 | Proeftekst aangepast voor oprichter alleen |
 | 5 | klaar | agy/testversie | README, testerspakket, proefmelding |
 | 6 | klaar | | Statustabel en HANDOFF.md bijgewerkt |
+| 7 | klaar | codex/opslag | Opslagmodule, review goedgekeurd |
+| 8 | klaar | codex/uitnodiging | Signal-link en hash-controle |
+| 9 | klaar | agy/tweetalig | NL/EN tekstentabel, taalknop |

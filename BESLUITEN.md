@@ -4,8 +4,8 @@ Stand: 26 december 2026. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
 
 ## Genomen
 
-1. **De server weet niet wie voor wie instond.** Die relaties staan alleen versleuteld op de telefoons van de betrokkenen. Dat bepaalt het ontwerp van fase 2: de server geeft alleen versleutelde pakketjes door en kan geen relatiekaart opbouwen.
-2. **In een nieuwe groep beslist de oprichter alleen**, zolang de groep minder dan drie leden heeft. Vanaf drie leden gelden twee instemmers, zoals elders.
+1. **De server weet niet wie voor wie instond.** Die relaties staan alleen versleuteld op de telefoons van de betrokkenen. Dat bepaalt het ontwerp van fase 2: de server geeft alleen versleutelde pakketjes door en kan geen relatiekaart opbouwen. Geldt vanaf de versie met database, nu niet bouwen.
+2. **In een nieuwe groep beslist de oprichter alleen**, zolang de groep minder dan drie leden heeft. Vanaf drie leden gelden twee instemmers, zoals elders. Geldt vanaf de versie met database, nu niet bouwen.
 
 ## Nog open (niet zelf invullen, voorleggen)
 
