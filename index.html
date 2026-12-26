@@ -63,7 +63,7 @@ let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');
 const groepen=()=>st.eigen?[...GR,st.eigen]:GR,G=()=>groepen().find(g=>g.id===st.cur)||GR[0],K=()=>st.k[st.cur];
 const nieuw=g=>({status:g.own?'lid':'kies',slot:1,inv:[],note:'',ok:false,kom:false,betaald:false,msgs:g.own?[]:[{w:g.A,t:'Welkom. Neem gerust iets lekkers mee, zaterdag.'},{w:g.B,t:'Ik ben er een kwartier eerder.'}]});
 const dag=(d,extra=0)=>{const x=new Date();x.setDate(x.getDate()+((d-x.getDay()+7)%7||7)+extra);return x.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})};
-const slots=()=>[[dag(4),'19:30'],[dag(6),'11:00'],[dag(0),'15:00']];
+const slots=()=>{const vandaag=new Date().getDay();return[[4,'19:30'],[6,'11:00'],[0,'15:00']].map(([d,t])=>({dagen:(d-vandaag+7)%7||7,moment:[dag(d),t]})).sort((a,b)=>a.dagen-b.dagen).map(x=>x.moment)};
 const rnd=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(8));const s=[...b].map(x=>a[x%a.length]).join('');return s.slice(0,4)+'-'+s.slice(4)};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Gekopieerd')}catch(e){toast('Kopiëren lukt hier niet. Selecteer de tekst zelf.')}};
 const maakKey=async()=>{const p=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);st.key=await crypto.subtle.exportKey('jwk',p.privateKey);const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(st.key.x+st.key.y)));st.vp=[...h.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/(.{4})(?=.)/g,'$1 ')};
@@ -107,7 +107,7 @@ const check=()=>{const b=$('go');if(!b)return;b.disabled=st.s==='code'?!/^[A-Z0-
 const draw=()=>{if(['home','uitnodigen','betaal','afspraak','wacht','nee'].includes(st.s)&&(!K()))st.s=st.key?'groepen':'start';app.innerHTML=(S[st.s]||S.start)();check();save()};
 const ga=s=>{st.s=s;conf='';draw();scrollTo(0,0)};
 const open=id=>{const g=groepen().find(x=>x.id===id);st.cur=id;st.k[id]??=nieuw(g);const s=st.k[id].status;st.tab='kring';ga(s==='lid'?'home':s==='wacht'?'wacht':'afspraak')};
-const eerste=()=>open(st.eigen&&st.kies.includes('own')?'own':st.kies[0]);
+const eerste=()=>open(st.kies.find(id=>id!=='own'&&st.k[id]?.status!=='lid')||(st.eigen&&st.kies.includes('own')?'own':st.kies[0]));
 const A={
 ga:v=>ga(v),tab:v=>{st.tab=v;ga('home')},conf:v=>{conf=v;draw()},
 zonder:()=>ga('groepen'),proefcode:()=>{st.code=rnd();draw()},
