@@ -7,7 +7,7 @@ Je bent Claude Code en in deze repo de **dirigent**. Je plant, verdeelt, control
 | Wie | Rol | Aanroep |
 |---|---|---|
 | Claude (jij) | Dirigent: opdracht schrijven, beoordelen, testen, samenvoegen | |
-| Codex | Bouwer | `codex exec --full-auto -C <worktree> "<opdracht>"` |
+| Codex | Bouwer | `codex exec --approve-for-me -C <worktree> "<opdracht>"` |
 | agy (Gemini) | Beoordelaar, of bouwer bij teksten en pagina's | `agy --dangerously-skip-permissions -p "<opdracht>"` in de worktree |
 
 ## Werkwijze

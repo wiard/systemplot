@@ -19,8 +19,8 @@ Fase 2 (twee telefoons, server) valt **buiten** dit plan. Besluit 1 wordt hier a
 
 | # | Wanneer | Wat |
 |---|---|---|
-| B1 | Na taak 5 | De eigenaar maakt de repo `wiard/tafel` op GitHub, pusht, en zet GitHub Pages aan. |
-| B2 | Na B1 | De eigenaar stuurt de testlink naar de eerste tester. |
+| B1 | Na taak 5 | De eigenaar zet GitHub Pages aan voor `wiard/systemplot` en zet Enforce HTTPS aan. |
+| B2 | Na B1 | De eigenaar stuurt de testlink (https://systemplot.com) naar de eerste tester. |
 
 ## Taken
 
@@ -31,7 +31,7 @@ Fase 2 (twee telefoons, server) valt **buiten** dit plan. Besluit 1 wordt hier a
 | 3 | **Kleine gebreken** 4 en 6: de drie momenten staan op datumvolgorde; wie met een uitnodiging binnenkomt en ook een eigen groep begint, komt eerst in de kring van de uitnodiging. | Codex | agy | 1 | test per gebrek, plus de hoofdroute zonder fouten |
 | 4 | **Besluit 2 verwerken** (lost ook gebrek 5 op): in een groep met minder dan drie leden beslist de oprichter alleen; vanaf drie leden zijn twee instemmers nodig. De proefteksten zeggen dat ook zo, zonder een "tweede lid" dat er nog niet is. | Codex | agy | 1 | doorlopen van een eigen groep tot het derde lid; teksten kloppen in elke stap |
 | 5 | **Testversie en testerspakket.** (a) `README.md` met wat Tafel is, dat het een proef is, en hoe je hem lokaal opent. (b) `testen/TESTERS.md`: een korte uitnodiging in gewone taal, gebaseerd op de tekst van de eigenaar hieronder, plus vijf vragen die de tester na afloop beantwoordt (waar twijfelde je, wat begreep je niet, wat zou je ervan weerhouden mee te doen, wat miste je, zou je het een vriend aanraden). (c) `testen/OBSERVATIE.md`: een formulier voor de eigenaar om per tester te noteren waar die aarzelde. (d) Laat de app bij de eerste start één keer een korte melding tonen dat het een proef is en dat er geen geld om gaat. (e) Leg besluit 1 vast in README.md bij "Wat er nog komt". | agy | Codex | 2, 3, 4 | bestanden aanwezig; melding verschijnt één keer en is weg te klikken; geen beloften die de code niet waarmaakt |
-| 6 | **Afronden.** Statustabel en HANDOFF.md bijwerken. Bovenaan HANDOFF.md een blok "Voor de eigenaar" met de stappen voor B1 (repo maken, pushen, Pages aanzetten op main, hoofdmap) en daarna B2. | dirigent | | 1 t/m 5 | blok staat bovenaan |
+| 6 | **Afronden.** Statustabel en HANDOFF.md bijwerken. Bovenaan HANDOFF.md een blok "Voor de eigenaar" met de stappen voor B1 (pushen, Pages aanzetten op main/hoofdmap, Enforce HTTPS) en daarna B2 (uitnodiging naar de eerste tester met link https://systemplot.com). | dirigent | | 1 t/m 5 | blok staat bovenaan |
 
 ## Tekst van de eigenaar voor de eerste tester (basis voor taak 5b)
 
@@ -39,13 +39,13 @@ Fase 2 (twee telefoons, server) valt **buiten** dit plan. Besluit 1 wordt hier a
 >
 > Je opent hem gewoon in je browser, zonder account. De groepen en leden zijn verzonnen, en er gaat geen geld om. In de oranje kaders speel je na wat anderen zouden doen.
 
-De link in de definitieve uitnodiging wordt het adres van GitHub Pages, niet een claude.ai-link.
+De link in de definitieve uitnodiging wordt https://systemplot.com.
 
 ## Status
 
 | # | Status | Branch | Opmerking |
 |---|---|---|---|
-| 1 | open | | |
+| 1 | klaar | | Nulmeting in verslagen/1-nulmeting.md |
 | 2 | open | | |
 | 3 | open | | |
 | 4 | open | | |
