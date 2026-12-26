@@ -52,9 +52,9 @@ nav button{font-size:13px;color:var(--mut)}nav svg{display:block;margin:4px auto
 <script>{
 const GR=[['a','◆','Zeezwemmers','Duinroos','Kompas'],['b','☾','Nachtlezers','Lantaarn','Uil'],['c','✿','Moestuin','Klaproos','Spade'],['d','⌘','Makers','Vijl','Passer'],['e','♫','Samen zingen','Merel','Alt'],['f','△','Wandelaars','Veldfles','Heide']].map(([id,sym,naam,A,B])=>({id,sym,naam,A,B}));
 const GASTEN=['Wilg','Anker'],PLEK='Leescafé in de bibliotheek',COINS=['USDC','EURC','DAI'],KEY='tafel-proef-1';
-const leeg=()=>({s:'start',kies:[],eigen:null,oS:'✶',oN:'',code:'',alias:'',sym:'',key:null,vp:'',k:{},cur:null,coin:'USDC',tab:'kring'});
+const leeg=()=>({s:'start',kies:[],eigen:null,oS:'✶',oN:'',code:'',alias:'',sym:'',key:null,vp:'',k:{},cur:null,coin:'USDC',tab:'kring',proef:false});
 let st=leeg(),bk='',wis=false,conf='';
-try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.s&&x.k)st={...leeg(),...x}}catch(e){}
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.s&&x.k)st={...leeg(),proef:true,...x}}catch(e){}
 const app=document.getElementById('app'),$=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const gl=s=>esc(s)+(/^[◆☾✿⌘♫△✶]$/.test(s)?'\uFE0E':'');
@@ -79,7 +79,7 @@ const IC={kring:'<circle cx="9" cy="11" r="5.5"/><circle cx="15" cy="11" r="5.5"
 const nav=()=>`<div class="grow"></div><nav>${Object.keys(IC).map(t=>`<button data-a="tab" data-v="${t}" ${st.tab===t?'aria-current="page"':''}><svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.8">${IC[t]}</svg>${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</nav>`;
 const tafel=(g,k)=>`<div class="card row"><div class="tag" style="text-align:center;border-radius:12px">${dag(6,7).split(' ')[0]}<br><b style="font-size:16px">11:00</b></div><div class="f"><b>Kringtafel</b><br><small>${PLEK} · ${(g.own?0:6)+k.inv.filter(i=>i.st==='lid').length+(k.kom?1:0)} komen</small></div><button data-a="kom" aria-pressed="${k.kom}" style="color:var(--gt);font-weight:600">${k.kom?'✓ Ik kom':'Ik kom'}</button></div>`;
 const S={
-start:()=>`<div class="row" style="gap:10px;margin-top:14px">${ringen}<b style="font:700 22px 'Space Grotesk'">Tafel</b></div><div class="dots"><i style="width:88px;height:88px;background:var(--g)"></i><i style="width:58px;height:58px;background:var(--ol)"></i><i style="width:38px;height:38px;background:var(--sage)"></i><i style="width:25px;height:25px;background:var(--ol);opacity:.5"></i></div>
+start:()=>`<div class="row" style="gap:10px;margin-top:14px">${ringen}<b style="font:700 22px 'Space Grotesk'">Tafel</b></div>${st.proef?'':`<div id="proefmelding" class="card soft" role="note" style="margin:16px 0 0"><p style="color:var(--ink);margin-bottom:12px">Dit is een proef. De groepen en leden zijn verzonnen, er gaat geen geld om.</p><button class="sec" style="min-height:46px;margin:0;background:var(--card)" data-a="proefok">Begrepen</button></div>`}<div class="dots"><i style="width:88px;height:88px;background:var(--g)"></i><i style="width:58px;height:58px;background:var(--ol)"></i><i style="width:38px;height:38px;background:var(--sage)"></i><i style="width:25px;height:25px;background:var(--ol);opacity:.5"></i></div>
 <h1 style="font-size:38px">Ontmoet mensen die hetzelfde willen.</h1><p>Tafel brengt gelijkgestemden bij elkaar, eerst met z'n tweeën aan tafel, daarna in een kring die langzaam groeit. Je doet alleen mee als je dat zelf wilt.</p>
 <ul>${['Jij bepaalt wat je deelt','Twee leden staan voor je in','Je ontmoet elkaar echt, aan tafel'].map((t,i)=>`<li><span class="tag" style="padding:3px 9px;margin-right:10px">${i+1}</span>${t}</li>`).join('')}</ul><div class="grow"></div>
 <button class="pri" data-a="ga" data-v="code">Ik heb een uitnodiging</button><button class="sec" data-a="zonder">Aanmelden zonder uitnodiging</button><button class="lnk" data-a="ga" data-v="herstel">Ik heb een reservekopie</button><p style="text-align:center;font-size:13px;margin:6px 0 0">Geen echte naam nodig. Je kunt alles op elk moment wissen.<br>Proefversie: groepen en leden zijn voorbeelden.</p>`,
@@ -109,7 +109,7 @@ const ga=s=>{st.s=s;conf='';draw();scrollTo(0,0)};
 const open=id=>{const g=groepen().find(x=>x.id===id);st.cur=id;st.k[id]??=nieuw(g);const s=st.k[id].status;st.tab='kring';ga(s==='lid'?'home':s==='wacht'?'wacht':'afspraak')};
 const eerste=()=>open(st.kies.find(id=>id!=='own'&&st.k[id]?.status!=='lid')||(st.eigen&&st.kies.includes('own')?'own':st.kies[0]));
 const A={
-ga:v=>ga(v),tab:v=>{st.tab=v;ga('home')},conf:v=>{conf=v;draw()},
+ga:v=>ga(v),tab:v=>{st.tab=v;ga('home')},conf:v=>{conf=v;draw()},proefok:()=>{st.proef=true;draw()},
 zonder:()=>ga('groepen'),proefcode:()=>{st.code=rnd();draw()},
 metcode:()=>{if(!st.kies.includes('a'))st.kies.unshift('a');toast('Uitnodiging voor Zeezwemmers');ga('groepen')},
 kies:v=>{st.kies=st.kies.includes(v)?st.kies.filter(x=>x!==v):[...st.kies,v];draw()},
@@ -117,7 +117,7 @@ maak:()=>{const n=st.oN.trim(),s=st.oS.trim();if(!n||!s)return toast('Geef je gr
 naarnaam:()=>st.key?eerste():ga('naam'),
 sleutel:async()=>{st.sym=st.sym.trim()||'☾';st.alias=st.alias.trim();try{if(!st.key)await maakKey()}catch(e){return toast('Deze browser kan geen sleutel maken')}bk=backup();ga('kopie')},
 kopieer:()=>copy(bk),toonkopie:()=>{bk=backup();ga('kopie')},bewaard:()=>{bk='';K()?ga(K().status==='lid'?'home':'afspraak'):eerste()},
-herstel:()=>{try{const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($('kopie').value.trim()),c=>c.charCodeAt(0))));if(!x.key||!x.k||!Array.isArray(x.kies))throw 0;st={...leeg(),...x};toast('Welkom terug, '+st.alias);K()?open(st.cur):eerste()}catch(e){toast('Dit is geen geldige reservekopie')}},
+herstel:()=>{try{const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($('kopie').value.trim()),c=>c.charCodeAt(0))));if(!x.key||!x.k||!Array.isArray(x.kies))throw 0;st={...leeg(),proef:true,...x};toast('Welkom terug, '+st.alias);K()?open(st.cur):eerste()}catch(e){toast('Dit is geen geldige reservekopie')}},
 slot:v=>{K().slot=+v;draw()},bevestig:()=>{K().status='wacht';K().moment=slots()[K().slot];ga('wacht')},
 klik:v=>{if(v==='ja'){K().status='lid';st.tab='kring';ga('home');toast('Je bent welkom')}else{st.kies=st.kies.filter(x=>x!==st.cur);K().status='nee';ga('nee');delete st.k[st.cur];save()}},
 kom:()=>{K().kom=!K().kom;draw()},
