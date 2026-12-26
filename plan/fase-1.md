@@ -46,8 +46,8 @@ De link in de definitieve uitnodiging wordt https://systemplot.com.
 | # | Status | Branch | Opmerking |
 |---|---|---|---|
 | 1 | klaar | | Nulmeting in verslagen/1-nulmeting.md |
-| 2 | open | | |
-| 3 | open | | |
-| 4 | open | | |
-| 5 | open | | |
-| 6 | open | | |
+| 2 | klaar | codex/lettertypen | Fonts lokaal, review goedgekeurd na fix copyright URL |
+| 3 | klaar | codex/kleine-gebreken | Momenten gesorteerd, uitnodiging voorrang |
+| 4 | klaar | codex/besluit-2 | Proeftekst aangepast voor oprichter alleen |
+| 5 | klaar | agy/testversie | README, testerspakket, proefmelding |
+| 6 | klaar | | Statustabel en HANDOFF.md bijgewerkt |
