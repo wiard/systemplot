@@ -59,6 +59,9 @@ nav button{font-size:13px;color:var(--mut)}nav svg{display:block;margin:4px auto
 <script>{
 const L={
 nl:{
+afsprakenLabel:"Kringafspraken (optioneel)",
+kringWelkom:"Welkom. Je beslist aan tafel wat je met elkaar deelt. Wie wie uitnodigde of instemde wordt niet bewaard.",
+kringZonderDossier:"Een kring zonder relatiedossier.",
 reserveWachtzin:'Reservewachtzin (minstens 12 tekens)',reserveMaak:'Maak versleuteld bestand',reserveDownload:'Download reservekopie (.tafel)',reserveFout:'Reservekopie maken lukt niet. Probeer opnieuw.',herstelFout:'Herstellen lukt niet. Controleer het bestand en de reservewachtzin; controleer ook de lokale opslag.',reserveKlaar:'Het versleutelde bestand staat klaar. Download het en bewaar het zelf.',
 slotTitel:'Open je Tafel.',slotNieuw:'Bescherm je Tafel.',slotTekst:'Vul je wachtzin in om de gegevens op dit toestel te openen.',slotNieuwTekst:'Kies een wachtzin van minstens 12 tekens. Hiermee versleutelt Tafel de gegevens op dit toestel.',wachtzin:'Wachtzin',wachtzinHerhaal:'Herhaal je wachtzin',slotOpen:'Open Tafel',slotMaak:'Versleutel en ga verder',slotBezig:'Even geduld…',slotBewaar:'Onthoud je wachtzin. Tafel bewaart hem niet en kan hem niet herstellen. Na herladen vul je hem opnieuw in.',slotKort:'Gebruik minstens 12 tekens.',slotVerschil:'De wachtzinnen zijn niet gelijk.',slotMislukt:'Openen lukt niet. Controleer je wachtzin. De opslag kan ook beschadigd of niet beschikbaar zijn.',slotCrypto:'Versleuteling is hier niet beschikbaar. Open Tafel via HTTPS of localhost.',opslagNietBeschikbaar:'Opslaan lukt niet. Controleer of je browser lokale opslag toestaat en probeer opnieuw.',opslagFout:'Wijzigingen zijn niet opgeslagen. Controleer de beschikbare browseropslag en probeer opnieuw.',
 locale:'nl-NL',taal:'Taal',taalNaam:'Nederlands',taalWissel:'Wissel taal naar Engels',
@@ -67,16 +70,16 @@ gasten:['Wilg','Anker'],plek:'Leescafé in de bibliotheek',lidA:'Een lid',lidB:'
 msg1:'Welkom. Neem gerust iets lekkers mee, zaterdag.',msg2:'Ik ben er een kwartier eerder.',
 gekopieerd:'Gekopieerd',kopieFout:'Kopiëren lukt hier niet. Selecteer de tekst zelf.',
 uitGewijzigd:'Deze uitnodiging is gewijzigd',terug:'Terug',stap:'Stap {n} van 3',
-welkomIn:'Welkom in',kring:'Kring',netLabel:'Jouw plek in de kring',
+welkomIn:'Welkom in',kring:'Kring',
 tabs:{kring:'Kring',tafels:'Tafels',berichten:'Berichten',ik:'Ik'},
-kringtafel:'Kringtafel',komen:'{plek} · {n} komen',ikKomJa:'✓ Ik kom',ikKom:'Ik kom',
+kringtafel:'Kringtafel',
 proefTekst:'Dit is een proef. De groepen en leden zijn verzonnen, er gaat geen geld om.',begrepen:'Begrepen',
 welkom:'Ontmoet mensen die hetzelfde willen.',
 intro:'Tafel brengt gelijkgestemden bij elkaar, eerst met z\'n tweeën aan tafel, daarna in een kring die langzaam groeit. Je doet alleen mee als je dat zelf wilt.',
-punten:['Jij bepaalt wat je deelt','Twee leden staan voor je in (nagespeeld)','Je ontmoet elkaar echt, aan tafel'],
+punten:["Jij bepaalt wat je deelt", "Je beslist samen aan tafel (nagespeeld)", "Geen dossier over wie wie binnenbracht"],
 hebUitnodiging:'Ik heb een uitnodiging',zonderUitnodiging:'Aanmelden zonder uitnodiging',hebKopie:'Ik heb een reservekopie',
 startVoet1:'Geen echte naam nodig. Je kunt alles op elk moment wissen.',startVoet2:'Proefversie: groepen en leden zijn voorbeelden.',
-codeTitel:'Wie nodigt je uit?',codeTekst:'Vul de code in die je persoonlijk hebt gekregen. De code hoort bij één kring en bij degene die voor je instaat.',
+codeTitel:"Een uitnodiging voor de kring",codeTekst:"Vul de code in die je persoonlijk hebt gekregen. Tafel bewaart niet van wie je die kreeg.",
 codeLabel:'Uitnodigingscode',codeProef:'Proef: elke code van acht tekens opent hier de kring Zeezwemmers.',codeProefKnop:'Vul een proefcode in',verder:'Verder',
 herstelTitel:'Zet je account terug.',herstelTekst:'Kies je .tafel-bestand en vul de bijbehorende reservewachtzin in. Herstel vervangt de gegevens op dit toestel. De wachtzin voor dit toestel blijft gelden.',
 kopieLabel:'Reservekopie',herstelKnop:'Zet terug',
@@ -91,36 +94,36 @@ naamPunten:['Geen e-mail, telefoonnummer of echte naam','Je sleutel staat alleen
 naamWarn:'Kwijt is kwijt: zonder reservekopie van je sleutel kan niemand je account terughalen.',maakKopieVerder:'Maak reservekopie en ga verder',
 kopieTitel:'Bewaar je sleutel.',kopieTekst:'Bewaar het versleutelde bestand en onthoud de aparte reservewachtzin. Beide zijn nodig voor herstel. Tafel bewaart deze wachtzin niet.',
 vingerafdruk:'Vingerafdruk',kopieer:'Kopieer',bewaardKnop:'Ik heb hem bewaard',
-afspraakTitel:'Twee leden willen je ontmoeten.',voorKring:'Voor de kring {naam}.',staatIn:'Staat voor je in',
+afspraakTitel:'Twee leden willen je ontmoeten.',voorKring:'Voor de kring {naam}.',staatIn:"Voorbeeldschuilnaam",
 kiesMoment:'Kies een moment',plekHint:'Altijd een openbare plek, nooit bij iemand thuis',
-aanTafelTitel:'Aan tafel bespreken jullie',aanTafelTekst:'Waar de kring voor staat, de afspraken van de kring, en of het van beide kanten klikt. Daarna beslissen de twee leden samen of je welkom bent.',
+aanTafelTitel:'Aan tafel bespreken jullie',aanTafelTekst:"Bespreek de kringafspraken en of het van beide kanten klikt. Je beslist samen aan tafel. Tafel bewaart niet wie instemde of voor wie instond.",
 bevestigKnop:'Afspraak bevestigen',
 gastTag:'Gast',wachtTitel:'Tot aan tafel.',wachtPlek:'{plek}, met {a} en {b}',
-wachtTekst:'Tot die tijd zie je nog niets van de kring, en de kring alleen je schuilnaam.',anderMoment:'Ander moment kiezen',
+wachtTekst:'Dit is een lokale proef. Je afspraak wordt niet naar anderen verstuurd.',anderMoment:'Ander moment kiezen',
 wachtProefTitel:'Proef: de tafel is geweest',wachtProefTekst:'Beide kanten beslissen. Eén nee is genoeg.',
 klikJa:'Het klikte van beide kanten',klikNee:'Voor mij niet',klikZij:'De leden zeggen nee',
-neeTitel:'Dan niet deze kring.',neeTekst:'Er wordt niet verteld wie nee zei of waarom. Je aanmelding bij {naam} is gewist; je schuilnaam en sleutel blijven van jou.',
+neeTitel:'Dan niet deze kring.',neeTekst:'Er wordt niet verteld wie nee zei of waarom. Je aanmelding is gewist; je schuilnaam en sleutel blijven van jou.',
 andereGroep:'Kies een andere groep',
-uitTitel:'Wie neem jij mee aan tafel?',uitTekst:'Je mag twee mensen uitnodigen. Kies mensen voor wie je durft in te staan: jouw schuilnaam komt bij hun toelating te staan.',
-uitLabel:'Uitnodiging {n}',isLid:'Is lid',
-uitHint:'Deel de uitnodigingslink zelf, persoonlijk. Tafel kent geen namen of telefoonnummers.',
-uitProefTitel:'Proef: je gast is aan tafel geweest',uitProefAlleen:'Jij besliste alleen, want de kring heeft nog geen drie leden.',
-uitProefSamen:'Jij en een ander lid zeiden allebei ja.',laatGroeien:'Laat de kring groeien',
-plekkenVolTitel:'Je twee plekken zijn vol',plekkenVolTekst:'Zij mogen nu elk zelf twee mensen meenemen.',terugKring:'Terug naar de kring',
-berichtjeLabel:'Persoonlijk berichtje',berichtjePh:'Waarom denk je dat hij of zij bij ons past?',
-staInCheck:'Ik sta in voor deze mensen en ga zelf met ze aan tafel.',maakUit:'Maak uitnodigingen',
+uitTitel:'Wie neem jij mee aan tafel?',uitTekst:"Maak twee proefuitnodigingen om persoonlijk te delen. Tafel bewaart geen koppeling tussen jou en de ontvangers.",
+uitLabel:'Uitnodiging {n}',
+uitHint:"De codes blijven alleen op dit scherm tot je de kring wisselt of de app herlaadt. De proeflink bevat leesbare kringgegevens; overdracht zonder leesbare gegevens volgt in taak 5.",
+
+
+terugKring:'Terug naar de kring',
+
+maakUit:'Maak uitnodigingen',
 betaalTitel:'Bijdrage kringtafel',aanLabel:'Aan',jezelfEerste:'Jezelf, als eerste lid',penningmeester:'{b}, penningmeester',
 betalenMet:'Betalen met',geldTitel:'Tafel raakt je geld nooit aan',
-geldTekst:'Je betaalt rechtstreeks vanuit je eigen wallet aan de ander. Tafel noteert alleen dat het gebeurd is. De app verstuurt nooit zelf geld.',
+geldTekst:"Je betaalt zelf rechtstreeks aan de ander. Tafel bewaart geen betaalbevestiging en verstuurt nooit zelf geld.",
 betaalProef:'Proef: bedrag en munten zijn voorbeelden. Er is nog geen wallet gekoppeld, er beweegt geen geld.',
-genoteerdBedrag:'Genoteerd: {bedrag} {munt}',maakOngedaan:'Maak ongedaan',ikHebBetaald:'Ik heb betaald',
-lidTag:'Lid',jijEerste:'Jij bent de eerste. De kring begint met de mensen die jij uitnodigt.',
-stondenIn:'{a} en {b} stonden voor jou in.',openPlekken:' De twee open plekken zijn voor de mensen die jij uitnodigt.',
-kwamVia1:' {namen} kwam via jou.',kwamViaN:' {namen} kwamen via jou.',
-bekijkUit:'Bekijk je uitnodigingen',nodigTwee:'Nodig twee mensen uit',bijdrageBetalen:'Bijdrage kringtafel betalen',
-komendeTafel:'Komende tafel',bijdragen:'Bijdragen',jijAan:'Jij aan {b}',
-bijdrageGenoteerd:'{bedrag} {munt} · genoteerd',bijdrageOpen:'{bedrag} · open',betaaldTag:'Betaald',betaalKnop:'Betaal',
-geweest:'Geweest',kennismaking:'Kennismaking',metPlek:'Met {a} en {b} · {plek}',
+
+lidTag:'Lid',
+
+
+nodigTwee:'Nodig twee mensen uit',bijdrageBetalen:'Bijdrage kringtafel betalen',
+komendeTafel:'Komende tafel',
+
+
 geenBerichten:'Nog geen berichten.',berichtLabel:'Bericht',berichtPh:'Bericht aan de kring',stuur:'Stuur',
 berichtenProef:'Proef: berichten blijven op dit toestel.',
 jouwAlias:'Jouw schuilnaam',sleutelVp:'Vingerafdruk van je sleutel',maakKopie:'Reservekopie maken',
@@ -134,10 +137,13 @@ groepFout:'Geef je groep een symbool en een naam',groepToegevoegd:'{naam} staat 
 sleutelFout:'Deze browser kan geen sleutel maken',welkomTerug:'Welkom terug, {naam}',
 kopieOngeldig:'Dit is geen geldige reservekopie',welkomToast:'Je bent welkom',
 uitKlaar:'Klaar. Kopieer en deel elke uitnodigingslink zelf.',uitDeelTekst:'Uitnodiging voor Tafel: {link}',
-uitLinkFout:'Deze browser kan geen uitnodigingslink maken',hoortBij:'{naam} hoort bij de kring',
+uitLinkFout:'Deze browser kan geen uitnodigingslink maken',
 genoteerd:'Genoteerd',gewist:'Alles is gewist'
 },
 en:{
+afsprakenLabel:"Circle ground rules (optional)",
+kringWelkom:"Welcome. Decide at the table what to share. Who invited whom or agreed is not stored.",
+kringZonderDossier:"A circle without a relationship record.",
 reserveWachtzin:'Backup passphrase (at least 12 characters)',reserveMaak:'Create encrypted file',reserveDownload:'Download backup (.tafel)',reserveFout:'Could not create a backup. Try again.',herstelFout:'Could not restore. Check the file and backup passphrase; also check local storage.',reserveKlaar:'The encrypted file is ready. Download it and keep it yourself.',
 slotTitel:'Open your Tafel.',slotNieuw:'Protect your Tafel.',slotTekst:'Enter your passphrase to open the data on this device.',slotNieuwTekst:'Choose a passphrase of at least 12 characters. Tafel uses it to encrypt the data on this device.',wachtzin:'Passphrase',wachtzinHerhaal:'Repeat your passphrase',slotOpen:'Open Tafel',slotMaak:'Encrypt and continue',slotBezig:'Please wait…',slotBewaar:'Remember your passphrase. Tafel does not store it and cannot recover it. Enter it again after reloading.',slotKort:'Use at least 12 characters.',slotVerschil:'The passphrases do not match.',slotMislukt:'Cannot open the data. Check your passphrase. Storage may also be damaged or unavailable.',slotCrypto:'Encryption is unavailable here. Open Tafel using HTTPS or localhost.',opslagNietBeschikbaar:'Cannot save. Check that your browser allows local storage and try again.',opslagFout:'Changes were not saved. Check available browser storage and try again.',
 locale:'en-GB',taal:'Language',taalNaam:'English',taalWissel:'Switch language to Dutch',
@@ -146,16 +152,16 @@ gasten:['Willow','Anchor'],plek:'Reading café at the library',lidA:'A member',l
 msg1:'Welcome. Feel free to bring something tasty on Saturday.',msg2:'I\'ll be there fifteen minutes early.',
 gekopieerd:'Copied',kopieFout:'Copying failed here. Select the text yourself.',
 uitGewijzigd:'This invite was altered',terug:'Back',stap:'Step {n} of 3',
-welkomIn:'Welcome to',kring:'Circle',netLabel:'Your place in the circle',
+welkomIn:'Welcome to',kring:'Circle',
 tabs:{kring:'Circle',tafels:'Tables',berichten:'Messages',ik:'Me'},
-kringtafel:'Circle table',komen:'{plek} · {n} going',ikKomJa:'✓ Going',ikKom:'I\'m in',
+kringtafel:'Circle table',
 proefTekst:'This is a demo. Groups and members are fictional, and no money moves.',begrepen:'Got it',
 welkom:'Meet people who want the same.',
 intro:'Tafel brings like-minded people together, first at a table with two members, then in a circle that grows slowly. You only join when you want to.',
-punten:['You decide what you share','Two members vouch for you (simulated)','You meet in person, at a table'],
+punten:["You decide what you share", "You decide together at the table (simulated)", "No record of who brought whom"],
 hebUitnodiging:'I have an invite',zonderUitnodiging:'Sign up without an invite',hebKopie:'I have a backup',
 startVoet1:'No real name needed. You can wipe everything anytime.',startVoet2:'Demo version: groups and members are examples.',
-codeTitel:'Who invited you?',codeTekst:'Enter the code you received in person. It belongs to one circle and the person vouching for you.',
+codeTitel:"An invitation to the circle",codeTekst:"Enter the code you received in person. Tafel does not store who gave it to you.",
 codeLabel:'Invite code',codeProef:'Demo: any eight-character code opens the Sea swimmers circle here.',codeProefKnop:'Fill in a demo code',verder:'Continue',
 herstelTitel:'Restore your account.',herstelTekst:'Choose your .tafel file and enter its backup passphrase. Restoring replaces the data on this device. This device’s storage passphrase stays the same.',
 kopieLabel:'Backup',herstelKnop:'Restore',
@@ -170,36 +176,36 @@ naamPunten:['No email, phone number, or real name','Your key only lives on this 
 naamWarn:'Lost is lost: without a backup of your key, no one can recover your account.',maakKopieVerder:'Create backup and continue',
 kopieTitel:'Save your key.',kopieTekst:'Keep the encrypted file and remember its separate backup passphrase. You need both to restore. Tafel does not save this passphrase.',
 vingerafdruk:'Fingerprint',kopieer:'Copy',bewaardKnop:'I saved it',
-afspraakTitel:'Two members want to meet you.',voorKring:'For the {naam} circle.',staatIn:'Vouches for you',
+afspraakTitel:'Two members want to meet you.',voorKring:'For the {naam} circle.',staatIn:"Demo alias",
 kiesMoment:'Pick a time',plekHint:'Always a public place, never at someone\'s home',
-aanTafelTitel:'At the table you\'ll talk about',aanTafelTekst:'What the circle stands for, its ground rules, and whether it clicks both ways. Then both members decide together if you\'re welcome.',
+aanTafelTitel:'At the table you\'ll talk about',aanTafelTekst:"Discuss the circle’s ground rules and whether it clicks both ways. Decide together at the table. Tafel does not store who agreed or vouched for whom.",
 bevestigKnop:'Confirm meetup',
 gastTag:'Guest',wachtTitel:'See you at the table.',wachtPlek:'{plek}, with {a} and {b}',
-wachtTekst:'Until then, you won\'t see the circle, and they only see your alias.',anderMoment:'Pick another time',
+wachtTekst:'This is a local demo. Your meetup is not sent to anyone.',anderMoment:'Pick another time',
 wachtProefTitel:'Demo: the meetup happened',wachtProefTekst:'Both sides decide. One no is enough.',
 klikJa:'It clicked both ways',klikNee:'Not for me',klikZij:'The members say no',
-neeTitel:'Not this circle.',neeTekst:'Nobody is told who said no or why. Your request for {naam} was cleared; your alias and key stay yours.',
+neeTitel:'Not this circle.',neeTekst:'Nobody is told who said no or why. Your request was cleared; your alias and key stay yours.',
 andereGroep:'Pick another group',
-uitTitel:'Who will you bring to the table?',uitTekst:'You can invite two people. Pick people you\'d vouch for: your alias appears on their entry.',
-uitLabel:'Invite {n}',isLid:'Member',
-uitHint:'Share each invite link yourself, in person. Tafel knows no names or phone numbers.',
-uitProefTitel:'Demo: your guest met at the table',uitProefAlleen:'You decided alone, since the circle has fewer than three members.',
-uitProefSamen:'You and another member both said yes.',laatGroeien:'Grow the circle',
-plekkenVolTitel:'Your two spots are filled',plekkenVolTekst:'They can now each bring two people of their own.',terugKring:'Back to the circle',
-berichtjeLabel:'Personal note',berichtjePh:'Why do you think they\'d fit in?',
-staInCheck:'I vouch for these people and will meet them at the table myself.',maakUit:'Create invites',
+uitTitel:'Who will you bring to the table?',uitTekst:"Create two demo invites to share in person. Tafel does not store a connection between you and the recipients.",
+uitLabel:'Invite {n}',
+uitHint:"Codes stay on this screen until you switch circles or reload. The demo link contains readable circle data; transfer without readable data follows in task 5.",
+
+
+terugKring:'Back to the circle',
+
+maakUit:'Create invites',
 betaalTitel:'Circle table contribution',aanLabel:'To',jezelfEerste:'Yourself, as first member',penningmeester:'{b}, treasurer',
 betalenMet:'Pay with',geldTitel:'Tafel never touches your money',
-geldTekst:'You pay directly from your own wallet to the other person. Tafel only records that it happened. The app never sends money itself.',
+geldTekst:"You pay the other person directly. Tafel stores no payment confirmation and never sends money itself.",
 betaalProef:'Demo: amount and coins are examples. No wallet is linked yet, and no money moves.',
-genoteerdBedrag:'Recorded: {bedrag} {munt}',maakOngedaan:'Undo',ikHebBetaald:'I\'ve paid',
-lidTag:'Member',jijEerste:'You\'re the first. The circle begins with the people you invite.',
-stondenIn:'{a} and {b} vouched for you.',openPlekken:' The two open spots are for the people you invite.',
-kwamVia1:' {namen} joined through you.',kwamViaN:' {namen} joined through you.',
-bekijkUit:'View your invites',nodigTwee:'Invite two people',bijdrageBetalen:'Pay table contribution',
-komendeTafel:'Upcoming table',bijdragen:'Contributions',jijAan:'You to {b}',
-bijdrageGenoteerd:'{bedrag} {munt} · recorded',bijdrageOpen:'{bedrag} · open',betaaldTag:'Paid',betaalKnop:'Pay',
-geweest:'Past',kennismaking:'First meetup',metPlek:'With {a} and {b} · {plek}',
+
+lidTag:'Member',
+
+
+nodigTwee:'Invite two people',bijdrageBetalen:'Pay table contribution',
+komendeTafel:'Upcoming table',
+
+
 geenBerichten:'No messages yet.',berichtLabel:'Message',berichtPh:'Message the circle',stuur:'Send',
 berichtenProef:'Demo: messages stay on this device.',
 jouwAlias:'Your alias',sleutelVp:'Key fingerprint',maakKopie:'Create backup',
@@ -213,13 +219,13 @@ groepFout:'Give your group a symbol and a name',groepToegevoegd:'{naam} added',
 sleutelFout:'This browser cannot create a key',welkomTerug:'Welcome back, {naam}',
 kopieOngeldig:'This is not a valid backup',welkomToast:'Welcome in',
 uitKlaar:'Done. Copy and share each invite link yourself.',uitDeelTekst:'Invite to Tafel: {link}',
-uitLinkFout:'This browser cannot create an invite link',hoortBij:'{naam} joined the circle',
+uitLinkFout:'This browser cannot create an invite link',
 genoteerd:'Recorded',gewist:'Everything wiped'
 }
 };
 const GR_SYM={a:'◆',b:'☾',c:'✿',d:'⌘',e:'♫',f:'△'},COINS=['USDC','EURC','DAI'],KEY='tafel-opslag-2';
 const initTaal=()=>(navigator.language||'').toLowerCase().startsWith('nl')?'nl':'en';
-const leeg=()=>({s:'start',taal:initTaal(),kies:[],eigen:null,oS:'✶',oN:'',oSimplex:'',uitnodiging:null,code:'',alias:'',sym:'',key:null,vp:'',k:{},cur:null,coin:'USDC',tab:'kring',proef:false});
+const leeg=()=>({s:'start',taal:initTaal(),kies:[],eigen:null,versie:4,alias:'',sym:'',key:null,vp:'',k:{},cur:null,coin:'USDC',tab:'kring',proef:false});
 // Alleen Web Crypto; de sleutel blijft niet-exporteerbaar in het werkgeheugen.
 const bytes64=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
 const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -256,6 +262,7 @@ localStorage.removeItem(KEY);localStorage.removeItem('tafel-proef-1');
 opslagGeneratie++;opslagKey=null;zout=null;
 }
 };
+let kringGegevens=new Map(),invoer={oS:'✶',oN:'',oSimplex:'',oA:'',uitnodiging:null,code:'',links:[]};
 let st=leeg(),bk='',wis=false,conf='',slotFout='',slotBezig=false,opslagBestaat=false;
 try{localStorage.removeItem('tafel-proef-1');opslagBestaat=localStorage.getItem(KEY)!==null}catch(e){slotFout='opslagNietBeschikbaar'}
 const t=(k,v)=>{const s=L[st.taal][k];return v&&typeof s==='string'?s.replace(/\{(\w+)\}/g,(_,m)=>v[m]??''):s};
@@ -265,9 +272,44 @@ const gl=s=>esc(s)+(/^[◆☾✿⌘♫△✶]$/.test(s)?'\uFE0E':'');
 const save=()=>store.set(st).catch(()=>toast(t('opslagFout')));
 let tt;const toast=m=>{const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)};
 const GR=()=>Object.entries(GR_SYM).map(([id,sym])=>{const[naam,A,B]=t('gr')[id];return{id,sym,naam,A,B}});
-const groepen=()=>{const gr=GR(),uit=st.uitnodiging?{...st.uitnodiging,A:t('lidA'),B:t('lidB')}:null;return[...gr,...(st.eigen?[st.eigen]:[]),...(uit&&!gr.some(g=>g.id===uit.id)?[uit]:[])]},G=()=>groepen().find(g=>g.id===st.cur)||GR()[0],K=()=>st.k[st.cur];
-const gastNaam=i=>i.gi!=null?t('gasten')[i.gi]:i.naam;
-const nieuw=g=>({status:g.own?'lid':'kies',slot:1,inv:[],note:'',ok:false,kom:false,betaald:false,msgs:g.own?[]:[{demo:1},{demo:2}]});
+// De leesbare kringgegevens zijn uitsluitend een sessieweergave, buiten de toestand.
+const groepen=()=>{const gr=GR(),uit=invoer.uitnodiging;const basis=[...gr,...(st.eigen?[st.eigen]:[])];if(uit&&!basis.some(g=>g.id===uit.id))basis.push({id:uit.id,...uit});for(const id of kringGegevens.keys())if(!basis.some(g=>g.id===id))basis.push({id});return basis.map(g=>({A:t('lidA'),B:t('lidB'),...g,...kringGegevens.get(g.id)}))},G=()=>groepen().find(g=>g.id===st.cur)||GR()[0],K=()=>st.k[st.cur];
+const kringPak=async(g,sleutel=bytes64(crypto.getRandomValues(new Uint8Array(32))))=>{
+const raw=from64(sleutel);if(raw.length!==32)throw Error('kringsleutel');
+const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
+const iv=crypto.getRandomValues(new Uint8Array(12));
+const gegevens={naam:g.naam,sym:g.sym,afspraken:g.afspraken||'',simplex:g.simplex||''};
+const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(gegevens)));
+return {sleutel,iv:bytes64(iv),data:bytes64(data)};
+};
+const kringLees=async p=>{
+const raw=from64(p.sleutel),iv=from64(p.iv);if(raw.length!==32||iv.length!==12)throw Error('kring');
+const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+const g=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,from64(p.data))));
+if(!['naam','sym','afspraken','simplex'].every(k=>typeof g[k]==='string')||!simplexGeldig(g.simplex))throw Error('kring');
+return {naam:g.naam,sym:g.sym,afspraken:g.afspraken,simplex:g.simplex};
+};
+// Whitelist bij openen én herstel: oude proefrelaties en onbekende velden vervallen.
+const leesToestand=async x=>{
+if(!x||!x.k||typeof x.k!=='object'||Array.isArray(x.k)||!Array.isArray(x.kies))throw Error('toestand');
+const schoon=leeg();for(const veld of ['taal','alias','sym','key','vp','proef'])if(x[veld]!==undefined)schoon[veld]=x[veld];
+const gegevens=new Map();
+if(x.versie===4){
+for(const [id,k] of Object.entries(x.k)){
+if(!/^(?:[a-f]|own|u-[A-Z0-9]{4}-[A-Z0-9]{4})$/.test(id))throw Error('kring');
+const g=await kringLees(k.kring);gegevens.set(id,g);
+schoon.k[id]={status:['lid','kies','wacht'].includes(k.status)?k.status:'kies',slot:Number.isInteger(k.slot)&&k.slot>=0&&k.slot<3?k.slot:1,kring:{sleutel:k.kring.sleutel,iv:k.kring.iv,data:k.kring.data},msgs:Array.isArray(k.msgs)?k.msgs.map(m=>m.demo?{demo:m.demo===1?1:2}:{w:'',t:String(m.t||'')}):[]};
+if(k.status==='wacht'&&Array.isArray(k.moment)&&Number.isFinite(k.momentTs)){schoon.k[id].moment=k.moment.slice(0,2).map(String);schoon.k[id].momentTs=k.momentTs}
+}
+schoon.kies=x.kies.filter(id=>typeof id==='string'&&(GR_SYM[id]||schoon.k[id]));
+schoon.eigen=x.eigen&&schoon.k.own?{id:'own',own:true}:null;
+schoon.cur=schoon.k[x.cur]?x.cur:null;
+schoon.s=schoon.cur?(schoon.k[schoon.cur].status==='lid'?'home':schoon.k[schoon.cur].status==='wacht'?'wacht':'afspraak'):'groepen';
+}
+return {toestand:schoon,gegevens};
+};
+const herstelInvoer=()=>{const g=kringGegevens.get('own');invoer={oS:g?.sym||'✶',oN:g?.naam||'',oSimplex:g?.simplex||'',oA:g?.afspraken||'',uitnodiging:null,code:'',links:[]}};
+const nieuw=async g=>({status:g.own?'lid':'kies',slot:1,kring:await kringPak(g),msgs:g.own?[]:[{demo:1},{demo:2}]});
 const dagDatum=(d,extra=0)=>{const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()+((d-x.getDay()+7)%7||7)+extra);return x};
 const fmtDag=(x,opt={weekday:'short',day:'numeric',month:'short'})=>x.toLocaleDateString(t('locale'),opt);
 const dag=(d,extra=0,opt)=>fmtDag(dagDatum(d,extra),opt);
@@ -286,7 +328,7 @@ if(p.getAll('data').length!==1||p.getAll('h').length!==1)throw 0;
 const b=p.get('data');if(!b||b.length>12000||!/^[A-Za-z0-9_-]+$/.test(b))throw 0;
 const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 if(!d||!['code','groep','naam','sym','simplex'].every(k=>typeof d[k]==='string')||Object.keys(d).length!==5||!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code)||! /^(?:[a-f]|u-[A-Z0-9]{4}-[A-Z0-9]{4})$/.test(d.groep)||!d.naam.trim()||d.naam.length>24||!d.sym.trim()||!simplexGeldig(d.simplex)||await hash(canon(d))!==p.get('h'))throw 0;
-st.code=d.code;st.uitnodiging={id:d.groep,code:d.code,naam:d.naam,sym:d.sym,simplex:d.simplex};ga('code');
+invoer.code=d.code;invoer.uitnodiging={id:d.groep,code:d.code,naam:d.naam,sym:d.sym,simplex:d.simplex};ga('code');
 }catch(e){toast(t('uitGewijzigd'))}
 };
 const maakKey=async()=>{const p=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);st.key=await crypto.subtle.exportKey('jwk',p.privateKey);const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(st.key.x+st.key.y)));st.vp=[...h.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/(.{4})(?=.)/g,'$1 ')};
@@ -309,54 +351,51 @@ const taalknop=()=>`<button class="lang" data-a="taal" aria-label="${esc(t('taal
 const terug=(n,s)=>`<div class="top"><button class="back" data-a="ga" data-v="${n}" aria-label="${esc(t('terug'))}">‹</button>${s?`<span>${t('stap',{n:s})}</span>`:''}</div>${s?`<div class="bar">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`:''}`;
 const ringen='<svg width="28" height="18" viewBox="0 0 28 18" fill="none" stroke-width="2.4"><circle cx="9" cy="9" r="6.6" stroke="var(--gt)"/><circle cx="18" cy="9" r="6.6" stroke="var(--ol)"/></svg>';
 const kop=(g,r='')=>`<div class="row" style="margin-bottom:16px"><div class="sym">${gl(g.sym)}</div><div class="f"><small>${st.tab==='kring'?t('welkomIn'):t('kring')}</small><h1 style="font-size:26px;margin:0">${esc(g.naam)}</h1></div>${r}</div>`;
-const net=(g,k)=>{const leden=k.inv.map(i=>i.st==='lid'),h=leden.some(Boolean)?300:232,Ln=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="var(--line)" stroke-width="2"/>`,C=(x,y,r,f,txt='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>${txt?`<text x="${x}" y="${y+5}" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">${esc(txt)}</text>`:''}`;let l='',c='';
-if(!g.own){l+=Ln(178,115,100,65)+Ln(178,115,257,65)+Ln(100,65,46,34)+Ln(100,65,58,117)+Ln(257,65,311,34)+Ln(257,65,302,121);c+=[[46,34],[58,117],[311,34],[302,121]].map(p=>C(...p,14,'var(--sage)')).join('')+C(100,65,21,'var(--g)',g.A[0])+C(257,65,21,'var(--g)',g.B[0])}
-[[118,195],[238,195]].forEach(([x,y],i)=>{l+=Ln(178,115,x,y);const v=k.inv[i];if(v?.st==='lid'){[-26,26].forEach(d=>{l+=Ln(x,y,x+d,y+66);c+=`<circle cx="${x+d}" cy="${y+66}" r="12" fill="var(--card)" stroke="var(--ol)" stroke-width="2" stroke-dasharray="5 4"/>`});c+=C(x,y,21,'var(--g)',gastNaam(v)[0])}else c+=`<circle cx="${x}" cy="${y}" r="17" fill="var(--card)" stroke="var(--ol)" stroke-width="2" stroke-dasharray="6 5"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="600" fill="var(--ol)">${v?'…':'+'}</text>`});
-return`<div class="card" style="padding:6px"><svg viewBox="0 0 357 ${h}" width="100%" role="img" aria-label="${esc(t('netLabel'))}">${l}${c}<circle cx="178" cy="115" r="35" fill="var(--ol)" opacity=".25"/>${C(178,115,29,'var(--o)',t('jij'))}</svg></div>`};
+const net=g=>`<div class="card" style="text-align:center"><div class="sym" style="margin:auto">${gl(g.sym)}</div><p>${t('kringZonderDossier')}</p>${g.afspraken?`<p>${esc(g.afspraken)}</p>`:''}</div>`;
 const IC={kring:'<circle cx="9" cy="11" r="5.5"/><circle cx="15" cy="11" r="5.5"/>',tafels:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/>',berichten:'<path d="M4 5h16v11H11l-4 4v-4H4z"/>',ik:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-8 14-8 14 0"/>'};
 const nav=()=>`<div class="grow"></div><nav>${Object.keys(IC).map(tab=>`<button data-a="tab" data-v="${tab}" ${st.tab===tab?'aria-current="page"':''}><svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.8">${IC[tab]}</svg>${t('tabs')[tab]}</button>`).join('')}</nav>`;
-const tafel=(g,k)=>`<div class="card row"><div class="tag" style="text-align:center;border-radius:12px">${dag(6,7,{weekday:'short'})}<br><b style="font-size:16px">11:00</b></div><div class="f"><b>${t('kringtafel')}</b><br><small>${t('komen',{plek:t('plek'),n:(g.own?0:6)+k.inv.filter(i=>i.st==='lid').length+(k.kom?1:0)})}</small></div><button data-a="kom" aria-pressed="${k.kom}" style="color:var(--gt);font-weight:600;flex:none;white-space:nowrap">${k.kom?t('ikKomJa'):t('ikKom')}</button></div>`;
+const tafel=(g,k)=>`<div class="card row"><div class="tag" style="text-align:center;border-radius:12px">${dag(6,7,{weekday:'short'})}<br><b style="font-size:16px">11:00</b></div><div class="f"><b>${t('kringtafel')}</b><br><small>${t('plek')}</small></div></div>`;
 const simplexKnop=(g,m='')=>g.simplex&&simplexGeldig(g.simplex)?`<a class="sec"${m?` style="${m}"`:''} href="${esc(g.simplex)}" target="_blank" rel="noopener noreferrer">${t('simplexKnop')}</a>`:'';
 const S={
 start:()=>`<div class="row" style="gap:10px;margin-top:14px">${ringen}<b class="f" style="font:700 22px 'Space Grotesk'">Tafel</b>${taalknop()}</div>${st.proef?'':`<div id="proefmelding" class="card soft" role="note" style="margin:16px 0 0"><p style="color:var(--ink);margin-bottom:12px">${t('proefTekst')}</p><button class="sec" style="min-height:46px;margin:0;background:var(--card)" data-a="proefok">${t('begrepen')}</button></div>`}<div class="dots"><i style="width:88px;height:88px;background:var(--g)"></i><i style="width:58px;height:58px;background:var(--ol)"></i><i style="width:38px;height:38px;background:var(--sage)"></i><i style="width:25px;height:25px;background:var(--ol);opacity:.5"></i></div>
 <h1 style="font-size:38px">${t('welkom')}</h1><p>${t('intro')}</p>
 <ul>${t('punten').map((p,i)=>`<li><span class="tag" style="padding:3px 9px;margin-right:10px">${i+1}</span>${p}</li>`).join('')}</ul><div class="grow"></div>
 <button class="pri" data-a="ga" data-v="code">${t('hebUitnodiging')}</button><button class="sec" data-a="zonder">${t('zonderUitnodiging')}</button><button class="lnk" data-a="ga" data-v="herstel">${t('hebKopie')}</button><p style="text-align:center;font-size:13px;margin:6px 0 0">${t('startVoet1')}<br>${t('startVoet2')}</p>`,
-code:()=>terug('start')+`<h1>${t('codeTitel')}</h1><p>${t('codeTekst')}</p><label for="code">${t('codeLabel')}</label><input id="code" value="${esc(st.code)}" placeholder="XXXX-XXXX" maxlength="9" autocapitalize="characters" autocomplete="off"><div class="proef"><p>${t('codeProef')}</p><button class="sec" data-a="proefcode">${t('codeProefKnop')}</button></div><div class="grow"></div><button class="pri" id="go" data-a="metcode">${t('verder')}</button>`,
+code:()=>terug('start')+`<h1>${t('codeTitel')}</h1><p>${t('codeTekst')}</p><label for="code">${t('codeLabel')}</label><input id="code" value="${esc(invoer.code)}" placeholder="XXXX-XXXX" maxlength="9" autocapitalize="characters" autocomplete="off"><div class="proef"><p>${t('codeProef')}</p><button class="sec" data-a="proefcode">${t('codeProefKnop')}</button></div><div class="grow"></div><button class="pri" id="go" data-a="metcode">${t('verder')}</button>`,
 herstel:()=>terug('start')+`<h1>${t('herstelTitel')}</h1><p>${t('herstelTekst')}</p><form id="herstelForm"><label for="kopie">${t('kopieLabel')}</label><input id="kopie" type="file" accept=".tafel,application/json" required><label for="reserveWachtzin">${t('reserveWachtzin')}</label><input id="reserveWachtzin" type="password" required minlength="12" autocomplete="off"><p id="reserveStatus" role="alert"></p><button class="pri">${t('herstelKnop')}</button></form>`,
 groepen:()=>terug('start',1)+`<h1>${t('groepenTitel')}</h1><p>${t('groepenTekst')}</p><div class="g3">${groepen().map(g=>`<button class="opt" data-a="kies" data-v="${g.id}" aria-pressed="${st.kies.includes(g.id)}"><i>${gl(g.sym)}</i>${esc(g.naam)}</button>`).join('')}</div>
-<div class="card" style="margin-top:14px"><b>${t('eigenTitel')}</b><div style="display:grid;grid-template-columns:76px 1fr;gap:10px"><div><label for="oS">${t('symLabel')}</label><input id="oS" value="${esc(st.oS)}" style="text-align:center"></div><div><label for="oN">${t('naamLabel')}</label><input id="oN" value="${esc(st.oN)}" maxlength="24" placeholder="${esc(t('naamPh'))}"></div></div><p style="font-size:13px;margin:8px 0">${t('eigenHint')}</p><label for="oSimplex">${t('simplexLabel')}</label><input id="oSimplex" type="url" value="${esc(st.oSimplex)}" placeholder="${esc(t('simplexPh'))}"><button class="sec" style="min-height:46px;margin:0" data-a="maak">${st.eigen?t('pasGroepAan'):t('voegGroepToe')}</button></div><div class="grow"></div>
+<div class="card" style="margin-top:14px"><b>${t('eigenTitel')}</b><div style="display:grid;grid-template-columns:76px 1fr;gap:10px"><div><label for="oS">${t('symLabel')}</label><input id="oS" value="${esc(invoer.oS)}" style="text-align:center"></div><div><label for="oN">${t('naamLabel')}</label><input id="oN" value="${esc(invoer.oN)}" maxlength="24" placeholder="${esc(t('naamPh'))}"></div></div><p style="font-size:13px;margin:8px 0">${t('eigenHint')}</p><label for="oSimplex">${t('simplexLabel')}</label><input id="oSimplex" type="url" value="${esc(invoer.oSimplex)}" placeholder="${esc(t('simplexPh'))}"><label for="oA">${t('afsprakenLabel')}</label><textarea id="oA" rows="3" maxlength="4000">${esc(invoer.oA)}</textarea><button class="sec" style="min-height:46px;margin:0" data-a="maak">${st.eigen?t('pasGroepAan'):t('voegGroepToe')}</button></div><div class="grow"></div>
 <button class="pri" data-a="naarnaam" ${st.kies.length?'':'disabled'}>${st.kies.length===1?t('verderGroep1'):st.kies.length>1?t('verderGroepN',{n:st.kies.length}):t('kiesMinstensEen')}</button>`,
 naam:()=>terug('groepen',2)+`<h1>${t('naamTitel')}</h1><p>${t('naamTekst')}</p><div class="sym rnd" id="prev" style="width:92px;height:92px;font-size:42px;margin:0 auto">${gl(st.sym||'☾')}</div><label for="alias">${t('aliasLabel')}</label><input id="alias" value="${esc(st.alias)}" maxlength="20" placeholder="${esc(t('aliasPh'))}" autocomplete="off"><label for="sym">${t('jouwSymLabel')}</label><input id="sym" value="${esc(st.sym)}" placeholder="☾"><div class="card" style="margin-top:16px"><ul class="v" style="font-size:14px">${t('naamPunten').map(p=>`<li>${p}</li>`).join('')}</ul></div><div class="warn">${t('naamWarn')}</div><div class="grow"></div><button class="pri" id="go" data-a="sleutel">${t('maakKopieVerder')}</button>`,
 kopie:()=>terug(st.alias&&st.cur?'home':'naam')+`<h1>${t('kopieTitel')}</h1><p>${t('kopieTekst')}</p><div class="card"><small>${t('vingerafdruk')}</small><br><code>${esc(st.vp)}</code></div><form id="reserveForm"><label for="reserveWachtzin">${t('reserveWachtzin')}</label><input id="reserveWachtzin" type="password" required minlength="12" autocomplete="off"><button class="sec">${t('reserveMaak')}</button></form><p id="reserveStatus" role="alert">${bk?t('reserveKlaar'):''}</p>${bk?`<a class="sec" href="${esc(bk)}" download="tafel-reservekopie.tafel">${t('reserveDownload')}</a>`:''}<div class="grow"></div><button class="pri" data-a="bewaard">${t('bewaardKnop')}</button>`,
 afspraak:()=>{const g=G(),k=K();return terug(Object.values(st.k).some(x=>x.status==='lid')?'home':'naam',3)+`<h1>${t('afspraakTitel')}</h1><p>${t('voorKring',{naam:esc(g.naam)})}</p><div class="g2">${[g.A,g.B].map((n,i)=>`<div class="card" style="margin:0"><div class="sym rnd ${i?'or':''}" style="font-size:17px;font-weight:600;margin-bottom:8px">${esc(n[0])}</div><b>${esc(n)}</b><br><small style="color:var(--gt)">${t('staatIn')}</small></div>`).join('')}</div><h2>${t('kiesMoment')}</h2><div class="g3">${slots().map((s,i)=>`<button class="opt slot" data-a="slot" data-v="${i}" aria-pressed="${k.slot===i}"><small>${s[0]}</small>${s[1]}</button>`).join('')}</div><div class="card" style="margin-top:14px"><b>${t('plek')}</b><br><small>${t('plekHint')}</small></div><div class="card soft"><b>${t('aanTafelTitel')}</b><p style="margin-top:6px">${t('aanTafelTekst')}</p></div><div class="grow"></div><button class="pri" data-a="bevestig">${t('bevestigKnop')}</button>`},
 wacht:()=>{const g=G(),k=K(),s=k.momentTs?[fmtDag(new Date(k.momentTs)),k.moment[1]]:(k.moment||slots()[k.slot]);return`<div style="margin-top:14px">${kop(g,`<span class="tag">${t('gastTag')}</span>`)}</div><h1>${t('wachtTitel')}</h1><div class="card"><b>${esc(s[0])}, ${esc(s[1])}</b><p>${t('wachtPlek',{plek:t('plek'),a:esc(g.A),b:esc(g.B)})}</p></div><p>${t('wachtTekst')}</p><button class="sec" data-a="ga" data-v="afspraak">${t('anderMoment')}</button><div class="proef"><b>${t('wachtProefTitel')}</b><p>${t('wachtProefTekst')}</p><button class="sec" data-a="klik" data-v="ja">${t('klikJa')}</button><button class="sec" data-a="klik" data-v="nee">${t('klikNee')}</button><button class="sec" data-a="klik" data-v="zij">${t('klikZij')}</button></div><div class="grow"></div>`},
-nee:()=>`<div class="grow"></div><h1>${t('neeTitel')}</h1><p>${t('neeTekst',{naam:esc(G().naam)})}</p><div class="grow"></div><button class="pri" data-a="ga" data-v="groepen">${t('andereGroep')}</button>`,
+nee:()=>`<div class="grow"></div><h1>${t('neeTitel')}</h1><p>${t('neeTekst')}</p><div class="grow"></div><button class="pri" data-a="ga" data-v="groepen">${t('andereGroep')}</button>`,
 home:()=>T[st.tab](G(),K())+nav(),
-uitnodigen:()=>{const k=K(),af=k.inv.length,alleen=G().own&&1+k.inv.filter(i=>i.st==='lid').length<3;return terug('home')+`<h1>${t('uitTitel')}</h1><p>${t('uitTekst')}</p><div class="g2">${[0,1].map(i=>af?`<button class="inv" data-a="deel" data-v="${i}">${t('uitLabel',{n:i+1})}<br><code>${esc(k.inv[i].code)}</code><br>${k.inv[i].st==='lid'?t('isLid'):t('kopieer')}</button>`:`<div class="inv" style="display:grid;place-items:center">${t('uitLabel',{n:i+1})}</div>`).join('')}</div><p style="font-size:13px;margin-top:8px">${t('uitHint')}</p>${af?`${k.inv.some(i=>i.st!=='lid')?`<div class="proef"><b>${t('uitProefTitel')}</b><p>${alleen?t('uitProefAlleen'):t('uitProefSamen')}</p><button class="sec" data-a="gast">${t('laatGroeien')}</button></div>`:`<div class="card soft"><b>${t('plekkenVolTitel')}</b><p>${t('plekkenVolTekst')}</p></div>`}<div class="grow"></div><button class="pri" data-a="ga" data-v="home">${t('terugKring')}</button>`:`<label for="note">${t('berichtjeLabel')}</label><textarea id="note" rows="3" placeholder="${esc(t('berichtjePh'))}">${esc(k.note)}</textarea><label class="chk" style="margin-top:16px"><input type="checkbox" id="sta" ${k.ok?'checked':''}><span>${t('staInCheck')}</span></label><div class="grow"></div><button class="pri" id="go" data-a="nodig">${t('maakUit')}</button>`}`},
-betaal:()=>{const g=G(),k=K();return terug('home')+`<h1>${t('betaalTitel')}</h1><div class="card"><div class="row"><div class="sym rnd">${gl(g.sym)}</div><div><small>${t('aanLabel')}</small><br><b>${g.own?t('jezelfEerste'):t('penningmeester',{b:esc(g.B)})}</b></div></div><div style="font:700 42px 'Space Grotesk';margin:14px 0">${t('bedrag')}</div><b style="font-size:14px">${t('betalenMet')}</b><div style="margin-top:8px">${COINS.map(c=>`<button class="chip" data-a="coin" data-v="${c}" aria-pressed="${st.coin===c}">${c}</button>`).join('')}</div></div><div class="card soft"><b>${t('geldTitel')}</b><p style="margin-top:6px">${t('geldTekst')}</p></div><div class="proef"><p style="margin:0">${t('betaalProef')}</p></div><div class="grow"></div>${k.betaald?`<button class="pri" data-a="ga" data-v="home">${t('genoteerdBedrag',{bedrag:t('bedrag'),munt:esc(k.betaald)})}</button><button class="lnk" data-a="onbetaald">${t('maakOngedaan')}</button>`:`<button class="pri" data-a="betaald">${t('ikHebBetaald')}</button>`}`}
+uitnodigen:()=>terug('home')+`<h1>${t('uitTitel')}</h1><p>${t('uitTekst')}</p><div class="g2">${invoer.links.map((code,i)=>`<button class="inv" data-a="deel" data-v="${i}">${t('uitLabel',{n:i+1})}<br><code>${esc(code)}</code><br>${t('kopieer')}</button>`).join('')}</div><p>${t('uitHint')}</p><div class="grow"></div><button class="pri" data-a="nodig">${t('maakUit')}</button>`,
+betaal:()=>{const g=G();return terug('home')+`<h1>${t('betaalTitel')}</h1><div class="card"><div class="row"><div class="sym rnd">${gl(g.sym)}</div><div><small>${t('aanLabel')}</small><br><b>${g.own?t('jezelfEerste'):t('penningmeester',{b:esc(g.B)})}</b></div></div><div style="font:700 42px 'Space Grotesk';margin:14px 0">${t('bedrag')}</div><b style="font-size:14px">${t('betalenMet')}</b><div style="margin-top:8px">${COINS.map(c=>`<button class="chip" data-a="coin" data-v="${c}" aria-pressed="${st.coin===c}">${c}</button>`).join('')}</div></div><div class="card soft"><b>${t('geldTitel')}</b><p style="margin-top:6px">${t('geldTekst')}</p></div><div class="proef"><p style="margin:0">${t('betaalProef')}</p></div><div class="grow"></div><button class="pri" data-a="ga" data-v="home">${t('terugKring')}</button>`}
 };
 const T={
-kring:(g,k)=>{const via=k.inv.filter(i=>i.st==='lid').map(gastNaam);return kop(g,`<span class="tag">${t('lidTag')}</span>`)+net(g,k)+`<p style="font-size:15px">${g.own?t('jijEerste'):t('stondenIn',{a:esc(g.A),b:esc(g.B)})+(k.inv.length?'':t('openPlekken'))}${via.length?t(via.length>1?'kwamViaN':'kwamVia1',{namen:esc(via.join(' '+t('en')+' '))}):''}</p>`+tafel(g,k)+`<button class="pri" data-a="ga" data-v="uitnodigen">${k.inv.length?t('bekijkUit'):t('nodigTwee')}</button>`+simplexKnop(g)+`${g.own?'':`<button class="lnk" data-a="ga" data-v="betaal">${t('bijdrageBetalen')}</button>`}`},
-tafels:(g,k)=>kop(g)+`<h2>${t('komendeTafel')}</h2>`+tafel(g,k)+(g.own?'':`<h2>${t('bijdragen')}</h2><div class="card row"><div class="f"><b>${t('jijAan',{b:esc(g.B)})}</b><br><small>${k.betaald?t('bijdrageGenoteerd',{bedrag:t('bedrag'),munt:esc(k.betaald)}):t('bijdrageOpen',{bedrag:t('bedrag')})}</small></div>${k.betaald?`<span class="tag">${t('betaaldTag')}</span>`:`<button data-a="ga" data-v="betaal" style="color:var(--gt);font-weight:600;flex:none">${t('betaalKnop')}</button>`}</div><h2>${t('geweest')}</h2><div class="card"><b>${t('kennismaking')}</b><br><small>${t('metPlek',{a:esc(g.A),b:esc(g.B),plek:t('plek')})}</small></div>`),
+kring:(g,k)=>kop(g,`<span class="tag">${t('lidTag')}</span>`)+net(g)+`<p>${t('kringWelkom')}</p>`+tafel(g,k)+`<button class="pri" data-a="ga" data-v="uitnodigen">${t('nodigTwee')}</button>`+simplexKnop(g)+`${g.own?'':`<button class="lnk" data-a="ga" data-v="betaal">${t('bijdrageBetalen')}</button>`}`,
+tafels:(g,k)=>kop(g)+`<h2>${t('komendeTafel')}</h2>`+tafel(g,k),
 berichten:(g,k)=>kop(g)+simplexKnop(g,'margin:0 0 12px')+`<div style="display:flex;flex-direction:column;align-items:flex-start">${k.msgs.map(m=>{const w=m.demo===1?g.A:m.demo===2?g.B:m.w,txt=m.demo===1?t('msg1'):m.demo===2?t('msg2'):m.t;return`<div class="msg ${w?'':'me'}">${w?`<small>${esc(w)}</small>`:''}${esc(txt)}</div>`}).join('')||`<p>${t('geenBerichten')}</p>`}</div><div class="grow"></div><form id="chat" class="row" style="gap:8px"><input id="bericht" aria-label="${esc(t('berichtLabel'))}" placeholder="${esc(t('berichtPh'))}" autocomplete="off"><button class="pri" style="width:auto;flex:none">${t('stuur')}</button></form><small style="margin-top:6px">${t('berichtenProef')}</small>`,
 ik:()=>`<div class="row" style="margin-bottom:16px"><div class="sym rnd or">${gl(st.sym||'☾')}</div><div class="f"><small>${t('jouwAlias')}</small><h1 style="font-size:26px;margin:0">${esc(st.alias)}</h1></div></div><div class="card"><small>${t('sleutelVp')}</small><br><code>${esc(st.vp)}</code><button class="sec" style="min-height:46px" data-a="toonkopie">${t('maakKopie')}</button></div><div class="card row"><div class="f"><b>${t('taal')}</b><br><small>${t('taalNaam')}</small></div>${taalknop()}</div><h2>${t('mijnKringen')}</h2>${st.kies.map(id=>{const g=groepen().find(x=>x.id===id),k=st.k[id];return g?`<div class="card row" style="padding:12px 14px"><div class="sym">${gl(g.sym)}</div><div class="f"><b>${esc(g.naam)}</b><br><small>${k?.status==='lid'?t('lidTag'):k?.status==='wacht'?t('tafelGepland'):t('geenTafel')}</small></div><button data-a="open" data-v="${id}" style="color:var(--gt);font-weight:600;flex:none;white-space:nowrap">${id===st.cur?t('nuOpen'):k?.status==='lid'?t('open'):k?.status==='wacht'?t('bekijk'):t('planTafel')}</button></div>`:''}).join('')}${conf==='uit'?`<div class="card"><b>${t('verlaatVraag',{naam:esc(G().naam)})}</b><p>${t('verlaatTekst')}</p><button class="pri" data-a="verlaat">${t('jaVerlaat')}</button><button class="sec" data-a="conf" data-v="">${t('blijf')}</button></div>`:conf==='wis'?`<div class="card"><b>${t('wisVraag')}</b><p>${t('wisTekst')}</p><button class="pri" data-a="wis">${t('jaWis')}</button><button class="sec" data-a="conf" data-v="">${t('bewaar')}</button></div>`:`<button class="lnk" data-a="conf" data-v="uit">${t('verlaatLink',{naam:esc(G().naam)})}</button><button class="lnk" data-a="conf" data-v="wis">${t('wisToestel')}</button>`}<button class="lnk" data-a="alleswissen">${t('allesWissen')}</button>`
 };
-const check=()=>{const b=$('go');if(!b)return;b.disabled=st.s==='code'?!/^[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(st.code):st.s==='naam'?st.alias.trim().length<2:st.s==='uitnodigen'?!K().ok:false};
-const draw=()=>{if(!opslagKey){tekenSlot();return}if(['home','uitnodigen','betaal','afspraak','wacht','nee'].includes(st.s)&&(!K()))st.s=st.key?'groepen':'start';document.documentElement.lang=st.taal;app.innerHTML=(S[st.s]||S.start)();check();save();updateText()};
+const check=()=>{const b=$('go');if(!b)return;b.disabled=st.s==='code'?!/^[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(invoer.code):st.s==='naam'?st.alias.trim().length<2:false};
+const draw=()=>{if(!opslagKey){tekenSlot();return}if(['home','uitnodigen','betaal','afspraak','wacht'].includes(st.s)&&(!K()))st.s=st.key?'groepen':'start';document.documentElement.lang=st.taal;app.innerHTML=(S[st.s]||S.start)();check();save();updateText()};
 const ga=s=>{if(st.s==='kopie')wisReserve();st.s=s;conf='';draw();scrollTo(0,0)};
-const open=id=>{const g=groepen().find(x=>x.id===id);st.cur=id;st.k[id]??=nieuw(g);const s=st.k[id].status;st.tab='kring';ga(s==='lid'?'home':s==='wacht'?'wacht':'afspraak')};
+const open=async id=>{const g=groepen().find(x=>x.id===id);if(st.cur!==id)invoer.links=[];st.cur=id;if(!st.k[id]){st.k[id]=await nieuw(g);kringGegevens.set(id,await kringLees(st.k[id].kring))}const s=st.k[id].status;st.tab='kring';ga(s==='lid'?'home':s==='wacht'?'wacht':'afspraak')};
 const eerste=()=>open(st.kies.find(id=>id!=='own'&&st.k[id]?.status!=='lid')||(st.eigen&&st.kies.includes('own')?'own':st.kies[0]));
 const A={
 ga:v=>ga(v),tab:v=>{st.tab=v;ga('home')},conf:v=>{conf=v;draw()},proefok:()=>{st.proef=true;draw()},
 taal:()=>{st.taal=st.taal==='nl'?'en':'nl';draw()},
-zonder:()=>ga('groepen'),proefcode:()=>{st.code=rnd();draw()},
-metcode:()=>{const g=st.uitnodiging&&st.code===st.uitnodiging.code?st.uitnodiging:null;const id=g?.id||'a';if(!st.kies.includes(id))st.kies.unshift(id);toast(t('uitnodigingVoor',{naam:g?.naam||GR()[0].naam}));ga('groepen')},
+zonder:()=>ga('groepen'),proefcode:()=>{invoer.code=rnd();draw()},
+metcode:()=>{const g=invoer.uitnodiging&&invoer.code===invoer.uitnodiging.code?invoer.uitnodiging:null;const id=g?.id||'a';if(!st.kies.includes(id))st.kies.unshift(id);toast(t('uitnodigingVoor',{naam:g?.naam||GR()[0].naam}));ga('groepen')},
 kies:v=>{st.kies=st.kies.includes(v)?st.kies.filter(x=>x!==v):[...st.kies,v];draw()},
-maak:()=>{const n=st.oN.trim(),s=st.oS.trim(),simplex=st.oSimplex.trim();if(!simplexGeldig(simplex))return toast(t('simplexFout'));if(!n||!s)return toast(t('groepFout'));st.eigen={id:'own',own:true,sym:s,naam:n,simplex,A:'',B:''};if(!st.kies.includes('own'))st.kies.push('own');draw();toast(t('groepToegevoegd',{naam:n}))},
+maak:async()=>{const n=invoer.oN.trim(),s=invoer.oS.trim(),simplex=invoer.oSimplex.trim();if(!simplexGeldig(simplex))return toast(t('simplexFout'));if(!n||!s)return toast(t('groepFout'));const g={naam:n,sym:s,simplex,afspraken:invoer.oA.trim()};const kring=await kringPak(g,st.k.own?.kring.sleutel);st.k.own={...(st.k.own||{status:'lid',slot:1,msgs:[]}),kring};kringGegevens.set('own',g);st.eigen={id:'own',own:true};if(!st.kies.includes('own'))st.kies.push('own');draw();toast(t('groepToegevoegd',{naam:n}))},
 naarnaam:()=>st.key?eerste():ga('naam'),
 sleutel:async()=>{st.sym=st.sym.trim()||'☾';st.alias=st.alias.trim();try{if(!st.key)await maakKey()}catch(e){return toast(t('sleutelFout'))}ga('kopie')},
-toonkopie:()=>ga('kopie'),bewaard:()=>{K()?ga(K().status==='lid'?'home':'afspraak'):eerste()},
+toonkopie:()=>ga('kopie'),bewaard:()=>K()?ga(K().status==='lid'?'home':'afspraak'):eerste(),
 reserve:async()=>{
 if(reserveBezig)return;
 let wachtzin=$('reserveWachtzin').value;
@@ -380,23 +419,22 @@ const key=await reserveKey(wachtzin,salt);wachtzin='';
 const x=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,from64(p.data))));
 if(!x||!x.key||x.key.kty!=='EC'||x.key.crv!=='P-256'||typeof x.key.d!=='string'||typeof x.alias!=='string'||!x.k||typeof x.k!=='object'||Array.isArray(x.k)||!Array.isArray(x.kies)||!x.kies.every(id=>typeof id==='string'))throw Error('toestand');
 await crypto.subtle.importKey('jwk',x.key,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
-const hersteld={...leeg(),...x,s:'groepen',proef:true};
+const gelezen=await leesToestand(x);
+const hersteld={...gelezen.toestand,s:'groepen',proef:true};
 if(!['nl','en'].includes(hersteld.taal))hersteld.taal=st.taal;
-await store.set(hersteld);st=hersteld;
-if(K())open(st.cur);else ga('groepen');toast(t('welkomTerug',{naam:st.alias}));
+await store.set(hersteld);st=hersteld;kringGegevens=gelezen.gegevens;herstelInvoer();
+if(K())await open(st.cur);else ga('groepen');toast(t('welkomTerug',{naam:st.alias}));
 }catch(e){reserveStatus(t('herstelFout'))}finally{wachtzin='';reserveWacht(false)}
 },
 slot:v=>{K().slot=+v;draw()},bevestig:()=>{const s=slots()[K().slot];K().status='wacht';K().moment=[s[0],s[1]];K().momentTs=s[2];ga('wacht')},
-klik:v=>{if(v==='ja'){K().status='lid';st.tab='kring';ga('home');toast(t('welkomToast'))}else{st.kies=st.kies.filter(x=>x!==st.cur);K().status='nee';ga('nee');delete st.k[st.cur];save()}},
-kom:()=>{K().kom=!K().kom;draw()},
-nodig:()=>{K().inv=[0,1].map(i=>({code:rnd(),naam:t('gasten')[i],gi:i,st:'open'}));ga('uitnodigen');toast(t('uitKlaar'))},
-deel:async v=>{const k=K(),g=G();try{const link=await uitnodigingslink(g,k.inv[v].code);await copy(`${k.note?k.note+'\n\n':''}${t('uitDeelTekst',{link})}`)}catch(e){toast(t('uitLinkFout'))}},
-gast:()=>{const i=K().inv.find(x=>x.st!=='lid');i.st='lid';ga('home');toast(t('hoortBij',{naam:gastNaam(i)}))},
-coin:v=>{st.coin=v;draw()},betaald:()=>{K().betaald=st.coin;st.tab='tafels';ga('home');toast(t('genoteerd'))},onbetaald:()=>{K().betaald=false;draw()},
+klik:v=>{if(v==='ja'){K().status='lid';delete K().moment;delete K().momentTs;st.tab='kring';ga('home');toast(t('welkomToast'))}else{st.kies=st.kies.filter(x=>x!==st.cur);delete st.k[st.cur];kringGegevens.delete(st.cur);if(invoer.uitnodiging?.id===st.cur)invoer.uitnodiging=null;invoer.links=[];st.cur=null;ga('groepen');app.innerHTML=S.nee()}},
+nodig:()=>{invoer.links=[rnd(),rnd()];ga('uitnodigen');toast(t('uitKlaar'))},
+deel:async v=>{try{const code=invoer.links[v];if(!code)return;const link=await uitnodigingslink(G(),code);await copy(t('uitDeelTekst',{link}))}catch(e){toast(t('uitLinkFout'))}},
+coin:v=>{st.coin=v;draw()},
 open:v=>open(v),
-verlaat:()=>{const c=st.cur;delete st.k[c];st.kies=st.kies.filter(x=>x!==c);if(c==='own')st.eigen=null;const n=st.kies.find(x=>st.k[x]?.status==='lid');n?open(n):ga('groepen')},
+verlaat:()=>{const c=st.cur;delete st.k[c];kringGegevens.delete(c);invoer.links=[];st.kies=st.kies.filter(x=>x!==c);if(c==='own')st.eigen=null;herstelInvoer();const n=st.kies.find(x=>st.k[x]?.status==='lid');return n?open(n):ga('groepen')},
 alleswissen:()=>{if(confirm(t('wisVraag')))A.wis()},
-wis:()=>{try{store.clear()}catch(e){return toast(t('opslagFout'))}st=leeg();wisReserve();conf='';opslagBestaat=false;slotFout='';draw();toast(t('gewist'))}
+wis:()=>{try{store.clear()}catch(e){return toast(t('opslagFout'))}st=leeg();kringGegevens.clear();invoer={oS:'✶',oN:'',oSimplex:'',oA:'',uitnodiging:null,code:'',links:[]};wisReserve();conf='';opslagBestaat=false;slotFout='';draw();toast(t('gewist'))}
 };
 const tekenSlot=()=>{
 document.documentElement.lang=st.taal;
@@ -413,7 +451,7 @@ slotBezig=true;slotFout='';tekenSlot();
 try{
 if(!globalThis.crypto?.subtle)throw Error('crypto');
 const geladen=await store.get(wachtzin);wachtzin='';
-if(geladen)st={...leeg(),proef:true,...geladen};
+if(geladen){const gelezen=await leesToestand(geladen);st=gelezen.toestand;kringGegevens=gelezen.gegevens;herstelInvoer()}
 if(st.taal!=='nl'&&st.taal!=='en')st.taal=initTaal();
 // Controleer ook bij een nieuwe opslag of schrijven werkelijk lukt.
 await store.set(st);opslagBestaat=true;slotBezig=false;draw();await leesUitnodiging();
@@ -422,8 +460,9 @@ wachtzin='';opslagKey=null;zout=null;slotBezig=false;
 slotFout=!globalThis.crypto?.subtle?'slotCrypto':opslagBestaat?'slotMislukt':'opslagNietBeschikbaar';tekenSlot();$('wachtzin').focus();
 }
 };
-app.addEventListener('click',e=>{if(!opslagKey)return;const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!reserveBezig)A[b.dataset.a](b.dataset.v)});
-app.addEventListener('input',e=>{if(!opslagKey)return;const {id,value}=e.target;if(id==='code'){st.code=value.toUpperCase();}else if(['alias','oN','oSimplex'].includes(id))st[id]=value;else if(id==='sym'||id==='oS'){const v=[...new Intl.Segmenter(st.taal,{granularity:'grapheme'}).segment(value)].at(-1)?.segment||'';if(!e.isComposing)e.target.value=v;st[id]=v;if(id==='sym')$('prev').innerHTML=gl(v||'☾')}else if(id==='note')K().note=value;else if(id==='sta')K().ok=e.target.checked;else return;check();save()});
+let actieBezig=false;
+app.addEventListener('click',async e=>{if(!opslagKey||actieBezig)return;const b=e.target.closest('[data-a]');if(!b||b.disabled||reserveBezig)return;actieBezig=true;try{await A[b.dataset.a](b.dataset.v)}catch(e){toast(t('opslagFout'))}finally{actieBezig=false}});
+app.addEventListener('input',e=>{if(!opslagKey)return;const {id,value}=e.target;if(id==='code'){invoer.code=value.toUpperCase();}else if(id==='alias')st.alias=value;else if(['oN','oSimplex','oA'].includes(id))invoer[id]=value;else if(id==='sym'||id==='oS'){const v=[...new Intl.Segmenter(st.taal,{granularity:'grapheme'}).segment(value)].at(-1)?.segment||'';if(!e.isComposing)e.target.value=v;if(id==='sym')st.sym=v;else invoer.oS=v;if(id==='sym')$('prev').innerHTML=gl(v||'☾')}else return;check();save()});
 app.addEventListener('submit',e=>{e.preventDefault();if(!opslagKey){ontgrendel();return}if(e.target.id==='reserveForm'){A.reserve();return}if(e.target.id==='herstelForm'){A.herstel();return}const txt=$('bericht').value.trim();if(!txt)return;K().msgs.push({w:'',t:txt});draw();$('bericht').focus()});
 function updateText(){
   $('update-text').textContent=st.taal==='nl'?'Een nieuwe versie staat klaar.':'A new version is ready.';

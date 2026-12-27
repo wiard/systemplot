@@ -65,6 +65,10 @@ Gebouwd op `codex/f2-offline`; review en samenvoegen zijn nog niet gedaan. Servi
 
 Gebouwd op `codex/f2-wallet`; review en samenvoegen zijn nog niet gedaan. De bestaande ECDSA-sleutel blijft behouden. Reservekopieën zijn nu versleutelde `.tafel`-bestanden met een aparte reservewachtzin (Web Crypto, PBKDF2-SHA256/600.000 en AES-256-GCM). Herstel in een schone Chrome-context, verkeerde wachtzin, gewijzigde ciphertext en opslagfout zijn gecontroleerd. Safari moet nog handmatig worden gecontroleerd. Zie `verslagen/f2-3-wallet.md` voor uitvoering en lokale verificatie.
 
+## Fase 2, taak 4: kring zonder dossier
+
+Gebouwd op `codex/f2-kring`; review en samenvoegen zijn nog niet gedaan. Elke kring heeft een willekeurige 256-bits sleutel en een AES-GCM-payload voor naam, symbool, afspraken en SimpleX-link. De sleutel en payload vallen onder de bestaande versleutelde opslag en reservekopie. Relatieboom, uitnodigingsdossier, aanwezigheids- en betaalregistratie zijn verwijderd; uitnodigingscodes bestaan alleen tijdens de sessie, zonder gastnamen of toelatingsstatus. Oude kringproefgegevens worden bij openen of herstel verwijderd, met behoud van identiteit. Chrome-controles slagen op 390 en 1280 pixels breed, zonder consolefouten of externe verzoeken. Safari WebDriver weigert een sessie omdat ‘Allow remote automation’ uitstaat; handmatige Safari-controle blijft open. De bestaande leesbare proeflinks blijven een beperking tot taak 5. Zie `verslagen/f2-4-kring.md` voor details en verificatie.
+
 ## Laatste stand
 
 Fase 1 is klaar met tien taken. Taak 10 paste de teksten aan: "instaan" is nu duidelijk als nagespeeld, en de app verstuurt nooit zelf geld. Taak 11 (denkronde fase 2) vergeleek drie geheugenplekken; Codex en agy adviseren beide telefoons plus Signal zonder eigen administratie. De SHA-256-controle in uitnodigingslinks is nu beschreven als controle op beschadiging, niet bescherming tegen wijzigen. Zie plan/fase-1.md voor de statustabel.
