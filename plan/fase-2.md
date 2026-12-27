@@ -49,4 +49,4 @@ Taak 2, 6 en 7 mogen tegelijk, elk in een eigen worktree. Taak 3 na 2, taak 4 na
 | 5 | klaar | main | verslagen/f2-5-uitwisseling.md |
 | 6 | klaar | main | verslagen/f2-6-offline.md |
 | 7 | klaar | main | verslagen/f2-7-simplex.md |
-| 8 | open | | |
+| 8 | klaar | main | verslagen/f2-8-toets-codex.md, verslagen/f2-8-toets-agy.md |

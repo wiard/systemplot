@@ -1,6 +1,8 @@
 # Overdracht: Tafel
 
-Stand: 26 december 2026. Bedoeld voor een AI die het project overneemt zonder eerdere context. Lees dit samen met `index.html`, dat het volledige prototype bevat.
+Stand: 27 december 2026. Bedoeld voor een AI die het project overneemt zonder eerdere context. Lees dit samen met `index.html`, dat het volledige prototype bevat.
+
+**Fase 2 is klaar.** De opslag is versleuteld met een wachtzin, reservekopieën zijn versleutelde bestanden, kringgegevens hebben een eigen sleutel, uitwisseling gaat via een versleutelde QR, en de app werkt offline. Er is geen server, geen database, geen journaal en geen blockchain. Zie `plan/fase-2.md` voor de taken en verslagen.
 
 ## 1. Kern
 
@@ -44,14 +46,17 @@ Ingevuld door de vorige AI, en dus vrij te wijzigen:
 | Onderdeel | Stand |
 |---|---|
 | Schermen en navigatie | Werkt |
-| Sleutel maken (ECDSA P-256, WebCrypto) | Werkt, maar de sleutel wordt nog nergens voor gebruikt |
-| Reservekopie maken en terugzetten | Werkt, onversleuteld |
+| Sleutel maken (ECDSA P-256, Web Crypto) | Werkt, maar de sleutel wordt nog nergens voor ondertekend |
+| Versleutelde opslag (AES-GCM, PBKDF2) | Werkt; alles achter een wachtzin |
+| Reservekopie maken en terugzetten | Werkt; versleuteld .tafel-bestand met aparte wachtzin |
+| Kringsleutels (AES-GCM per kring) | Werkt; naam, afspraken en SimpleX-link apart versleuteld |
 | Eigen groep, meerdere kringen, verlaten, wissen | Werkt op één toestel |
-| Uitnodigingscodes | Link met SHA-256-controle op beschadiging. Dit is geen bescherming tegen wijzigen; echte bescherming vraagt een handtekening en hoort bij fase 2. |
-| Instaan, ontmoeten, toelaten | Nagespeeld met knoppen in oranje stippelkaders |
-| Berichten | Alleen lokaal, onversleuteld |
-| Betalen | Alleen een notitie, geen wallet |
-| Uitwisseling tussen toestellen | Bestaat niet |
+| Uitwisseling via QR | Werkt; versleutelde QR met mondeling wachtwoord, 2 minuten geldig |
+| Offline werken (service worker) | Werkt; na installatie geen verplicht netwerkverkeer |
+| SimpleX-link openen | Werkt; alleen geldige SimpleX-groepslinks toegestaan |
+| Ontmoeten, toelaten | Nagespeeld met knoppen in oranje stippelkaders |
+| Berichten | Alleen lokaal, versleuteld opgeslagen |
+| Betalen | Verwijderd; geen notitie, geen wallet |
 
 ## 4. Techniek
 
@@ -82,16 +87,15 @@ Schermen: `start`, `code`, `herstel`, `groepen`, `naam`, `kopie`, `afspraak`, `w
 
 Vormgeving: achtergrond `#f3f2ec`, groen `#0f5c4d`, oker `#d88b1e` en `#a86208`, zacht groen `#e4ede9`. Er is ook een donkere variant. Oranje stippelkaders betekenen altijd: dit is een proef.
 
-## 5. Bekende gebreken
+## 5. Bekende beperkingen
 
-1. De privésleutel staat leesbaar in `localStorage`. De reservekopie bevat de sleutel, berichten en kringen, ook leesbaar.
-2. Op een adres als `gebruiker.github.io/tafel` delen alle projecten van die gebruiker dezelfde browseropslag. Voor echte accounts is een eigen (sub)domein nodig.
-3. Google Fonts ziet het IP-adres van elke bezoeker. Zet de lettertypen in de repo voordat er echte gebruikers komen.
-4. De drie momenten bij de kennismaking staan niet altijd op datumvolgorde.
-5. Bij een zelf begonnen groep zegt de proef dat "een tweede lid" meebesliste, terwijl dat lid er nog niet is. Dit is ook een gat in het ontwerp, zie besluit 2.
-6. Wie met een uitnodiging binnenkomt en ook een eigen groep begint, komt eerst in de eigen groep terecht.
+1. Service-worker-updatecontroles veroorzaken netwerkverkeer bij online herladen. De app-code zelf doet geen verzoeken, maar de browser controleert /sw.js.
+2. De QR en het overdrachtswachtwoord staan samen op één scherm. Een foto van dat scherm geeft volledige toegang tot de kring, ook na de verlooptijd.
+3. Na ontgrendelen blijft de toestand in geheugen tot herladen; er is geen automatische vergrendeling.
+4. De autocomplete-attributen op sommige invoervelden nodigen de wachtwoordbeheerder uit. Cloudsynchronisatie van wachtzinnen valt buiten de controle van de app.
+5. Op een adres als `gebruiker.github.io/tafel` delen alle projecten van die gebruiker dezelfde browseropslag. Voor echte accounts is een eigen (sub)domein nodig.
 
-De hoofdroute, een afwijzing, een eigen groep, wissen en terugzetten zijn één keer automatisch doorlopen in Chromium op 390 × 844, zonder scriptfouten. Niet getest: Safari, Firefox, een echte telefoon, schermlezers.
+De hoofdroute, QR-overdracht, reservekopie, offline werken en wissen zijn automatisch doorlopen in headless Chrome. Safari en echte telefoons zijn niet automatisch getest. Zie de verslagen in `verslagen/` voor details.
 
 ## 6. Risico's in het idee zelf
 

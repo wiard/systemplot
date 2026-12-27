@@ -1,8 +1,30 @@
 # Overdracht (HANDOFF)
 
-Stand: 26 december 2026. Dit bestand wordt na elke taak bijgewerkt.
+Stand: 27 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
 ## Voor de eigenaar
+
+### B1: Test fase 2 met twee telefoons
+
+Fase 2 is gebouwd en getoetst. Voordat je besluit te pushen, test zelf met twee telefoons:
+
+1. Push de commits naar GitHub en wacht tot Pages live is op HTTPS.
+2. Open Tafel op telefoon A. Stel een wachtzin in. Maak een eigen kring met naam, symbool, afspraken en een SimpleX-groepslink.
+3. Kies een schuilnaam en maak de identiteit. Open de kring en kies 'Deel de kring via QR'.
+4. Op telefoon B: open Tafel, stel een wachtzin in, kies 'Ik heb een uitnodiging'. Scan de QR van A of maak een foto en upload die. Voer het wachtwoord in dat A toont.
+5. Controleer dat B dezelfde kringnaam, symbool, afspraken en SimpleX-link ziet.
+6. Test offline: zet beide telefoons in vliegtuigmodus, herlaad en ontgrendel. De kring moet openen.
+7. Open de SimpleX-link. Controleer dat de SimpleX-app opent of de juiste pagina verschijnt.
+8. Kies 'Alles wissen' op beide telefoons. Controleer dat de app leeg is.
+
+Opmerkingen uit de toets:
+- Service-worker-updatecontroles veroorzaken netwerkverkeer bij online herladen, ook zonder gebruikersactie. Dit is een beperking van de browserlevenscyclus; de app-code zelf doet geen verzoeken.
+- De QR en het wachtwoord staan samen op één scherm. Een foto van dat scherm geeft volledige toegang tot de kring.
+- Na ontgrendelen blijft de toestand in geheugen tot herladen; er is geen automatische vergrendeling.
+
+Zie `verslagen/f2-8-toets-codex.md` en `verslagen/f2-8-toets-agy.md` voor de volledige toetsverslagen.
+
+---
 
 ### Stap 1: Pushen en GitHub Pages aanzetten
 
