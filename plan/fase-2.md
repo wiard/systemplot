@@ -42,7 +42,7 @@ Taak 2, 6 en 7 mogen tegelijk, elk in een eigen worktree. Taak 3 na 2, taak 4 na
 
 | # | Status | Branch | Opmerking |
 |---|---|---|---|
-| 1 | open | | |
+| 1 | klaar | main | verslagen/f2-1-nulmeting.md |
 | 2 | open | | |
 | 3 | open | | |
 | 4 | open | | |
