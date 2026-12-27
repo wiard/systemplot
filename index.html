@@ -2,6 +2,10 @@
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tafel</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/tafel-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/tafel-192.png">
+<meta name="theme-color" content="#0f5c4d">
 <meta name="claude:search" content="Tafel is een klikbaar app-prototype om gelijkgestemden te ontmoeten. Je kiest groepen met een symbool, neemt een schuilnaam, ontmoet twee leden aan tafel en laat de kring groeien door zelf twee mensen uit te nodigen. Mobiele app in crème, groen en oker, met kring, tafels, berichten en profiel.">
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/Inter-latin.woff2) format('woff2')}
@@ -48,8 +52,10 @@ nav button{font-size:13px;color:var(--mut)}nav svg{display:block;margin:4px auto
 .warn{font-size:14px;color:var(--mut);display:flex;gap:10px}.warn::before{content:"!";flex:none;width:20px;height:20px;border:2px solid var(--o);color:var(--ol);border-radius:50%;font:700 12px/16px Inter;text-align:center}
 .dots{display:flex;align-items:flex-end;gap:10px;margin:36px 0 20px}.dots i{border-radius:50%}
 .lang{border:1px solid var(--line);border-radius:22px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--mut);background:var(--card);flex:none;white-space:nowrap}.lang .on{color:var(--gt)}
+#update{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;text-align:center}
+#update[hidden]{display:none}#update button{margin:8px;min-height:44px;color:var(--gt);font-weight:600}
 </style></head><body>
-<main id="app"></main><div id="toast" role="status"></div>
+<aside id="update" role="status" hidden><span id="update-text"></span> <button id="update-button" type="button"></button></aside><main id="app"></main><div id="toast" role="status"></div>
 <script>{
 const L={
 nl:{
@@ -288,7 +294,7 @@ berichten:(g,k)=>kop(g)+`<div style="display:flex;flex-direction:column;align-it
 ik:()=>`<div class="row" style="margin-bottom:16px"><div class="sym rnd or">${gl(st.sym||'☾')}</div><div class="f"><small>${t('jouwAlias')}</small><h1 style="font-size:26px;margin:0">${esc(st.alias)}</h1></div></div><div class="card"><small>${t('sleutelVp')}</small><br><code>${esc(st.vp)}</code><button class="sec" style="min-height:46px" data-a="toonkopie">${t('maakKopie')}</button></div><div class="card row"><div class="f"><b>${t('taal')}</b><br><small>${t('taalNaam')}</small></div>${taalknop()}</div><h2>${t('mijnKringen')}</h2>${st.kies.map(id=>{const g=groepen().find(x=>x.id===id),k=st.k[id];return g?`<div class="card row" style="padding:12px 14px"><div class="sym">${gl(g.sym)}</div><div class="f"><b>${esc(g.naam)}</b><br><small>${k?.status==='lid'?t('lidTag'):k?.status==='wacht'?t('tafelGepland'):t('geenTafel')}</small></div><button data-a="open" data-v="${id}" style="color:var(--gt);font-weight:600;flex:none;white-space:nowrap">${id===st.cur?t('nuOpen'):k?.status==='lid'?t('open'):k?.status==='wacht'?t('bekijk'):t('planTafel')}</button></div>`:''}).join('')}${conf==='uit'?`<div class="card"><b>${t('verlaatVraag',{naam:esc(G().naam)})}</b><p>${t('verlaatTekst')}</p><button class="pri" data-a="verlaat">${t('jaVerlaat')}</button><button class="sec" data-a="conf" data-v="">${t('blijf')}</button></div>`:conf==='wis'?`<div class="card"><b>${t('wisVraag')}</b><p>${t('wisTekst')}</p><button class="pri" data-a="wis">${t('jaWis')}</button><button class="sec" data-a="conf" data-v="">${t('bewaar')}</button></div>`:`<button class="lnk" data-a="conf" data-v="uit">${t('verlaatLink',{naam:esc(G().naam)})}</button><button class="lnk" data-a="conf" data-v="wis">${t('wisToestel')}</button>`}<button class="lnk" data-a="alleswissen">${t('allesWissen')}</button>`
 };
 const check=()=>{const b=$('go');if(!b)return;b.disabled=st.s==='code'?!/^[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(st.code):st.s==='naam'?st.alias.trim().length<2:st.s==='uitnodigen'?!K().ok:false};
-const draw=()=>{if(['home','uitnodigen','betaal','afspraak','wacht','nee'].includes(st.s)&&(!K()))st.s=st.key?'groepen':'start';document.documentElement.lang=st.taal;app.innerHTML=(S[st.s]||S.start)();check();save()};
+const draw=()=>{if(['home','uitnodigen','betaal','afspraak','wacht','nee'].includes(st.s)&&(!K()))st.s=st.key?'groepen':'start';document.documentElement.lang=st.taal;app.innerHTML=(S[st.s]||S.start)();check();save();updateText()};
 const ga=s=>{st.s=s;conf='';draw();scrollTo(0,0)};
 const open=id=>{const g=groepen().find(x=>x.id===id);st.cur=id;st.k[id]??=nieuw(g);const s=st.k[id].status;st.tab='kring';ga(s==='lid'?'home':s==='wacht'?'wacht':'afspraak')};
 const eerste=()=>open(st.kies.find(id=>id!=='own'&&st.k[id]?.status!=='lid')||(st.eigen&&st.kies.includes('own')?'own':st.kies[0]));
@@ -318,6 +324,30 @@ wis:()=>{st=leeg();bk='';store.clear();ga('start');toast(t('gewist'))}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
 app.addEventListener('input',e=>{const {id,value}=e.target;if(id==='code'){st.code=value.toUpperCase();}else if(['alias','oN','oSignal'].includes(id))st[id]=value;else if(id==='sym'||id==='oS'){const v=[...new Intl.Segmenter(st.taal,{granularity:'grapheme'}).segment(value)].at(-1)?.segment||'';if(!e.isComposing)e.target.value=v;st[id]=v;if(id==='sym')$('prev').innerHTML=gl(v||'☾')}else if(id==='note')K().note=value;else if(id==='sta')K().ok=e.target.checked;else return;check();save()});
 app.addEventListener('submit',e=>{e.preventDefault();const txt=$('bericht').value.trim();if(!txt)return;K().msgs.push({w:'',t:txt});draw();$('bericht').focus()});
+function updateText(){
+  $('update-text').textContent=st.taal==='nl'?'Een nieuwe versie staat klaar.':'A new version is ready.';
+  $('update-button').textContent=st.taal==='nl'?'Ververs en gebruik nieuwe versie':'Reload and use new version';
+}
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  let waiting, approved=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(approved) location.reload();
+  });
+  $('update-button').addEventListener('click',()=>{
+    if(!waiting)return;
+    approved=true;
+    $('update-button').disabled=true;
+    waiting.postMessage({type:'ACTIVATE_UPDATE'});
+  });
+  navigator.serviceWorker.register('./sw.js').then(reg=>{
+    const show=()=>{waiting=reg.waiting;if(waiting){updateText();$('update').hidden=false;}};
+    show();
+    reg.addEventListener('updatefound',()=>{
+      const worker=reg.installing;
+      worker?.addEventListener('statechange',()=>{if(worker.state==='installed')show();});
+    });
+  }).catch(()=>toast(st.taal==='nl'?'Offline installeren is niet gelukt. Open Tafel later opnieuw via HTTPS.':'Offline installation failed. Reopen Tafel later using HTTPS.'));
+}
 draw();
 leesUitnodiging();
 window.addEventListener('hashchange',leesUitnodiging);
