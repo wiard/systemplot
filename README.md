@@ -41,3 +41,11 @@ python3 -m http.server
 
 - `testen/TESTERS.md`: uitnodiging en vijf vragen voor testers.
 - `testen/OBSERVATIE.md`: formulier om per tester te noteren wat er tijdens het testen gebeurt.
+
+## Offline en installeren
+
+Open Tafel via HTTPS of lokaal via `python3 -m http.server 8000` en `http://localhost:8000`. Na de eerste volledige installatie bewaart de service worker de app, lettertypen, QR-bibliotheken en iconen lokaal. Daarna kun je zonder verbinding herladen. Via `file://` werkt deze installatie niet. Gebruik op een telefoon de browseroptie om Tafel op het beginscherm te zetten.
+
+Tijdens gebruik verschijnt bij een beschikbare update een melding met een knop om te verversen. De app ververst alleen na die klik. Als alle Tafel-vensters gesloten zijn, kan de browser de wachtende update bij de volgende start zelf activeren.
+
+Bij een release: verhoog `VERSION` in `sw.js` en werk `ASSETS` bij als er bestanden bijkomen. Controleer offline herladen en een update met twee versies. Zie `verslagen/f2-6-offline.md` voor de controleprocedure.

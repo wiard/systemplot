@@ -57,6 +57,10 @@ Zie ook testen/TESTERS.md voor de volledige uitnodiging en testen/OBSERVATIE.md 
 
 ---
 
+## Fase 2, taak 6: offline
+
+Gebouwd op `codex/f2-offline`; review en samenvoegen zijn nog niet gedaan. Service worker, manifest, lokale QR-bestanden en iconen zijn toegevoegd. Offline heropenen en bevestigde updates zijn in Chromium gecontroleerd op mobiel- en desktopformaat, zonder consolefouten. Zie `verslagen/f2-6-offline.md`. Nog te toetsen: installatie op echte telefoons. Een wachtende worker kan na sluiten van alle vensters volgens de browserlevenscyclus vanzelf actief worden; tijdens gebruik ververst de app alleen na de updateknop.
+
 ## Laatste stand
 
 Fase 1 is klaar met tien taken. Taak 10 paste de teksten aan: "instaan" is nu duidelijk als nagespeeld, en de app verstuurt nooit zelf geld. Taak 11 (denkronde fase 2) vergeleek drie geheugenplekken; Codex en agy adviseren beide telefoons plus Signal zonder eigen administratie. De SHA-256-controle in uitnodigingslinks is nu beschreven als controle op beschadiging, niet bescherming tegen wijzigen. Zie plan/fase-1.md voor de statustabel.

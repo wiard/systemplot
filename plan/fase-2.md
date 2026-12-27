@@ -47,6 +47,6 @@ Taak 2, 6 en 7 mogen tegelijk, elk in een eigen worktree. Taak 3 na 2, taak 4 na
 | 3 | open | | |
 | 4 | open | | |
 | 5 | open | | |
-| 6 | open | | |
+| 6 | gebouwd; review open | codex/f2-offline | Service worker, manifest, iconen en updateknop; Chromium offline/update gecontroleerd. Zie verslagen/f2-6-offline.md voor browsergrens bij sluiten. |
 | 7 | open | | |
 | 8 | open | | |
