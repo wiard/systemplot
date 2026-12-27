@@ -19,7 +19,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-heigh
 @media(min-width:700px){body{background:var(--soft)}#app{background:var(--bg);min-height:860px;margin:28px auto;border-radius:36px;box-shadow:0 18px 50px #0003;overflow:hidden}}
 .grow{flex:1;min-height:20px}
 .pri,.sec{display:block;width:100%;min-height:56px;border-radius:28px;font-weight:600;padding:10px 18px}
-.pri{background:var(--g);color:#fff}.pri:disabled{background:var(--sage);cursor:not-allowed}.sec{border:1px solid var(--line);margin-top:12px}
+.pri{background:var(--g);color:#fff}.pri:disabled{background:var(--sage);cursor:not-allowed}.sec{border:1px solid var(--line);margin-top:12px}a.sec{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:inherit}
 .lnk{color:var(--gt);text-decoration:underline;text-underline-offset:3px;display:block;margin:6px auto 0;font-weight:500}
 .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}.soft{background:var(--soft)}.soft b:first-child{color:var(--gt)}.card p:last-child{margin:0}
 .row{display:flex;align-items:center;gap:12px}.row>.f{flex:1}
@@ -74,7 +74,7 @@ herstelTitel:'Zet je account terug.',herstelTekst:'Plak de reservekopie die je e
 kopieLabel:'Reservekopie',herstelKnop:'Zet terug',
 groepenTitel:'Welke groepen spreken je aan?',groepenTekst:'Elke groep heeft een eigen symbool. Kies er een paar, of begin zelf een groep. Meer hoeven we niet van je te weten.',
 eigenTitel:'Begin zelf een groep',symLabel:'Symbool',naamLabel:'Naam',naamPh:'Naam van je groep',
-eigenHint:'Typ elk teken: een letter, een symbool of een emoji.',signalLabel:'Signal-groepslink (optioneel)',signalPh:'Signal-groepslink',
+eigenHint:'Typ elk teken: een letter, een symbool of een emoji.',simplexLabel:'SimpleX-groepslink (optioneel)',simplexPh:'https://smp1.simplex.im/g#...',simplexKnop:'Open in SimpleX',
 pasGroepAan:'Pas mijn groep aan',voegGroepToe:'Voeg mijn groep toe',
 verderGroep1:'Verder met 1 groep',verderGroepN:'Verder met {n} groepen',kiesMinstensEen:'Kies minstens één groep',
 naamTitel:'Kies een schuilnaam.',naamTekst:'In de groepen ken je elkaar onder je schuilnaam. Wat je in het echt van jezelf vertelt, beslis je aan tafel zelf.',
@@ -121,7 +121,7 @@ nuOpen:'Nu open',open:'Open',bekijk:'Bekijk',planTafel:'Plan tafel',
 verlaatVraag:'{naam} verlaten?',verlaatTekst:'Je plek en je berichten in deze kring verdwijnen.',jaVerlaat:'Ja, verlaat de kring',blijf:'Blijf',
 wisVraag:'Alles wissen?',wisTekst:'Zonder reservekopie is dit definitief.',jaWis:'Ja, wis alles',bewaar:'Bewaar',
 verlaatLink:'Verlaat {naam}',wisToestel:'Wis alles van dit toestel',allesWissen:'Alles wissen',
-uitnodigingVoor:'Uitnodiging voor {naam}',signalFout:'Gebruik een Signal-groepslink die begint met https://signal.group/',
+uitnodigingVoor:'Uitnodiging voor {naam}',simplexFout:'Gebruik een SimpleX-groepslink (https://smpX.simplex.im/g#... of https://simplex.chat/invitation#/...)',
 groepFout:'Geef je groep een symbool en een naam',groepToegevoegd:'{naam} staat erbij',
 sleutelFout:'Deze browser kan geen sleutel maken',welkomTerug:'Welkom terug, {naam}',
 kopieOngeldig:'Dit is geen geldige reservekopie',welkomToast:'Je bent welkom',
@@ -151,7 +151,7 @@ herstelTitel:'Restore your account.',herstelTekst:'Paste the backup you saved ea
 kopieLabel:'Backup',herstelKnop:'Restore',
 groepenTitel:'Which groups appeal to you?',groepenTekst:'Each group has its own symbol. Pick a few, or start your own. That\'s all we need to know.',
 eigenTitel:'Start your own group',symLabel:'Symbol',naamLabel:'Name',naamPh:'Name of your group',
-eigenHint:'Type any character: a letter, symbol, or emoji.',signalLabel:'Signal group link (optional)',signalPh:'Signal group link',
+eigenHint:'Type any character: a letter, symbol, or emoji.',simplexLabel:'SimpleX group link (optional)',simplexPh:'https://smp1.simplex.im/g#...',simplexKnop:'Open in SimpleX',
 pasGroepAan:'Update my group',voegGroepToe:'Add my group',
 verderGroep1:'Continue with 1 group',verderGroepN:'Continue with {n} groups',kiesMinstensEen:'Pick at least one group',
 naamTitel:'Pick an alias.',naamTekst:'In groups, you know each other by alias. What you share in real life is up to you at the table.',
@@ -198,7 +198,7 @@ nuOpen:'Open now',open:'Open',bekijk:'View',planTafel:'Plan table',
 verlaatVraag:'Leave {naam}?',verlaatTekst:'Your spot and messages in this circle will disappear.',jaVerlaat:'Yes, leave circle',blijf:'Stay',
 wisVraag:'Wipe everything?',wisTekst:'Without a backup, this is permanent.',jaWis:'Yes, wipe all',bewaar:'Keep',
 verlaatLink:'Leave {naam}',wisToestel:'Wipe all data on this device',allesWissen:'Wipe everything',
-uitnodigingVoor:'Invite for {naam}',signalFout:'Use a Signal group link starting with https://signal.group/',
+uitnodigingVoor:'Invite for {naam}',simplexFout:'Use a SimpleX group link (https://smpX.simplex.im/g#... or https://simplex.chat/invitation#/...)',
 groepFout:'Give your group a symbol and a name',groepToegevoegd:'{naam} added',
 sleutelFout:'This browser cannot create a key',welkomTerug:'Welcome back, {naam}',
 kopieOngeldig:'This is not a valid backup',welkomToast:'Welcome in',
@@ -209,7 +209,7 @@ genoteerd:'Recorded',gewist:'Everything wiped'
 };
 const GR_SYM={a:'◆',b:'☾',c:'✿',d:'⌘',e:'♫',f:'△'},COINS=['USDC','EURC','DAI'],KEY='tafel-proef-1';
 const initTaal=()=>(navigator.language||'').toLowerCase().startsWith('nl')?'nl':'en';
-const leeg=()=>({s:'start',taal:initTaal(),kies:[],eigen:null,oS:'✶',oN:'',oSignal:'',uitnodiging:null,code:'',alias:'',sym:'',key:null,vp:'',k:{},cur:null,coin:'USDC',tab:'kring',proef:false});
+const leeg=()=>({s:'start',taal:initTaal(),kies:[],eigen:null,oS:'✶',oN:'',oSimplex:'',uitnodiging:null,code:'',alias:'',sym:'',key:null,vp:'',k:{},cur:null,coin:'USDC',tab:'kring',proef:false});
 const store={
 get:()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},
 set:st=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},
@@ -235,18 +235,18 @@ const slots=()=>{const vandaag=new Date().getDay();return[[4,'19:30'],[6,'11:00'
 const rnd=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(8));const s=[...b].map(x=>a[x%a.length]).join('');return s.slice(0,4)+'-'+s.slice(4)};
 const copy=async txt=>{try{await navigator.clipboard.writeText(txt);toast(t('gekopieerd'))}catch(e){toast(t('kopieFout'))}};
 // Vaste veldvolgorde maakt de uitnodigingsgegevens canoniek.
-const signalGeldig=s=>!s||s.startsWith('https://signal.group/');
-const canon=d=>JSON.stringify({code:d.code,groep:d.groep,naam:d.naam,sym:d.sym,signal:d.signal});
+const simplexGeldig=s=>!s||/^https:\/\/(?:smp[1-9]\d?\.simplex\.im\/g#|simplex\.chat\/invitation#\/)[^\s"'<>\x00-\x1f\x7f]+$/.test(s);
+const canon=d=>JSON.stringify({code:d.code,groep:d.groep,naam:d.naam,sym:d.sym,simplex:d.simplex});
 const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const uitnodigingslink=async(g,code)=>{const json=canon({code,groep:g.own?'u-'+code:g.id,naam:g.naam,sym:g.sym,signal:g.signal||''});let b='';new TextEncoder().encode(json).forEach(x=>b+=String.fromCharCode(x));return location.href.split('#')[0]+'#data='+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'&h='+await hash(json)};
+const uitnodigingslink=async(g,code)=>{const json=canon({code,groep:g.own?'u-'+code:g.id,naam:g.naam,sym:g.sym,simplex:g.simplex||''});let b='';new TextEncoder().encode(json).forEach(x=>b+=String.fromCharCode(x));return location.href.split('#')[0]+'#data='+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'&h='+await hash(json)};
 const leesUitnodiging=async()=>{
 const p=new URLSearchParams(location.hash.slice(1));if(!p.has('data')&&!p.has('h'))return;
 try{
 if(p.getAll('data').length!==1||p.getAll('h').length!==1)throw 0;
 const b=p.get('data');if(!b||b.length>12000||!/^[A-Za-z0-9_-]+$/.test(b))throw 0;
 const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-if(!d||!['code','groep','naam','sym','signal'].every(k=>typeof d[k]==='string')||Object.keys(d).length!==5||!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code)||! /^(?:[a-f]|u-[A-Z0-9]{4}-[A-Z0-9]{4})$/.test(d.groep)||!d.naam.trim()||d.naam.length>24||!d.sym.trim()||!signalGeldig(d.signal)||await hash(canon(d))!==p.get('h'))throw 0;
-st.code=d.code;st.uitnodiging={id:d.groep,code:d.code,naam:d.naam,sym:d.sym,signal:d.signal};ga('code');
+if(!d||!['code','groep','naam','sym','simplex'].every(k=>typeof d[k]==='string')||Object.keys(d).length!==5||!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code)||! /^(?:[a-f]|u-[A-Z0-9]{4}-[A-Z0-9]{4})$/.test(d.groep)||!d.naam.trim()||d.naam.length>24||!d.sym.trim()||!simplexGeldig(d.simplex)||await hash(canon(d))!==p.get('h'))throw 0;
+st.code=d.code;st.uitnodiging={id:d.groep,code:d.code,naam:d.naam,sym:d.sym,simplex:d.simplex};ga('code');
 }catch(e){toast(t('uitGewijzigd'))}
 };
 const maakKey=async()=>{const p=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);st.key=await crypto.subtle.exportKey('jwk',p.privateKey);const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(st.key.x+st.key.y)));st.vp=[...h.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/(.{4})(?=.)/g,'$1 ')};
@@ -262,6 +262,7 @@ return`<div class="card" style="padding:6px"><svg viewBox="0 0 357 ${h}" width="
 const IC={kring:'<circle cx="9" cy="11" r="5.5"/><circle cx="15" cy="11" r="5.5"/>',tafels:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/>',berichten:'<path d="M4 5h16v11H11l-4 4v-4H4z"/>',ik:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-8 14-8 14 0"/>'};
 const nav=()=>`<div class="grow"></div><nav>${Object.keys(IC).map(tab=>`<button data-a="tab" data-v="${tab}" ${st.tab===tab?'aria-current="page"':''}><svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.8">${IC[tab]}</svg>${t('tabs')[tab]}</button>`).join('')}</nav>`;
 const tafel=(g,k)=>`<div class="card row"><div class="tag" style="text-align:center;border-radius:12px">${dag(6,7,{weekday:'short'})}<br><b style="font-size:16px">11:00</b></div><div class="f"><b>${t('kringtafel')}</b><br><small>${t('komen',{plek:t('plek'),n:(g.own?0:6)+k.inv.filter(i=>i.st==='lid').length+(k.kom?1:0)})}</small></div><button data-a="kom" aria-pressed="${k.kom}" style="color:var(--gt);font-weight:600;flex:none;white-space:nowrap">${k.kom?t('ikKomJa'):t('ikKom')}</button></div>`;
+const simplexKnop=(g,m='')=>g.simplex&&simplexGeldig(g.simplex)?`<a class="sec"${m?` style="${m}"`:''} href="${esc(g.simplex)}" target="_blank" rel="noopener noreferrer">${t('simplexKnop')}</a>`:'';
 const S={
 start:()=>`<div class="row" style="gap:10px;margin-top:14px">${ringen}<b class="f" style="font:700 22px 'Space Grotesk'">Tafel</b>${taalknop()}</div>${st.proef?'':`<div id="proefmelding" class="card soft" role="note" style="margin:16px 0 0"><p style="color:var(--ink);margin-bottom:12px">${t('proefTekst')}</p><button class="sec" style="min-height:46px;margin:0;background:var(--card)" data-a="proefok">${t('begrepen')}</button></div>`}<div class="dots"><i style="width:88px;height:88px;background:var(--g)"></i><i style="width:58px;height:58px;background:var(--ol)"></i><i style="width:38px;height:38px;background:var(--sage)"></i><i style="width:25px;height:25px;background:var(--ol);opacity:.5"></i></div>
 <h1 style="font-size:38px">${t('welkom')}</h1><p>${t('intro')}</p>
@@ -270,7 +271,7 @@ start:()=>`<div class="row" style="gap:10px;margin-top:14px">${ringen}<b class="
 code:()=>terug('start')+`<h1>${t('codeTitel')}</h1><p>${t('codeTekst')}</p><label for="code">${t('codeLabel')}</label><input id="code" value="${esc(st.code)}" placeholder="XXXX-XXXX" maxlength="9" autocapitalize="characters" autocomplete="off"><div class="proef"><p>${t('codeProef')}</p><button class="sec" data-a="proefcode">${t('codeProefKnop')}</button></div><div class="grow"></div><button class="pri" id="go" data-a="metcode">${t('verder')}</button>`,
 herstel:()=>terug('start')+`<h1>${t('herstelTitel')}</h1><p>${t('herstelTekst')}</p><label for="kopie">${t('kopieLabel')}</label><textarea id="kopie" rows="6"></textarea><div class="grow"></div><button class="pri" data-a="herstel">${t('herstelKnop')}</button>`,
 groepen:()=>terug('start',1)+`<h1>${t('groepenTitel')}</h1><p>${t('groepenTekst')}</p><div class="g3">${groepen().map(g=>`<button class="opt" data-a="kies" data-v="${g.id}" aria-pressed="${st.kies.includes(g.id)}"><i>${gl(g.sym)}</i>${esc(g.naam)}</button>`).join('')}</div>
-<div class="card" style="margin-top:14px"><b>${t('eigenTitel')}</b><div style="display:grid;grid-template-columns:76px 1fr;gap:10px"><div><label for="oS">${t('symLabel')}</label><input id="oS" value="${esc(st.oS)}" style="text-align:center"></div><div><label for="oN">${t('naamLabel')}</label><input id="oN" value="${esc(st.oN)}" maxlength="24" placeholder="${esc(t('naamPh'))}"></div></div><p style="font-size:13px;margin:8px 0">${t('eigenHint')}</p><label for="oSignal">${t('signalLabel')}</label><input id="oSignal" type="url" value="${esc(st.oSignal)}" placeholder="${esc(t('signalPh'))}"><button class="sec" style="min-height:46px;margin:0" data-a="maak">${st.eigen?t('pasGroepAan'):t('voegGroepToe')}</button></div><div class="grow"></div>
+<div class="card" style="margin-top:14px"><b>${t('eigenTitel')}</b><div style="display:grid;grid-template-columns:76px 1fr;gap:10px"><div><label for="oS">${t('symLabel')}</label><input id="oS" value="${esc(st.oS)}" style="text-align:center"></div><div><label for="oN">${t('naamLabel')}</label><input id="oN" value="${esc(st.oN)}" maxlength="24" placeholder="${esc(t('naamPh'))}"></div></div><p style="font-size:13px;margin:8px 0">${t('eigenHint')}</p><label for="oSimplex">${t('simplexLabel')}</label><input id="oSimplex" type="url" value="${esc(st.oSimplex)}" placeholder="${esc(t('simplexPh'))}"><button class="sec" style="min-height:46px;margin:0" data-a="maak">${st.eigen?t('pasGroepAan'):t('voegGroepToe')}</button></div><div class="grow"></div>
 <button class="pri" data-a="naarnaam" ${st.kies.length?'':'disabled'}>${st.kies.length===1?t('verderGroep1'):st.kies.length>1?t('verderGroepN',{n:st.kies.length}):t('kiesMinstensEen')}</button>`,
 naam:()=>terug('groepen',2)+`<h1>${t('naamTitel')}</h1><p>${t('naamTekst')}</p><div class="sym rnd" id="prev" style="width:92px;height:92px;font-size:42px;margin:0 auto">${gl(st.sym||'☾')}</div><label for="alias">${t('aliasLabel')}</label><input id="alias" value="${esc(st.alias)}" maxlength="20" placeholder="${esc(t('aliasPh'))}" autocomplete="off"><label for="sym">${t('jouwSymLabel')}</label><input id="sym" value="${esc(st.sym)}" placeholder="☾"><div class="card" style="margin-top:16px"><ul class="v" style="font-size:14px">${t('naamPunten').map(p=>`<li>${p}</li>`).join('')}</ul></div><div class="warn">${t('naamWarn')}</div><div class="grow"></div><button class="pri" id="go" data-a="sleutel">${t('maakKopieVerder')}</button>`,
 kopie:()=>terug(st.alias&&st.cur?'home':'naam')+`<h1>${t('kopieTitel')}</h1><p>${t('kopieTekst')}</p><div class="card"><small>${t('vingerafdruk')}</small><br><code>${esc(st.vp)}</code></div><label for="bk">${t('kopieLabel')}</label><textarea id="bk" rows="6" readonly style="font:13px ui-monospace,monospace">${esc(bk)}</textarea><button class="sec" data-a="kopieer">${t('kopieer')}</button><div class="grow"></div><button class="pri" data-a="bewaard">${t('bewaardKnop')}</button>`,
@@ -282,9 +283,9 @@ uitnodigen:()=>{const k=K(),af=k.inv.length,alleen=G().own&&1+k.inv.filter(i=>i.
 betaal:()=>{const g=G(),k=K();return terug('home')+`<h1>${t('betaalTitel')}</h1><div class="card"><div class="row"><div class="sym rnd">${gl(g.sym)}</div><div><small>${t('aanLabel')}</small><br><b>${g.own?t('jezelfEerste'):t('penningmeester',{b:esc(g.B)})}</b></div></div><div style="font:700 42px 'Space Grotesk';margin:14px 0">${t('bedrag')}</div><b style="font-size:14px">${t('betalenMet')}</b><div style="margin-top:8px">${COINS.map(c=>`<button class="chip" data-a="coin" data-v="${c}" aria-pressed="${st.coin===c}">${c}</button>`).join('')}</div></div><div class="card soft"><b>${t('geldTitel')}</b><p style="margin-top:6px">${t('geldTekst')}</p></div><div class="proef"><p style="margin:0">${t('betaalProef')}</p></div><div class="grow"></div>${k.betaald?`<button class="pri" data-a="ga" data-v="home">${t('genoteerdBedrag',{bedrag:t('bedrag'),munt:esc(k.betaald)})}</button><button class="lnk" data-a="onbetaald">${t('maakOngedaan')}</button>`:`<button class="pri" data-a="betaald">${t('ikHebBetaald')}</button>`}`}
 };
 const T={
-kring:(g,k)=>{const via=k.inv.filter(i=>i.st==='lid').map(gastNaam);return kop(g,`<span class="tag">${t('lidTag')}</span>`)+net(g,k)+`<p style="font-size:15px">${g.own?t('jijEerste'):t('stondenIn',{a:esc(g.A),b:esc(g.B)})+(k.inv.length?'':t('openPlekken'))}${via.length?t(via.length>1?'kwamViaN':'kwamVia1',{namen:esc(via.join(' '+t('en')+' '))}):''}</p>`+tafel(g,k)+`<button class="pri" data-a="ga" data-v="uitnodigen">${k.inv.length?t('bekijkUit'):t('nodigTwee')}</button>${g.own?'':`<button class="lnk" data-a="ga" data-v="betaal">${t('bijdrageBetalen')}</button>`}`},
+kring:(g,k)=>{const via=k.inv.filter(i=>i.st==='lid').map(gastNaam);return kop(g,`<span class="tag">${t('lidTag')}</span>`)+net(g,k)+`<p style="font-size:15px">${g.own?t('jijEerste'):t('stondenIn',{a:esc(g.A),b:esc(g.B)})+(k.inv.length?'':t('openPlekken'))}${via.length?t(via.length>1?'kwamViaN':'kwamVia1',{namen:esc(via.join(' '+t('en')+' '))}):''}</p>`+tafel(g,k)+`<button class="pri" data-a="ga" data-v="uitnodigen">${k.inv.length?t('bekijkUit'):t('nodigTwee')}</button>`+simplexKnop(g)+`${g.own?'':`<button class="lnk" data-a="ga" data-v="betaal">${t('bijdrageBetalen')}</button>`}`},
 tafels:(g,k)=>kop(g)+`<h2>${t('komendeTafel')}</h2>`+tafel(g,k)+(g.own?'':`<h2>${t('bijdragen')}</h2><div class="card row"><div class="f"><b>${t('jijAan',{b:esc(g.B)})}</b><br><small>${k.betaald?t('bijdrageGenoteerd',{bedrag:t('bedrag'),munt:esc(k.betaald)}):t('bijdrageOpen',{bedrag:t('bedrag')})}</small></div>${k.betaald?`<span class="tag">${t('betaaldTag')}</span>`:`<button data-a="ga" data-v="betaal" style="color:var(--gt);font-weight:600;flex:none">${t('betaalKnop')}</button>`}</div><h2>${t('geweest')}</h2><div class="card"><b>${t('kennismaking')}</b><br><small>${t('metPlek',{a:esc(g.A),b:esc(g.B),plek:t('plek')})}</small></div>`),
-berichten:(g,k)=>kop(g)+`<div style="display:flex;flex-direction:column;align-items:flex-start">${k.msgs.map(m=>{const w=m.demo===1?g.A:m.demo===2?g.B:m.w,txt=m.demo===1?t('msg1'):m.demo===2?t('msg2'):m.t;return`<div class="msg ${w?'':'me'}">${w?`<small>${esc(w)}</small>`:''}${esc(txt)}</div>`}).join('')||`<p>${t('geenBerichten')}</p>`}</div><div class="grow"></div><form id="chat" class="row" style="gap:8px"><input id="bericht" aria-label="${esc(t('berichtLabel'))}" placeholder="${esc(t('berichtPh'))}" autocomplete="off"><button class="pri" style="width:auto;flex:none">${t('stuur')}</button></form><small style="margin-top:6px">${t('berichtenProef')}</small>`,
+berichten:(g,k)=>kop(g)+simplexKnop(g,'margin:0 0 12px')+`<div style="display:flex;flex-direction:column;align-items:flex-start">${k.msgs.map(m=>{const w=m.demo===1?g.A:m.demo===2?g.B:m.w,txt=m.demo===1?t('msg1'):m.demo===2?t('msg2'):m.t;return`<div class="msg ${w?'':'me'}">${w?`<small>${esc(w)}</small>`:''}${esc(txt)}</div>`}).join('')||`<p>${t('geenBerichten')}</p>`}</div><div class="grow"></div><form id="chat" class="row" style="gap:8px"><input id="bericht" aria-label="${esc(t('berichtLabel'))}" placeholder="${esc(t('berichtPh'))}" autocomplete="off"><button class="pri" style="width:auto;flex:none">${t('stuur')}</button></form><small style="margin-top:6px">${t('berichtenProef')}</small>`,
 ik:()=>`<div class="row" style="margin-bottom:16px"><div class="sym rnd or">${gl(st.sym||'☾')}</div><div class="f"><small>${t('jouwAlias')}</small><h1 style="font-size:26px;margin:0">${esc(st.alias)}</h1></div></div><div class="card"><small>${t('sleutelVp')}</small><br><code>${esc(st.vp)}</code><button class="sec" style="min-height:46px" data-a="toonkopie">${t('maakKopie')}</button></div><div class="card row"><div class="f"><b>${t('taal')}</b><br><small>${t('taalNaam')}</small></div>${taalknop()}</div><h2>${t('mijnKringen')}</h2>${st.kies.map(id=>{const g=groepen().find(x=>x.id===id),k=st.k[id];return g?`<div class="card row" style="padding:12px 14px"><div class="sym">${gl(g.sym)}</div><div class="f"><b>${esc(g.naam)}</b><br><small>${k?.status==='lid'?t('lidTag'):k?.status==='wacht'?t('tafelGepland'):t('geenTafel')}</small></div><button data-a="open" data-v="${id}" style="color:var(--gt);font-weight:600;flex:none;white-space:nowrap">${id===st.cur?t('nuOpen'):k?.status==='lid'?t('open'):k?.status==='wacht'?t('bekijk'):t('planTafel')}</button></div>`:''}).join('')}${conf==='uit'?`<div class="card"><b>${t('verlaatVraag',{naam:esc(G().naam)})}</b><p>${t('verlaatTekst')}</p><button class="pri" data-a="verlaat">${t('jaVerlaat')}</button><button class="sec" data-a="conf" data-v="">${t('blijf')}</button></div>`:conf==='wis'?`<div class="card"><b>${t('wisVraag')}</b><p>${t('wisTekst')}</p><button class="pri" data-a="wis">${t('jaWis')}</button><button class="sec" data-a="conf" data-v="">${t('bewaar')}</button></div>`:`<button class="lnk" data-a="conf" data-v="uit">${t('verlaatLink',{naam:esc(G().naam)})}</button><button class="lnk" data-a="conf" data-v="wis">${t('wisToestel')}</button>`}<button class="lnk" data-a="alleswissen">${t('allesWissen')}</button>`
 };
 const check=()=>{const b=$('go');if(!b)return;b.disabled=st.s==='code'?!/^[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(st.code):st.s==='naam'?st.alias.trim().length<2:st.s==='uitnodigen'?!K().ok:false};
@@ -298,7 +299,7 @@ taal:()=>{st.taal=st.taal==='nl'?'en':'nl';draw()},
 zonder:()=>ga('groepen'),proefcode:()=>{st.code=rnd();draw()},
 metcode:()=>{const g=st.uitnodiging&&st.code===st.uitnodiging.code?st.uitnodiging:null;const id=g?.id||'a';if(!st.kies.includes(id))st.kies.unshift(id);toast(t('uitnodigingVoor',{naam:g?.naam||GR()[0].naam}));ga('groepen')},
 kies:v=>{st.kies=st.kies.includes(v)?st.kies.filter(x=>x!==v):[...st.kies,v];draw()},
-maak:()=>{const n=st.oN.trim(),s=st.oS.trim(),signal=st.oSignal.trim();if(!signalGeldig(signal))return toast(t('signalFout'));if(!n||!s)return toast(t('groepFout'));st.eigen={id:'own',own:true,sym:s,naam:n,signal,A:'',B:''};if(!st.kies.includes('own'))st.kies.push('own');draw();toast(t('groepToegevoegd',{naam:n}))},
+maak:()=>{const n=st.oN.trim(),s=st.oS.trim(),simplex=st.oSimplex.trim();if(!simplexGeldig(simplex))return toast(t('simplexFout'));if(!n||!s)return toast(t('groepFout'));st.eigen={id:'own',own:true,sym:s,naam:n,simplex,A:'',B:''};if(!st.kies.includes('own'))st.kies.push('own');draw();toast(t('groepToegevoegd',{naam:n}))},
 naarnaam:()=>st.key?eerste():ga('naam'),
 sleutel:async()=>{st.sym=st.sym.trim()||'☾';st.alias=st.alias.trim();try{if(!st.key)await maakKey()}catch(e){return toast(t('sleutelFout'))}bk=backup();ga('kopie')},
 kopieer:()=>copy(bk),toonkopie:()=>{bk=backup();ga('kopie')},bewaard:()=>{bk='';K()?ga(K().status==='lid'?'home':'afspraak'):eerste()},
@@ -316,7 +317,7 @@ alleswissen:()=>{if(confirm(t('wisVraag')))A.wis()},
 wis:()=>{st=leeg();bk='';store.clear();ga('start');toast(t('gewist'))}
 };
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
-app.addEventListener('input',e=>{const {id,value}=e.target;if(id==='code'){st.code=value.toUpperCase();}else if(['alias','oN','oSignal'].includes(id))st[id]=value;else if(id==='sym'||id==='oS'){const v=[...new Intl.Segmenter(st.taal,{granularity:'grapheme'}).segment(value)].at(-1)?.segment||'';if(!e.isComposing)e.target.value=v;st[id]=v;if(id==='sym')$('prev').innerHTML=gl(v||'☾')}else if(id==='note')K().note=value;else if(id==='sta')K().ok=e.target.checked;else return;check();save()});
+app.addEventListener('input',e=>{const {id,value}=e.target;if(id==='code'){st.code=value.toUpperCase();}else if(['alias','oN','oSimplex'].includes(id))st[id]=value;else if(id==='sym'||id==='oS'){const v=[...new Intl.Segmenter(st.taal,{granularity:'grapheme'}).segment(value)].at(-1)?.segment||'';if(!e.isComposing)e.target.value=v;st[id]=v;if(id==='sym')$('prev').innerHTML=gl(v||'☾')}else if(id==='note')K().note=value;else if(id==='sta')K().ok=e.target.checked;else return;check();save()});
 app.addEventListener('submit',e=>{e.preventDefault();const txt=$('bericht').value.trim();if(!txt)return;K().msgs.push({w:'',t:txt});draw();$('bericht').focus()});
 draw();
 leesUitnodiging();
