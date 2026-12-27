@@ -35,4 +35,4 @@ Je bent Claude Code en in deze repo de **dirigent**. Je plant, verdeelt, control
 
 Nederlands, direct en droog, zonder reclametaal en zonder opsommingen met pijltjes. Eerlijke kritiek gaat boven instemming.
 
-Actief plan: `plan/fase-1.md`.
+Actief plan: `plan/fase-2.md` (fase 1 is klaar).
