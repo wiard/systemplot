@@ -45,7 +45,7 @@ Taak 2, 6 en 7 mogen tegelijk, elk in een eigen worktree. Taak 3 na 2, taak 4 na
 | 1 | klaar | main | verslagen/f2-1-nulmeting.md |
 | 2 | klaar | main | verslagen/f2-2-opslag.md |
 | 3 | klaar | main | verslagen/f2-3-wallet.md |
-| 4 | gebouwd, review open | codex/f2-kring | verslagen/f2-4-kring.md; Safari-controle open |
+| 4 | klaar | main | verslagen/f2-4-kring.md |
 | 5 | open | | |
 | 6 | klaar | main | verslagen/f2-6-offline.md |
 | 7 | klaar | main | verslagen/f2-7-simplex.md |
