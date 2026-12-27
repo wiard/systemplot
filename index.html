@@ -56,7 +56,7 @@ nav button{font-size:13px;color:var(--mut)}nav svg{display:block;margin:4px auto
 #update[hidden]{display:none}#update button{margin:8px;min-height:44px;color:var(--gt);font-weight:600}
 </style></head><body>
 <aside id="update" role="status" hidden><span id="update-text"></span> <button id="update-button" type="button"></button></aside><main id="app"></main><div id="toast" role="status"></div>
-<script>{
+<script src="lib/qrcode.js"></script><script src="lib/jsQR.js"></script><script>{
 const L={
 nl:{
 afsprakenLabel:"Kringafspraken (optioneel)",
@@ -136,8 +136,6 @@ uitnodigingVoor:'Uitnodiging voor {naam}',simplexFout:'Gebruik een SimpleX-groep
 groepFout:'Geef je groep een symbool en een naam',groepToegevoegd:'{naam} staat erbij',
 sleutelFout:'Deze browser kan geen sleutel maken',welkomTerug:'Welkom terug, {naam}',
 kopieOngeldig:'Dit is geen geldige reservekopie',welkomToast:'Je bent welkom',
-uitKlaar:'Klaar. Kopieer en deel elke uitnodigingslink zelf.',uitDeelTekst:'Uitnodiging voor Tafel: {link}',
-uitLinkFout:'Deze browser kan geen uitnodigingslink maken',
 genoteerd:'Genoteerd',gewist:'Alles is gewist'
 },
 en:{
@@ -218,11 +216,11 @@ uitnodigingVoor:'Invite for {naam}',simplexFout:'Use a SimpleX group link (https
 groepFout:'Give your group a symbol and a name',groepToegevoegd:'{naam} added',
 sleutelFout:'This browser cannot create a key',welkomTerug:'Welcome back, {naam}',
 kopieOngeldig:'This is not a valid backup',welkomToast:'Welcome in',
-uitKlaar:'Done. Copy and share each invite link yourself.',uitDeelTekst:'Invite to Tafel: {link}',
-uitLinkFout:'This browser cannot create an invite link',
 genoteerd:'Recorded',gewist:'Everything wiped'
 }
 };
+Object.assign(L.nl,{codeTekst:'Scan de QR aan tafel en voer het mondeling gedeelde wachtwoord in. Er wordt niets verstuurd.',uitTekst:'Laat de ontvanger deze QR scannen en deel het wachtwoord mondeling.',uitHint:'Twee minuten geldig. Beide telefoons moeten de juiste tijd hebben. Geen netwerk nodig.',maakUit:'Maak een QR-code',nodigTwee:'Deel de kring via QR',scan:'Camera starten',foto:'Of kies een QR-afbeelding',wachtwoord:'Overdrachtswachtwoord',ontvang:'Ontvang kring',gescand:'QR gelezen. Voer het wachtwoord in.',qrFout:'Ongeldige QR of verkeerd wachtwoord.',qrVerlopen:'Deze QR is verlopen. Vraag een nieuwe.',cameraFout:'Camera niet beschikbaar. Geef toestemming via HTTPS of kies een QR-afbeelding.',qrGroot:'Deze kring bevat te veel tekst voor één QR. Verkort de afspraken of gesprekslink.',qrKlaar:'Geldig tot {tijd}',qrTitel:'Deel deze kring',qrLeeg:'Maak aan tafel een nieuwe QR-code.'});
+Object.assign(L.en,{codeTekst:'Scan the QR at the table and enter the password shared aloud. Nothing is sent.',uitTekst:'Let the recipient scan this QR and share the password aloud.',uitHint:'Valid for two minutes. Both phones need the correct time. No network needed.',maakUit:'Create a QR code',nodigTwee:'Share circle via QR',scan:'Start camera',foto:'Or choose a QR image',wachtwoord:'Transfer password',ontvang:'Receive circle',gescand:'QR read. Enter the password.',qrFout:'Invalid QR or incorrect password.',qrVerlopen:'This QR has expired. Ask for a new one.',cameraFout:'Camera unavailable. Allow access over HTTPS or choose a QR image.',qrGroot:'This circle has too much text for one QR. Shorten the ground rules or chat link.',qrKlaar:'Valid until {tijd}',qrTitel:'Share this circle',qrLeeg:'Create a new QR code at the table.'});
 const GR_SYM={a:'◆',b:'☾',c:'✿',d:'⌘',e:'♫',f:'△'},COINS=['USDC','EURC','DAI'],KEY='tafel-opslag-2';
 const initTaal=()=>(navigator.language||'').toLowerCase().startsWith('nl')?'nl':'en';
 const leeg=()=>({s:'start',taal:initTaal(),kies:[],eigen:null,versie:4,alias:'',sym:'',key:null,vp:'',k:{},cur:null,coin:'USDC',tab:'kring',proef:false});
@@ -262,7 +260,7 @@ localStorage.removeItem(KEY);localStorage.removeItem('tafel-proef-1');
 opslagGeneratie++;opslagKey=null;zout=null;
 }
 };
-let kringGegevens=new Map(),invoer={oS:'✶',oN:'',oSimplex:'',oA:'',uitnodiging:null,code:'',links:[]};
+let kringGegevens=new Map(),invoer={oS:'✶',oN:'',oSimplex:'',oA:''};
 let st=leeg(),bk='',wis=false,conf='',slotFout='',slotBezig=false,opslagBestaat=false;
 try{localStorage.removeItem('tafel-proef-1');opslagBestaat=localStorage.getItem(KEY)!==null}catch(e){slotFout='opslagNietBeschikbaar'}
 const t=(k,v)=>{const s=L[st.taal][k];return v&&typeof s==='string'?s.replace(/\{(\w+)\}/g,(_,m)=>v[m]??''):s};
@@ -273,7 +271,7 @@ const save=()=>store.set(st).catch(()=>toast(t('opslagFout')));
 let tt;const toast=m=>{const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)};
 const GR=()=>Object.entries(GR_SYM).map(([id,sym])=>{const[naam,A,B]=t('gr')[id];return{id,sym,naam,A,B}});
 // De leesbare kringgegevens zijn uitsluitend een sessieweergave, buiten de toestand.
-const groepen=()=>{const gr=GR(),uit=invoer.uitnodiging;const basis=[...gr,...(st.eigen?[st.eigen]:[])];if(uit&&!basis.some(g=>g.id===uit.id))basis.push({id:uit.id,...uit});for(const id of kringGegevens.keys())if(!basis.some(g=>g.id===id))basis.push({id});return basis.map(g=>({A:t('lidA'),B:t('lidB'),...g,...kringGegevens.get(g.id)}))},G=()=>groepen().find(g=>g.id===st.cur)||GR()[0],K=()=>st.k[st.cur];
+const groepen=()=>{const basis=[...GR(),...(st.eigen?[st.eigen]:[])];for(const id of kringGegevens.keys())if(!basis.some(g=>g.id===id))basis.push({id});return basis.map(g=>({A:t('lidA'),B:t('lidB'),...g,...kringGegevens.get(g.id)}))},G=()=>groepen().find(g=>g.id===st.cur)||GR()[0],K=()=>st.k[st.cur];
 const kringPak=async(g,sleutel=bytes64(crypto.getRandomValues(new Uint8Array(32))))=>{
 const raw=from64(sleutel);if(raw.length!==32)throw Error('kringsleutel');
 const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
@@ -296,7 +294,7 @@ const schoon=leeg();for(const veld of ['taal','alias','sym','key','vp','proef'])
 const gegevens=new Map();
 if(x.versie===4){
 for(const [id,k] of Object.entries(x.k)){
-if(!/^(?:[a-f]|own|u-[A-Z0-9]{4}-[A-Z0-9]{4})$/.test(id))throw Error('kring');
+if(!/^(?:[a-f]|own|u-[a-f0-9]{32}|u-[A-Z0-9]{4}-[A-Z0-9]{4})$/.test(id))throw Error('kring');
 const g=await kringLees(k.kring);gegevens.set(id,g);
 schoon.k[id]={status:['lid','kies','wacht'].includes(k.status)?k.status:'kies',slot:Number.isInteger(k.slot)&&k.slot>=0&&k.slot<3?k.slot:1,kring:{sleutel:k.kring.sleutel,iv:k.kring.iv,data:k.kring.data},msgs:Array.isArray(k.msgs)?k.msgs.map(m=>m.demo?{demo:m.demo===1?1:2}:{w:'',t:String(m.t||'')}):[]};
 if(k.status==='wacht'&&Array.isArray(k.moment)&&Number.isFinite(k.momentTs)){schoon.k[id].moment=k.moment.slice(0,2).map(String);schoon.k[id].momentTs=k.momentTs}
@@ -308,7 +306,7 @@ schoon.s=schoon.cur?(schoon.k[schoon.cur].status==='lid'?'home':schoon.k[schoon.
 }
 return {toestand:schoon,gegevens};
 };
-const herstelInvoer=()=>{const g=kringGegevens.get('own');invoer={oS:g?.sym||'✶',oN:g?.naam||'',oSimplex:g?.simplex||'',oA:g?.afspraken||'',uitnodiging:null,code:'',links:[]}};
+const herstelInvoer=()=>{const g=kringGegevens.get('own');invoer={oS:g?.sym||'✶',oN:g?.naam||'',oSimplex:g?.simplex||'',oA:g?.afspraken||''}};
 const nieuw=async g=>({status:g.own?'lid':'kies',slot:1,kring:await kringPak(g),msgs:g.own?[]:[{demo:1},{demo:2}]});
 const dagDatum=(d,extra=0)=>{const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()+((d-x.getDay()+7)%7||7)+extra);return x};
 const fmtDag=(x,opt={weekday:'short',day:'numeric',month:'short'})=>x.toLocaleDateString(t('locale'),opt);
@@ -316,20 +314,51 @@ const dag=(d,extra=0,opt)=>fmtDag(dagDatum(d,extra),opt);
 const slots=()=>{const vandaag=new Date().getDay();return[[4,'19:30'],[6,'11:00'],[0,'15:00']].map(([d,uur])=>({dagen:(d-vandaag+7)%7||7,dt:dagDatum(d),uur})).sort((a,b)=>a.dagen-b.dagen).map(x=>[fmtDag(x.dt),x.uur,x.dt.getTime()])};
 const rnd=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(8));const s=[...b].map(x=>a[x%a.length]).join('');return s.slice(0,4)+'-'+s.slice(4)};
 const copy=async txt=>{try{await navigator.clipboard.writeText(txt);toast(t('gekopieerd'))}catch(e){toast(t('kopieFout'))}};
-// Vaste veldvolgorde maakt de uitnodigingsgegevens canoniek.
 const simplexGeldig=s=>!s||/^https:\/\/(?:smp[1-9]\d?\.simplex\.im\/g#|simplex\.chat\/invitation#\/)[^\s"'<>\x00-\x1f\x7f]+$/.test(s);
-const canon=d=>JSON.stringify({code:d.code,groep:d.groep,naam:d.naam,sym:d.sym,simplex:d.simplex});
-const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const uitnodigingslink=async(g,code)=>{const json=canon({code,groep:g.own?'u-'+code:g.id,naam:g.naam,sym:g.sym,simplex:g.simplex||''});let b='';new TextEncoder().encode(json).forEach(x=>b+=String.fromCharCode(x));return location.href.split('#')[0]+'#data='+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'&h='+await hash(json)};
-const leesUitnodiging=async()=>{
-const p=new URLSearchParams(location.hash.slice(1));if(!p.has('data')&&!p.has('h'))return;
-try{
-if(p.getAll('data').length!==1||p.getAll('h').length!==1)throw 0;
-const b=p.get('data');if(!b||b.length>12000||!/^[A-Za-z0-9_-]+$/.test(b))throw 0;
-const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-if(!d||!['code','groep','naam','sym','simplex'].every(k=>typeof d[k]==='string')||Object.keys(d).length!==5||!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code)||! /^(?:[a-f]|u-[A-Z0-9]{4}-[A-Z0-9]{4})$/.test(d.groep)||!d.naam.trim()||d.naam.length>24||!d.sym.trim()||!simplexGeldig(d.simplex)||await hash(canon(d))!==p.get('h'))throw 0;
-invoer.code=d.code;invoer.uitnodiging={id:d.groep,code:d.code,naam:d.naam,sym:d.sym,simplex:d.simplex};ga('code');
-}catch(e){toast(t('uitGewijzigd'))}
+// Alleen ciphertext en willekeurig zout/IV gaan in de QR; geen URL of identiteit.
+let overdracht=null,ontvangen=null,qrTimer=null,camera=null,scanFrame=0,scanGeneratie=0,qrBezig=false;
+const stopCamera=()=>{scanGeneratie++;cancelAnimationFrame(scanFrame);camera?.getTracks().forEach(t=>t.stop());camera=null};
+const wisOverdracht=()=>{overdracht=null;ontvangen=null;clearTimeout(qrTimer);stopCamera()};
+const leesQR=tekst=>{
+if(typeof tekst!=='string'||tekst.length>2300)throw Error('qr');
+const p=JSON.parse(tekst);
+if(p.formaat!=='tafel-qr'||p.versie!==1||!Number.isSafeInteger(p.tot)||p.tot>Date.now()+120000||typeof p.data!=='string'||from64(p.zout).length!==32||from64(p.iv).length!==12)throw Error('qr');
+if(p.tot<=Date.now())throw Error('verlopen');
+return p;
+};
+const qrOntvangen=tekst=>{try{ontvangen=leesQR(tekst);stopCamera();draw();toast(t('gescand'));return true}catch(e){toast(t(e.message==='verlopen'?'qrVerlopen':'qrFout'));return false}};
+const scanBeeld=(bron,w,h)=>{if(!w||!h)return null;const c=document.createElement('canvas'),s=Math.min(1,1600/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bron,0,0,c.width,c.height);return jsQR(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data};
+const startCamera=async()=>{
+stopCamera();const generatie=scanGeneratie;
+try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+if(generatie!==scanGeneratie||st.s!=='code'){stream.getTracks().forEach(t=>t.stop());return}
+camera=stream;const v=$('scanner');v.hidden=false;v.srcObject=stream;await v.play();
+const stap=()=>{if(generatie!==scanGeneratie)return;try{const tekst=scanBeeld(v,v.videoWidth,v.videoHeight);if(tekst&&qrOntvangen(tekst))return;}catch(e){}scanFrame=requestAnimationFrame(stap)};stap();
+}catch(e){stopCamera();toast(t('cameraFout'))}
+};
+const maakOverdracht=async()=>{
+wisOverdracht();
+const wachtwoord=rnd()+'-'+rnd(),tot=Date.now()+120000;
+const p=JSON.parse(await backup(wachtwoord,JSON.stringify({tot,kring:K().kring})));
+const tekst=JSON.stringify({...p,formaat:'tafel-qr',tot});
+if(tekst.length>2200){toast(t('qrGroot'));return}
+try{const qr=qrcode(0,'M');qr.addData(tekst);qr.make();overdracht={wachtwoord,tot,beeld:qr.createDataURL(6,24)};
+qrTimer=setTimeout(()=>{overdracht=null;if(st.s==='uitnodigen'){draw();toast(t('qrVerlopen'))}},Math.max(0,tot-Date.now()));draw();
+}catch(e){toast(t('qrGroot'))}
+};
+const ontvangKring=async()=>{
+if(!ontvangen||qrBezig)return;qrBezig=true;app.querySelectorAll('button,input').forEach(el=>el.disabled=true);let wachtwoord=$('qrWachtwoord').value.trim().toUpperCase();$('qrWachtwoord').value='';
+try{const p=leesQR(JSON.stringify(ontvangen)),key=await reserveKey(wachtwoord,from64(p.zout));wachtwoord='';
+const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(p.iv)},key,from64(p.data))));
+if(d.tot!==p.tot)throw Error('qr');if(d.tot<=Date.now())throw Error('verlopen');
+const g=await kringLees(d.kring);
+const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',from64(d.kring.sleutel)));
+const id='u-'+[...digest.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join('');
+if(d.tot<=Date.now())throw Error('verlopen');
+const kring={sleutel:d.kring.sleutel,iv:d.kring.iv,data:d.kring.data};
+const volgende={...st,k:{...st.k,[id]:{status:'lid',slot:1,kring,msgs:[]}},kies:[...new Set([...st.kies,id])],cur:id,s:st.key?'home':'naam',tab:'kring'};
+await store.set(volgende);st=volgende;kringGegevens.set(id,g);wisOverdracht();draw();toast(t('welkomToast'));
+}catch(e){toast(t(e.message==='verlopen'?'qrVerlopen':'qrFout'))}finally{wachtwoord='';qrBezig=false;app.querySelectorAll('button,input').forEach(el=>el.disabled=false)}
 };
 const maakKey=async()=>{const p=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);st.key=await crypto.subtle.exportKey('jwk',p.privateKey);const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(st.key.x+st.key.y)));st.vp=[...h.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/(.{4})(?=.)/g,'$1 ')};
 // Reservekopieën gebruiken een eigen zout en sleutel, los van de lokale opslag.
@@ -361,7 +390,8 @@ start:()=>`<div class="row" style="gap:10px;margin-top:14px">${ringen}<b class="
 <h1 style="font-size:38px">${t('welkom')}</h1><p>${t('intro')}</p>
 <ul>${t('punten').map((p,i)=>`<li><span class="tag" style="padding:3px 9px;margin-right:10px">${i+1}</span>${p}</li>`).join('')}</ul><div class="grow"></div>
 <button class="pri" data-a="ga" data-v="code">${t('hebUitnodiging')}</button><button class="sec" data-a="zonder">${t('zonderUitnodiging')}</button><button class="lnk" data-a="ga" data-v="herstel">${t('hebKopie')}</button><p style="text-align:center;font-size:13px;margin:6px 0 0">${t('startVoet1')}<br>${t('startVoet2')}</p>`,
-code:()=>terug('start')+`<h1>${t('codeTitel')}</h1><p>${t('codeTekst')}</p><label for="code">${t('codeLabel')}</label><input id="code" value="${esc(invoer.code)}" placeholder="XXXX-XXXX" maxlength="9" autocapitalize="characters" autocomplete="off"><div class="proef"><p>${t('codeProef')}</p><button class="sec" data-a="proefcode">${t('codeProefKnop')}</button></div><div class="grow"></div><button class="pri" id="go" data-a="metcode">${t('verder')}</button>`,
+code:()=>terug(st.cur?'home':'start')+`<h1>${t('codeTitel')}</h1><p>${t('codeTekst')}</p><button class="sec" data-a="scan">${t('scan')}</button><video id="scanner" playsinline muted hidden style="width:100%;max-height:300px"></video><label for="qrFoto">${t('foto')}</label><input id="qrFoto" type="file" accept="image/*">${ontvangen?`<form id="qrForm"><p>${t('gescand')}</p><label for="qrWachtwoord">${t('wachtwoord')}</label><input id="qrWachtwoord" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button class="pri">${t('ontvang')}</button></form>`:''}`,
+
 herstel:()=>terug('start')+`<h1>${t('herstelTitel')}</h1><p>${t('herstelTekst')}</p><form id="herstelForm"><label for="kopie">${t('kopieLabel')}</label><input id="kopie" type="file" accept=".tafel,application/json" required><label for="reserveWachtzin">${t('reserveWachtzin')}</label><input id="reserveWachtzin" type="password" required minlength="12" autocomplete="off"><p id="reserveStatus" role="alert"></p><button class="pri">${t('herstelKnop')}</button></form>`,
 groepen:()=>terug('start',1)+`<h1>${t('groepenTitel')}</h1><p>${t('groepenTekst')}</p><div class="g3">${groepen().map(g=>`<button class="opt" data-a="kies" data-v="${g.id}" aria-pressed="${st.kies.includes(g.id)}"><i>${gl(g.sym)}</i>${esc(g.naam)}</button>`).join('')}</div>
 <div class="card" style="margin-top:14px"><b>${t('eigenTitel')}</b><div style="display:grid;grid-template-columns:76px 1fr;gap:10px"><div><label for="oS">${t('symLabel')}</label><input id="oS" value="${esc(invoer.oS)}" style="text-align:center"></div><div><label for="oN">${t('naamLabel')}</label><input id="oN" value="${esc(invoer.oN)}" maxlength="24" placeholder="${esc(t('naamPh'))}"></div></div><p style="font-size:13px;margin:8px 0">${t('eigenHint')}</p><label for="oSimplex">${t('simplexLabel')}</label><input id="oSimplex" type="url" value="${esc(invoer.oSimplex)}" placeholder="${esc(t('simplexPh'))}"><label for="oA">${t('afsprakenLabel')}</label><textarea id="oA" rows="3" maxlength="4000">${esc(invoer.oA)}</textarea><button class="sec" style="min-height:46px;margin:0" data-a="maak">${st.eigen?t('pasGroepAan'):t('voegGroepToe')}</button></div><div class="grow"></div>
@@ -372,7 +402,8 @@ afspraak:()=>{const g=G(),k=K();return terug(Object.values(st.k).some(x=>x.statu
 wacht:()=>{const g=G(),k=K(),s=k.momentTs?[fmtDag(new Date(k.momentTs)),k.moment[1]]:(k.moment||slots()[k.slot]);return`<div style="margin-top:14px">${kop(g,`<span class="tag">${t('gastTag')}</span>`)}</div><h1>${t('wachtTitel')}</h1><div class="card"><b>${esc(s[0])}, ${esc(s[1])}</b><p>${t('wachtPlek',{plek:t('plek'),a:esc(g.A),b:esc(g.B)})}</p></div><p>${t('wachtTekst')}</p><button class="sec" data-a="ga" data-v="afspraak">${t('anderMoment')}</button><div class="proef"><b>${t('wachtProefTitel')}</b><p>${t('wachtProefTekst')}</p><button class="sec" data-a="klik" data-v="ja">${t('klikJa')}</button><button class="sec" data-a="klik" data-v="nee">${t('klikNee')}</button><button class="sec" data-a="klik" data-v="zij">${t('klikZij')}</button></div><div class="grow"></div>`},
 nee:()=>`<div class="grow"></div><h1>${t('neeTitel')}</h1><p>${t('neeTekst')}</p><div class="grow"></div><button class="pri" data-a="ga" data-v="groepen">${t('andereGroep')}</button>`,
 home:()=>T[st.tab](G(),K())+nav(),
-uitnodigen:()=>terug('home')+`<h1>${t('uitTitel')}</h1><p>${t('uitTekst')}</p><div class="g2">${invoer.links.map((code,i)=>`<button class="inv" data-a="deel" data-v="${i}">${t('uitLabel',{n:i+1})}<br><code>${esc(code)}</code><br>${t('kopieer')}</button>`).join('')}</div><p>${t('uitHint')}</p><div class="grow"></div><button class="pri" data-a="nodig">${t('maakUit')}</button>`,
+uitnodigen:()=>terug('home')+`<h1>${t('qrTitel')}</h1><p>${t('uitTekst')}</p>${overdracht&&overdracht.tot>Date.now()?`<img alt="QR" src="${overdracht.beeld}" style="display:block;width:100%;max-width:560px;image-rendering:pixelated;margin:auto"><p>${t('wachtwoord')}: <strong style="overflow-wrap:anywhere">${esc(overdracht.wachtwoord)}</strong></p><p>${t('qrKlaar',{tijd:new Date(overdracht.tot).toLocaleTimeString(t('locale'))})}</p>`:`<p>${t('qrLeeg')}</p>`}<p>${t('uitHint')}</p><button class="pri" data-a="nodig">${t('maakUit')}</button>`,
+
 betaal:()=>{const g=G();return terug('home')+`<h1>${t('betaalTitel')}</h1><div class="card"><div class="row"><div class="sym rnd">${gl(g.sym)}</div><div><small>${t('aanLabel')}</small><br><b>${g.own?t('jezelfEerste'):t('penningmeester',{b:esc(g.B)})}</b></div></div><div style="font:700 42px 'Space Grotesk';margin:14px 0">${t('bedrag')}</div><b style="font-size:14px">${t('betalenMet')}</b><div style="margin-top:8px">${COINS.map(c=>`<button class="chip" data-a="coin" data-v="${c}" aria-pressed="${st.coin===c}">${c}</button>`).join('')}</div></div><div class="card soft"><b>${t('geldTitel')}</b><p style="margin-top:6px">${t('geldTekst')}</p></div><div class="proef"><p style="margin:0">${t('betaalProef')}</p></div><div class="grow"></div><button class="pri" data-a="ga" data-v="home">${t('terugKring')}</button>`}
 };
 const T={
@@ -381,16 +412,15 @@ tafels:(g,k)=>kop(g)+`<h2>${t('komendeTafel')}</h2>`+tafel(g,k),
 berichten:(g,k)=>kop(g)+simplexKnop(g,'margin:0 0 12px')+`<div style="display:flex;flex-direction:column;align-items:flex-start">${k.msgs.map(m=>{const w=m.demo===1?g.A:m.demo===2?g.B:m.w,txt=m.demo===1?t('msg1'):m.demo===2?t('msg2'):m.t;return`<div class="msg ${w?'':'me'}">${w?`<small>${esc(w)}</small>`:''}${esc(txt)}</div>`}).join('')||`<p>${t('geenBerichten')}</p>`}</div><div class="grow"></div><form id="chat" class="row" style="gap:8px"><input id="bericht" aria-label="${esc(t('berichtLabel'))}" placeholder="${esc(t('berichtPh'))}" autocomplete="off"><button class="pri" style="width:auto;flex:none">${t('stuur')}</button></form><small style="margin-top:6px">${t('berichtenProef')}</small>`,
 ik:()=>`<div class="row" style="margin-bottom:16px"><div class="sym rnd or">${gl(st.sym||'☾')}</div><div class="f"><small>${t('jouwAlias')}</small><h1 style="font-size:26px;margin:0">${esc(st.alias)}</h1></div></div><div class="card"><small>${t('sleutelVp')}</small><br><code>${esc(st.vp)}</code><button class="sec" style="min-height:46px" data-a="toonkopie">${t('maakKopie')}</button></div><div class="card row"><div class="f"><b>${t('taal')}</b><br><small>${t('taalNaam')}</small></div>${taalknop()}</div><h2>${t('mijnKringen')}</h2>${st.kies.map(id=>{const g=groepen().find(x=>x.id===id),k=st.k[id];return g?`<div class="card row" style="padding:12px 14px"><div class="sym">${gl(g.sym)}</div><div class="f"><b>${esc(g.naam)}</b><br><small>${k?.status==='lid'?t('lidTag'):k?.status==='wacht'?t('tafelGepland'):t('geenTafel')}</small></div><button data-a="open" data-v="${id}" style="color:var(--gt);font-weight:600;flex:none;white-space:nowrap">${id===st.cur?t('nuOpen'):k?.status==='lid'?t('open'):k?.status==='wacht'?t('bekijk'):t('planTafel')}</button></div>`:''}).join('')}${conf==='uit'?`<div class="card"><b>${t('verlaatVraag',{naam:esc(G().naam)})}</b><p>${t('verlaatTekst')}</p><button class="pri" data-a="verlaat">${t('jaVerlaat')}</button><button class="sec" data-a="conf" data-v="">${t('blijf')}</button></div>`:conf==='wis'?`<div class="card"><b>${t('wisVraag')}</b><p>${t('wisTekst')}</p><button class="pri" data-a="wis">${t('jaWis')}</button><button class="sec" data-a="conf" data-v="">${t('bewaar')}</button></div>`:`<button class="lnk" data-a="conf" data-v="uit">${t('verlaatLink',{naam:esc(G().naam)})}</button><button class="lnk" data-a="conf" data-v="wis">${t('wisToestel')}</button>`}<button class="lnk" data-a="alleswissen">${t('allesWissen')}</button>`
 };
-const check=()=>{const b=$('go');if(!b)return;b.disabled=st.s==='code'?!/^[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(invoer.code):st.s==='naam'?st.alias.trim().length<2:false};
-const draw=()=>{if(!opslagKey){tekenSlot();return}if(['home','uitnodigen','betaal','afspraak','wacht'].includes(st.s)&&(!K()))st.s=st.key?'groepen':'start';document.documentElement.lang=st.taal;app.innerHTML=(S[st.s]||S.start)();check();save();updateText()};
-const ga=s=>{if(st.s==='kopie')wisReserve();st.s=s;conf='';draw();scrollTo(0,0)};
-const open=async id=>{const g=groepen().find(x=>x.id===id);if(st.cur!==id)invoer.links=[];st.cur=id;if(!st.k[id]){st.k[id]=await nieuw(g);kringGegevens.set(id,await kringLees(st.k[id].kring))}const s=st.k[id].status;st.tab='kring';ga(s==='lid'?'home':s==='wacht'?'wacht':'afspraak')};
+const check=()=>{const b=$('go');if(!b)return;b.disabled=st.s==='naam'?st.alias.trim().length<2:false};
+const draw=()=>{stopCamera();if(!opslagKey){tekenSlot();return}if(['home','uitnodigen','betaal','afspraak','wacht'].includes(st.s)&&(!K()))st.s=st.key?'groepen':'start';document.documentElement.lang=st.taal;app.innerHTML=(S[st.s]||S.start)();check();save();updateText()};
+const ga=s=>{if(st.s!==s)wisOverdracht();if(st.s==='kopie')wisReserve();st.s=s;conf='';draw();scrollTo(0,0)};
+const open=async id=>{const g=groepen().find(x=>x.id===id);if(st.cur!==id)wisOverdracht();st.cur=id;if(!st.k[id]){st.k[id]=await nieuw(g);kringGegevens.set(id,await kringLees(st.k[id].kring))}const s=st.k[id].status;st.tab='kring';ga(s==='lid'?'home':s==='wacht'?'wacht':'afspraak')};
 const eerste=()=>open(st.kies.find(id=>id!=='own'&&st.k[id]?.status!=='lid')||(st.eigen&&st.kies.includes('own')?'own':st.kies[0]));
 const A={
 ga:v=>ga(v),tab:v=>{st.tab=v;ga('home')},conf:v=>{conf=v;draw()},proefok:()=>{st.proef=true;draw()},
 taal:()=>{st.taal=st.taal==='nl'?'en':'nl';draw()},
-zonder:()=>ga('groepen'),proefcode:()=>{invoer.code=rnd();draw()},
-metcode:()=>{const g=invoer.uitnodiging&&invoer.code===invoer.uitnodiging.code?invoer.uitnodiging:null;const id=g?.id||'a';if(!st.kies.includes(id))st.kies.unshift(id);toast(t('uitnodigingVoor',{naam:g?.naam||GR()[0].naam}));ga('groepen')},
+zonder:()=>ga('groepen'),scan:startCamera,
 kies:v=>{st.kies=st.kies.includes(v)?st.kies.filter(x=>x!==v):[...st.kies,v];draw()},
 maak:async()=>{const n=invoer.oN.trim(),s=invoer.oS.trim(),simplex=invoer.oSimplex.trim();if(!simplexGeldig(simplex))return toast(t('simplexFout'));if(!n||!s)return toast(t('groepFout'));const g={naam:n,sym:s,simplex,afspraken:invoer.oA.trim()};const kring=await kringPak(g,st.k.own?.kring.sleutel);st.k.own={...(st.k.own||{status:'lid',slot:1,msgs:[]}),kring};kringGegevens.set('own',g);st.eigen={id:'own',own:true};if(!st.kies.includes('own'))st.kies.push('own');draw();toast(t('groepToegevoegd',{naam:n}))},
 naarnaam:()=>st.key?eerste():ga('naam'),
@@ -427,15 +457,15 @@ if(K())await open(st.cur);else ga('groepen');toast(t('welkomTerug',{naam:st.alia
 }catch(e){reserveStatus(t('herstelFout'))}finally{wachtzin='';reserveWacht(false)}
 },
 slot:v=>{K().slot=+v;draw()},bevestig:()=>{const s=slots()[K().slot];K().status='wacht';K().moment=[s[0],s[1]];K().momentTs=s[2];ga('wacht')},
-klik:v=>{if(v==='ja'){K().status='lid';delete K().moment;delete K().momentTs;st.tab='kring';ga('home');toast(t('welkomToast'))}else{st.kies=st.kies.filter(x=>x!==st.cur);delete st.k[st.cur];kringGegevens.delete(st.cur);if(invoer.uitnodiging?.id===st.cur)invoer.uitnodiging=null;invoer.links=[];st.cur=null;ga('groepen');app.innerHTML=S.nee()}},
-nodig:()=>{invoer.links=[rnd(),rnd()];ga('uitnodigen');toast(t('uitKlaar'))},
-deel:async v=>{try{const code=invoer.links[v];if(!code)return;const link=await uitnodigingslink(G(),code);await copy(t('uitDeelTekst',{link}))}catch(e){toast(t('uitLinkFout'))}},
+klik:v=>{if(v==='ja'){K().status='lid';delete K().moment;delete K().momentTs;st.tab='kring';ga('home');toast(t('welkomToast'))}else{st.kies=st.kies.filter(x=>x!==st.cur);delete st.k[st.cur];kringGegevens.delete(st.cur);wisOverdracht();st.cur=null;ga('groepen');app.innerHTML=S.nee()}},
+nodig:maakOverdracht,
 coin:v=>{st.coin=v;draw()},
 open:v=>open(v),
-verlaat:()=>{const c=st.cur;delete st.k[c];kringGegevens.delete(c);invoer.links=[];st.kies=st.kies.filter(x=>x!==c);if(c==='own')st.eigen=null;herstelInvoer();const n=st.kies.find(x=>st.k[x]?.status==='lid');return n?open(n):ga('groepen')},
+verlaat:()=>{const c=st.cur;delete st.k[c];kringGegevens.delete(c);wisOverdracht();st.kies=st.kies.filter(x=>x!==c);if(c==='own')st.eigen=null;herstelInvoer();const n=st.kies.find(x=>st.k[x]?.status==='lid');return n?open(n):ga('groepen')},
 alleswissen:()=>{if(confirm(t('wisVraag')))A.wis()},
-wis:()=>{try{store.clear()}catch(e){return toast(t('opslagFout'))}st=leeg();kringGegevens.clear();invoer={oS:'✶',oN:'',oSimplex:'',oA:'',uitnodiging:null,code:'',links:[]};wisReserve();conf='';opslagBestaat=false;slotFout='';draw();toast(t('gewist'))}
+wis:()=>{wisOverdracht();try{store.clear()}catch(e){return toast(t('opslagFout'))}st=leeg();kringGegevens.clear();invoer={oS:'✶',oN:'',oSimplex:'',oA:''};wisReserve();conf='';opslagBestaat=false;slotFout='';draw();toast(t('gewist'))}
 };
+app.addEventListener('change',async e=>{if(e.target.id!=='qrFoto'||qrBezig)return;const f=e.target.files[0];if(!f)return;if(f.size>15*1024*1024)return toast(t('qrFout'));const url=URL.createObjectURL(f);try{const img=new Image();img.src=url;await img.decode();if(st.s!=='code')return;const tekst=scanBeeld(img,img.naturalWidth,img.naturalHeight);if(!tekst)throw Error('qr');qrOntvangen(tekst)}catch(e){toast(t('qrFout'))}finally{URL.revokeObjectURL(url)}});
 const tekenSlot=()=>{
 document.documentElement.lang=st.taal;
 app.innerHTML=`<div class="row" style="margin:14px 0 32px">${ringen}<b class="f">Tafel</b><button class="lang" id="slotTaal">NL / EN</button></div><h1>${t(opslagBestaat?'slotTitel':'slotNieuw')}</h1><p>${t(opslagBestaat?'slotTekst':'slotNieuwTekst')}</p><form id="slotForm"><label for="wachtzin">${t('wachtzin')}</label><input id="wachtzin" type="password" minlength="12" required autocomplete="${opslagBestaat?'current-password':'new-password'}" ${slotBezig?'disabled':''}>${opslagBestaat?'':`<label for="wachtzinHerhaal">${t('wachtzinHerhaal')}</label><input id="wachtzinHerhaal" type="password" minlength="12" required autocomplete="new-password" ${slotBezig?'disabled':''}>`}<p id="slotFout" role="alert" style="margin-top:12px">${slotFout?t(slotFout):''}</p><button class="pri" style="margin-top:24px" ${slotBezig?'disabled':''}>${t(slotBezig?'slotBezig':opslagBestaat?'slotOpen':'slotMaak')}</button></form><p style="margin-top:20px;font-size:13px">${t('slotBewaar')}</p>${opslagBestaat?`<button class="lnk" id="slotWis" ${slotBezig?'disabled':''}>${t('allesWissen')}</button>`:''}`;
@@ -454,16 +484,16 @@ const geladen=await store.get(wachtzin);wachtzin='';
 if(geladen){const gelezen=await leesToestand(geladen);st=gelezen.toestand;kringGegevens=gelezen.gegevens;herstelInvoer()}
 if(st.taal!=='nl'&&st.taal!=='en')st.taal=initTaal();
 // Controleer ook bij een nieuwe opslag of schrijven werkelijk lukt.
-await store.set(st);opslagBestaat=true;slotBezig=false;draw();await leesUitnodiging();
+await store.set(st);opslagBestaat=true;slotBezig=false;draw();
 }catch(e){
 wachtzin='';opslagKey=null;zout=null;slotBezig=false;
 slotFout=!globalThis.crypto?.subtle?'slotCrypto':opslagBestaat?'slotMislukt':'opslagNietBeschikbaar';tekenSlot();$('wachtzin').focus();
 }
 };
 let actieBezig=false;
-app.addEventListener('click',async e=>{if(!opslagKey||actieBezig)return;const b=e.target.closest('[data-a]');if(!b||b.disabled||reserveBezig)return;actieBezig=true;try{await A[b.dataset.a](b.dataset.v)}catch(e){toast(t('opslagFout'))}finally{actieBezig=false}});
-app.addEventListener('input',e=>{if(!opslagKey)return;const {id,value}=e.target;if(id==='code'){invoer.code=value.toUpperCase();}else if(id==='alias')st.alias=value;else if(['oN','oSimplex','oA'].includes(id))invoer[id]=value;else if(id==='sym'||id==='oS'){const v=[...new Intl.Segmenter(st.taal,{granularity:'grapheme'}).segment(value)].at(-1)?.segment||'';if(!e.isComposing)e.target.value=v;if(id==='sym')st.sym=v;else invoer.oS=v;if(id==='sym')$('prev').innerHTML=gl(v||'☾')}else return;check();save()});
-app.addEventListener('submit',e=>{e.preventDefault();if(!opslagKey){ontgrendel();return}if(e.target.id==='reserveForm'){A.reserve();return}if(e.target.id==='herstelForm'){A.herstel();return}const txt=$('bericht').value.trim();if(!txt)return;K().msgs.push({w:'',t:txt});draw();$('bericht').focus()});
+app.addEventListener('click',async e=>{if(!opslagKey||actieBezig)return;const b=e.target.closest('[data-a]');if(!b||b.disabled||reserveBezig||qrBezig)return;actieBezig=true;try{await A[b.dataset.a](b.dataset.v)}catch(e){toast(t('opslagFout'))}finally{actieBezig=false}});
+app.addEventListener('input',e=>{if(!opslagKey)return;const {id,value}=e.target;if(id==='alias')st.alias=value;else if(['oN','oSimplex','oA'].includes(id))invoer[id]=value;else if(id==='sym'||id==='oS'){const v=[...new Intl.Segmenter(st.taal,{granularity:'grapheme'}).segment(value)].at(-1)?.segment||'';if(!e.isComposing)e.target.value=v;if(id==='sym')st.sym=v;else invoer.oS=v;if(id==='sym')$('prev').innerHTML=gl(v||'☾')}else return;check();save()});
+app.addEventListener('submit',e=>{e.preventDefault();if(!opslagKey){ontgrendel();return}if(e.target.id==='qrForm'){ontvangKring();return}if(e.target.id==='reserveForm'){A.reserve();return}if(e.target.id==='herstelForm'){A.herstel();return}const txt=$('bericht').value.trim();if(!txt)return;K().msgs.push({w:'',t:txt});draw();$('bericht').focus()});
 function updateText(){
   $('update-text').textContent=st.taal==='nl'?'Een nieuwe versie staat klaar.':'A new version is ready.';
   $('update-button').textContent=st.taal==='nl'?'Ververs en gebruik nieuwe versie':'Reload and use new version';
@@ -492,5 +522,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   }).catch(()=>toast(st.taal==='nl'?'Offline installeren is niet gelukt. Open Tafel later opnieuw via HTTPS.':'Offline installation failed. Reopen Tafel later using HTTPS.'));
 }
 draw();
-window.addEventListener('hashchange',()=>{if(opslagKey)leesUitnodiging()});
+window.addEventListener('pagehide',wisOverdracht);
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 }</script></body></html>

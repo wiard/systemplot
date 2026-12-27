@@ -84,3 +84,7 @@ Geen.
 ## Voorstellen voor de eigenaar
 
 Geen nieuwe voorstellen.
+
+## Fase 2, taak 5: uitwisseling aan tafel
+
+Gebouwd op `codex/f2-uitwisseling`; review en samenvoegen staan open. Leesbare proeflinks vervangen door een twee minuten geldige AES-GCM-QR met een apart mondeling te delen wachtwoord. Ontvangst via lokale camera- of afbeeldingsscanner behoudt de kringsleutel en versleutelde kringgegevens. Geen overdrachtsrelaties of netwerkfunctie toegevoegd. Chrome-controles in twee profielen slagen, inclusief verkeerde wachtwoorden, verlopen codes, herladen, synthetisch camerabeeld en NL/EN op mobiel-/desktopformaat; geen overdrachtsverzoeken of JavaScript-fouten. Safari en fysieke telefooncamera’s blijven te toetsen. Grote kringteksten passen niet in één QR en geven een melding. Verlooptijd gebruikt de lokale toestelklok; geen eenmaligheidsregistratie of intrekking na ontvangst. Zie `verslagen/f2-5-uitwisseling.md`. Niet gepusht.

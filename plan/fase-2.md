@@ -46,7 +46,7 @@ Taak 2, 6 en 7 mogen tegelijk, elk in een eigen worktree. Taak 3 na 2, taak 4 na
 | 2 | klaar | main | verslagen/f2-2-opslag.md |
 | 3 | klaar | main | verslagen/f2-3-wallet.md |
 | 4 | klaar | main | verslagen/f2-4-kring.md |
-| 5 | open | | |
+| 5 | gebouwd; review open | codex/f2-uitwisseling | verslagen/f2-5-uitwisseling.md; Safari en fysieke telefoons nog toetsen |
 | 6 | klaar | main | verslagen/f2-6-offline.md |
 | 7 | klaar | main | verslagen/f2-7-simplex.md |
 | 8 | open | | |
