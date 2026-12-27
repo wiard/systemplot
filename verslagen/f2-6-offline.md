@@ -44,3 +44,14 @@ Geslaagd:
 Niet geclaimd: alle bestaande appflows opnieuw doorlopen, fysieke telefooninstallatie, Safari of Firefox.
 
 Lokaal controleren: start `python3 -m http.server 8000`, open `http://localhost:8000`, wacht in DevTools > Application op een actieve service worker en controleer Cache Storage. Zet het netwerk offline en herlaad. Verhoog voor een updateproef `VERSION` in `sw.js`, ga online en kies Update in DevTools zonder “Update on reload” of “Skip waiting” te gebruiken. De melding moet blijven staan tot de knop wordt gebruikt. Controleer op een telefoon via HTTPS “Zet op beginscherm” / “App installeren”; dat blijft een handmatige acceptatiecontrole.
+
+## Herstel na review
+
+- `index.html`: updatemelding vereist nu `navigator.serviceWorker.controller`, ook bij de eerste controle na registratie. Een eerste installatie toont daardoor geen updatebalk. Na activatie vanuit een ander tabblad herlaadt de knop direct als de bewaarde worker al `activated` is; elk tabblad blijft op eigen bevestiging wachten. Een al lopende installatie krijgt eveneens een listener.
+- `lib/qrcode-generator-LICENSE`: vervangen door de MIT-licentie met copyright 2009 Kazuhiko Arase, gecontroleerd tegen https://raw.githubusercontent.com/kazuhikoarase/qrcode-generator/master/LICENSE.
+- `lib/jsQR-LICENSE`: overtollige lege eindregel verwijderd. De eerdere vermelding dat de volledige oorspronkelijke commit `git diff --check` doorstond was onjuist; deze herstelwijziging corrigeert beide licentiebestanden.
+- `sw.js`: cacheversie verhoogd naar 2 zodat bestaande installaties de gewijzigde bestanden ontvangen.
+
+Verificatie herstel: tijdelijke Puppeteer-test met echte headless Chrome en lokale HTTP-server geslaagd: schone installatie zonder updatebalk, echte update met melding in twee tabbladen, tabblad A herlaadt na bevestiging, tabblad B blijft staan en herlaadt pas na eigen klik. Geen pagina-exceptions op het bewaakte eerste tabblad. `node --check sw.js`, syntaxiscontrole van de inline scripts en `git diff --check` slagen.
+
+Lokaal herhalen: start `python3 -m http.server 8000`; open localhost in een schoon browserprofiel (geen updatebalk). Open vervolgens twee tabbladen, verhoog tijdelijk VERSION in `sw.js` en vraag Update aan via DevTools. Bevestig eerst in A en daarna in B: beide mogen alleen na hun eigen klik herladen. Herstel daarna de tijdelijke versiewijziging.

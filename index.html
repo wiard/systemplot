@@ -337,15 +337,18 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     if(!waiting)return;
     approved=true;
     $('update-button').disabled=true;
-    waiting.postMessage({type:'ACTIVATE_UPDATE'});
+    if(waiting.state==='activated') location.reload();
+    else waiting.postMessage({type:'ACTIVATE_UPDATE'});
   });
   navigator.serviceWorker.register('./sw.js').then(reg=>{
-    const show=()=>{waiting=reg.waiting;if(waiting){updateText();$('update').hidden=false;}};
+    const show=()=>{if(!navigator.serviceWorker.controller)return;waiting=reg.waiting;if(waiting){updateText();$('update').hidden=false;}};
     show();
-    reg.addEventListener('updatefound',()=>{
+    const watch=()=>{
       const worker=reg.installing;
       worker?.addEventListener('statechange',()=>{if(worker.state==='installed')show();});
-    });
+    };
+    watch();
+    reg.addEventListener('updatefound',watch);
   }).catch(()=>toast(st.taal==='nl'?'Offline installeren is niet gelukt. Open Tafel later opnieuw via HTTPS.':'Offline installation failed. Reopen Tafel later using HTTPS.'));
 }
 draw();
