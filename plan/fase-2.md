@@ -44,7 +44,7 @@ Taak 2, 6 en 7 mogen tegelijk, elk in een eigen worktree. Taak 3 na 2, taak 4 na
 |---|---|---|---|
 | 1 | klaar | main | verslagen/f2-1-nulmeting.md |
 | 2 | klaar | main | verslagen/f2-2-opslag.md |
-| 3 | open | | |
+| 3 | klaar | main | verslagen/f2-3-wallet.md |
 | 4 | open | | |
 | 5 | open | | |
 | 6 | klaar | main | verslagen/f2-6-offline.md |
