@@ -44,7 +44,7 @@ Taak 2, 6 en 7 mogen tegelijk, elk in een eigen worktree. Taak 3 na 2, taak 4 na
 |---|---|---|---|
 | 1 | klaar | main | verslagen/f2-1-nulmeting.md |
 | 2 | open | | |
-| 3 | open | | |
+| 3 | gebouwd; review open | codex/f2-wallet | Versleutelde .tafel-reservekopie en bestandsherstel; Chrome gecontroleerd. Safari nog handmatig toetsen. Zie verslagen/f2-3-wallet.md. |
 | 4 | open | | |
 | 5 | open | | |
 | 6 | gebouwd; review open | codex/f2-offline | Service worker, manifest, iconen en updateknop; Chromium offline/update gecontroleerd. Zie verslagen/f2-6-offline.md voor browsergrens bij sluiten. |
