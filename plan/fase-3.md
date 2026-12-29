@@ -80,6 +80,6 @@ Wacht op de eigenaar:
 | # | Status | Branch | Opmerking |
 |---|---|---|---|
 | 1 | klaar | main | verslagen/f3-1-eenvoud.md |
-| 2 | gebouwd, ter beoordeling | codex/f3-scan | verslagen/f3-2-scan.md |
+| 2 | klaar | main | verslagen/f3-2-scan.md |
 | 3 | wacht | | |
 | 4 | wacht | | |
