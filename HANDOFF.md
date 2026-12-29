@@ -2,6 +2,10 @@
 
 Stand: 27 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
+## Systemplot 0.1 — taak 1
+
+De vereenvoudigde app staat op de taakbranch, ter beoordeling. Zie `verslagen/f3-1-eenvoud.md`. Scan en Nodig uit zijn tot taak 2 verborgen. Oude proefopslag wordt niet gemigreerd en kan na ontgrendelen met bevestiging worden gewist. De onderstaande fase-2-telefoontest beschrijft de vorige versie en geldt niet voor taak 1.
+
 ## Voor de eigenaar
 
 ### B1: Test fase 2 met twee telefoons
