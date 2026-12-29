@@ -2,6 +2,10 @@
 
 Stand: 27 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
+## Systemplot 0.1 — taak 4
+
+Feestelijke vormgeving gebouwd op `codex/f3-feest`, ter beoordeling. Eigen SVG-spin, lokale OFL-fonts, stickerkaarten, schermkleuren, kort overslaanbaar feest en tijdelijke fotostrip. Chromium-controles slagen op 390×844 en 360×640 (NL/EN), plus bestaande offline QR- en opslag/regressies. Zie `verslagen/f3-4-feest.md`. Niet gepusht; echte telefoons blijven handmatig te toetsen.
+
 ## Systemplot 0.1 — taak 3
 
 Gebouwd op `codex/f3-telefoon`, ter beoordeling. iPhone/iPad tonen bij een uitnodiging zonder identiteit instructies voor het beginscherm en een kleine browseruitwijkroute met waarschuwing. Beide standalone-detecties slaan dit over; de uitnodiging wordt weggegooid. Service worker versie 8; update tijdens gebruik alleen na Vernieuw. Zie `verslagen/f3-3-telefoon.md`, `testen/f3-3-telefoon.cjs` en de nieuwe negenstappenhandleiding `testen/TWEE-TELEFOONS.md`. Echte telefoons en Safari blijven handmatig te toetsen op HTTPS; er is niet gepusht of gepubliceerd.
