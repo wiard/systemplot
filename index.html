@@ -5,11 +5,89 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/tafel-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/tafel-192.png">
-<meta name="theme-color" content="#0f5c4d">
+<meta name="theme-color" content="#FF4F9A">
 <style>
-@font-face{font-family:Inter;src:url(fonts/Inter-latin.woff2)}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:#f3f2ec;color:#1a1f1c;font:16px/1.5 Inter,system-ui,sans-serif}#app{max-width:430px;margin:auto;padding:24px;min-height:100dvh}h1{font-size:30px;line-height:1.2;overflow-wrap:anywhere}p,small{color:#59625d}button,input{font:inherit}button{cursor:pointer;min-height:44px;color:inherit}button:disabled{opacity:.55;cursor:wait}.pri,.sec,.card{display:block;width:100%;padding:16px;border-radius:18px;margin:16px 0;border:1px solid #dcded6;background:white;text-align:center;text-decoration:none;color:inherit;overflow-wrap:anywhere}.pri{background:#0f5c4d;color:white;border:0;font-weight:600;min-height:56px}.sec{background:transparent}label{display:block;margin:20px 0 6px;font-weight:600}input[type=checkbox]{width:auto}input{width:100%;padding:14px;border:1px solid #a7afa9;border-radius:12px;background:white;color:#1a1f1c}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:32px}.top .sec{width:auto;margin:0;flex:none}.top h1{flex:1;margin:0}.top button{background:white;border:1px solid #dcded6;border-radius:22px;padding:8px 14px}.mascot{font-size:64px;text-align:center;margin:48px 0}.emoji{font-size:40px}code{overflow-wrap:anywhere}li{margin:12px 0}ol{padding-left:24px}:focus-visible{outline:3px solid #a86208;outline-offset:3px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1f1c;color:white;border-radius:16px;padding:12px;max-width:90vw;opacity:0;pointer-events:none}#toast.on{opacity:1}#update{padding:12px;text-align:center;background:white}#update[hidden]{display:none}@media(min-width:700px){#app{margin:28px auto;background:#f3f2ec;border-radius:24px}body{background:#e4ede9}}[role=alert]{color:#923d16}
-.qr{background:white;padding:8px;margin:20px 0}.qr svg{display:block;width:100%;height:auto}#camera{width:100%;max-height:65dvh;object-fit:cover;background:#111;border-radius:12px}</style></head><body><aside id="update" hidden role="status"><span id="update-text"></span><button id="update-button"></button></aside><main id="app"></main><div id="toast" role="status"></div><script src="lib/qrcode.js"></script><script src="lib/jsQR.js"></script><script>{
+@font-face{font-family:Pretendard;src:url(fonts/Pretendard-Regular.woff2) format('woff2');font-display:swap}
+
+@font-face{font-family:Bagel;src:url(fonts/BagelFatOne-Regular.ttf) format('truetype');font-display:swap}
+
+:root{--pink:#FF4F9A;--lime:#CCFF33;--blue:#3B4DFF;--grape:#7A2BFF;--paper:#FFFBF2;--ink:#17112B}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pink);color:var(--ink);font:16px/1.5 Pretendard,system-ui,sans-serif}
+#app{max-width:430px;margin:auto;padding:24px;min-height:100dvh}
+body[data-screen=group],body[data-screen=home],body[data-screen=make]{background:var(--lime)}
+body[data-screen=scan],body[data-screen=invite],body[data-screen=return]{background:var(--blue);color:var(--paper)}
+body[data-screen=settings],body[data-screen=backup],body[data-screen=restore]{background:var(--grape);color:var(--paper)}
+h1,h2,.top b{font-family:Bagel,Pretendard,sans-serif;font-weight:400}
+h1{font-size:34px;line-height:1.15;overflow-wrap:anywhere}
+h2{font-size:25px;line-height:1.25}
+p,small{color:inherit}
+button,input{font:inherit}
+button{cursor:pointer;min-height:56px;color:inherit}
+button:disabled{opacity:.55;cursor:wait}
+.pri,.sec,.card{display:block;width:100%;padding:14px;border-radius:22px;margin:18px 0;border:3px solid var(--ink);background:var(--paper);text-align:center;text-decoration:none;color:var(--ink);overflow-wrap:anywhere;box-shadow:0 5px 0 var(--ink);min-height:56px}
+.pri{background:var(--ink);color:var(--paper);box-shadow:0 5px 0 var(--paper);font-weight:700}
+.sec{background:var(--paper)}
+button:active,.sec:active,.pri:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+label{display:block;margin:20px 0 6px;font-weight:600}
+input[type=checkbox]{width:22px;height:22px;vertical-align:middle;accent-color:var(--ink)}
+input{width:100%;padding:14px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.top .sec{width:auto;margin:0;flex:none}
+.top h1{flex:1;margin:0}
+.top button,button[data-a=taal]{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:22px;padding:8px 14px}
+.mascot{width:100px;height:100px;margin:24px auto;text-align:center}
+.mascot svg{display:block;width:100%;height:100%}
+.emoji{font-size:40px}
+.group-symbol{font-size:64px;text-align:center;margin:20px}
+.sticker{border:5px solid white;background:var(--paper);color:var(--ink);transform:rotate(-1.5deg);box-shadow:0 6px 12px #17112b26}
+.sticker:nth-child(even){transform:rotate(1.5deg)}
+.members{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:10px 0}
+.members:before{content:'';position:absolute;inset:30px 20%;border:3px dashed var(--ink);border-radius:50%}
+.members .card{position:relative;margin:0}
+code{overflow-wrap:anywhere}
+li{margin:12px 0}
+ol{padding-left:24px}
+:focus-visible{outline:3px solid currentColor;outline-offset:5px}
+input:focus-visible{outline-color:var(--ink)}
+#toast{position:fixed;z-index:20;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:16px;padding:12px;max-width:90vw;opacity:0;pointer-events:none}
+#toast.on{opacity:1}
+#update{padding:12px;text-align:center;background:var(--paper);color:var(--ink)}
+#update[hidden]{display:none}
+[role=alert]:not(:empty){background:var(--paper);color:var(--ink);padding:12px;border-radius:12px}
+.qr{background:white;padding:8px;margin:20px 0;border-radius:12px}
+.qr svg{display:block;width:100%;height:auto}
+#camera{width:100%;max-height:48dvh;object-fit:cover;background:var(--ink);border:4px solid white;border-radius:20px}
+.searching svg{animation:search 1.8s ease-in-out infinite}
+.photostrip{background:white;color:var(--ink);padding:12px;margin:28px 4px;transform:rotate(1deg);box-shadow:0 7px 15px #17112b26}
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.photo{background:var(--pink);padding:12px 6px;text-align:center;overflow-wrap:anywhere}
+.photo:nth-child(2){background:var(--lime)}
+.photo:nth-child(3){background:var(--blue);color:white}
+.photo:nth-child(4){background:var(--grape);color:white}
+.photo span{display:block;font-size:30px}
+.photostrip time{display:block;text-align:center;margin-top:12px}
+.party{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--lime);color:var(--ink);padding:24px;text-align:center;width:100%;border:0;overflow:hidden}
+.party h2,.party .mascot{position:relative;z-index:1}
+.confetti{position:absolute;top:-30px;left:var(--x);width:12px;height:20px;background:var(--c);animation:fall 1.8s ease-in forwards;animation-delay:var(--delay)}
+.party-thread{width:180px;border-top:5px dashed var(--ink);animation:thread .6s ease-out}
+.party .mascot{animation:jump .5s ease-out 3}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}
+}
+@keyframes thread{from{transform:scaleX(0)}
+to{transform:scaleX(1)}
+}
+@keyframes jump{50%{transform:translateY(-15px) rotate(8deg)}
+}
+@keyframes search{50%{transform:rotate(25deg)}
+100%{transform:rotate(360deg)}
+}
+@media(min-width:700px){#app{border-inline:2px solid #17112b22}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style></head><body><aside id="update" hidden role="status"><span id="update-text"></span><button id="update-button"></button></aside><main id="app"></main><div id="toast" role="status"></div><script src="lib/qrcode.js"></script><script src="lib/jsQR.js"></script><script>{
 const L={
   "nl": {
 "appointment":"Wanneer zien jullie elkaar weer?","place":"Plek","date":"Datum","time":"Tijd","fallback":"Niemand er? Dan een week later, zelfde plek en tijd.","safety":"Ken je iemand nog niet? Spreek af op een drukke, openbare plek.","saveAppointment":"Bewaar afspraak","conflict":"Twee afspraken hebben hetzelfde versienummer. Kies OK voor de gescande afspraak, Annuleren voor je eigen afspraak.","own":"Eigen afspraak","incoming":"Gescande afspraak",
@@ -214,19 +292,28 @@ const clean={...leeg(),memberId:x.memberId||random64(8),alias:x.alias,sym:x.sym,
 for(const [id,k] of Object.entries(x.k)){if(!/^g-[a-f0-9]{32}$/.test(id))throw Error('group');const g=await kringLees(k.kring);gegevens.set(id,g);const leden=k.leden?.length?k.leden:[{id:clean.memberId,alias:clean.alias,sym:clean.sym}];if(!Array.isArray(leden)||leden.length>MAX_MEMBERS||!leden.every(validMember))throw Error('members');clean.k[id]={kring:{sleutel:k.kring.sleutel,iv:k.kring.iv,data:k.kring.data},leden};clean.kies.push(id)}
 return {toestand:clean,gegevens};
 };
+// Alle vier poses delen dezelfde zelfgetekende, ronde spin.
+const mascot=(pose='wave')=>{
+const arms=pose==='cheer'?'M30 52Q10 48 12 27M70 52Q90 48 88 27':pose==='wave'?'M30 52Q10 48 15 30M70 52Q90 53 89 65':'M30 52Q12 48 10 60M70 52Q88 48 90 60';
+return `<div class="mascot ${pose==='search'?'searching':''}" aria-hidden="true"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#17112B" stroke-width="5" stroke-linecap="round"><path d="${arms}"/><path d="M30 62Q9 60 12 75M30 70Q17 77 22 86M35 76L32 91M70 62Q91 60 88 75M70 70Q83 77 78 86M65 76L68 91"/></g><ellipse cx="50" cy="61" rx="28" ry="25" fill="#7A2BFF" stroke="#17112B" stroke-width="3"/><path d="M33 39L46 8L65 39Z" fill="#CCFF33" stroke="#17112B" stroke-width="3"/><path d="M39 26L56 26" stroke="#FF4F9A" stroke-width="6"/><circle cx="46" cy="8" r="5" fill="#FF4F9A"/>${pose==='sleep'?'<path d="M36 58q5 6 10 0M56 58q5 6 10 0" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>':'<ellipse cx="40" cy="57" rx="6" ry="8" fill="white"/><ellipse cx="60" cy="57" rx="6" ry="8" fill="white"/><circle cx="41" cy="59" r="3" fill="#17112B"/><circle cx="59" cy="59" r="3" fill="#17112B"/>'}<path d="M44 70q6 7 12 0" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="66" r="4" fill="#FF4F9A"/><circle cx="68" cy="66" r="4" fill="#FF4F9A"/></svg></div>`;
+};
+let moment=null,partyTimer;
+const dismissParty=()=>{clearTimeout(partyTimer);document.querySelector('.party')?.remove()};
+const celebrate=key=>{dismissParty();clearTimeout(timer);$('toast').classList.remove('on');const el=document.createElement('button');el.className='party';el.type='button';el.setAttribute('aria-label',t(key)+' · '+(st.taal==='nl'?'Tik om verder te gaan':'Tap to continue'));el.innerHTML=mascot('cheer')+`<h2>${esc(t(key))}</h2><div class="party-thread" aria-hidden="true"></div>`+Array.from({length:28},(_,i)=>`<i aria-hidden="true" class="confetti" style="--x:${i*3.7}%;--c:${['#FF4F9A','#3B4DFF','#7A2BFF','#FFFBF2'][i%4]};--delay:${i%5*.04}s"></i>`).join('');el.onclick=dismissParty;document.body.append(el);partyTimer=setTimeout(dismissParty,1800)};
+const photostrip=()=>{if(!moment||moment.gid!==st.cur)return '';return `<section class="photostrip" aria-label="${st.taal==='nl'?'Onze draad, getekend':'Our connection, illustrated'}"><div class="frames">${[moment.people[0],moment.people[1],moment.people[0],moment.people[1]].map((m,i)=>`<div class="photo"><span aria-hidden="true">${esc(i>1?'🎉':m.sym)}</span>${esc(m.alias)}</div>`).join('')}</div><time datetime="${moment.date.toISOString()}">${esc(moment.date.toLocaleDateString(st.taal==='nl'?'nl-NL':'en-GB'))}</time></section>`};
 const S={
-start:()=>`<div class="top"><b>${t('brand')}</b>${lang()}</div><div class="mascot" aria-hidden="true">◉</div><h1>${t('welcome')}</h1><p>${t('intro')}</p>${button('start','ga','you','pri')}`,
+start:()=>`<div class="top"><b>${t('brand')}</b>${lang()}</div>${mascot('wave')}<h1>${t('welcome')}</h1><p>${t('intro')}</p>${button('start','ga','you','pri')}`,
 you:()=>`${top('start')}<h1>${t('you')}</h1><form id="you">${field('alias','alias')}<small>${t('aliasHelp')}</small>${field('sym','emoji','text','🌱',32)}${field('pass','pass','password','',1024)}<small>${t('passHelp')}</small>${status}<button class="pri">${t('done')}</button></form>`,
-home:()=>`<div class="top"><h1>${t('home')}</h1>${button('settings','ga','settings')}</div>${st.kies.length?st.kies.map(id=>{const g=kringGegevens.get(id);return `<button class="card" data-a="open" data-v="${id}"><span class="emoji">${esc(g.sym)}</span><br>${esc(g.naam)}</button>`}).join(''):`<p>${t('empty')}</p>`}${button('make','ga','make','pri')}${button('scan','scan')}`,
+home:()=>`<div class="top"><h1>${t('home')}</h1>${button('settings','ga','settings')}</div>${st.kies.length?st.kies.map(id=>{const g=kringGegevens.get(id);return `<button class="card sticker" data-a="open" data-v="${id}"><span class="emoji">${esc(g.sym)}</span><br>${esc(g.naam)}</button>`}).join(''):`<p>${t('empty')}</p>`}${button('make','ga','make','pri')}${button('scan','scan')}`,
 make:()=>`${top()}<h1>${t('make')}</h1><form id="make">${field('groupEmoji','emoji','text','🌱',32)}${field('groupName','groupName')}${status}<button class="pri">${t('done')}</button></form>`,
-group:()=>{const g=kringGegevens.get(st.cur);return `${top()}<div class="mascot">${esc(g.sym)}</div><h1>${esc(g.naam)}</h1>${(st.k[st.cur].leden||[member()]).map(m=>`<div class="card"><span class="emoji">${esc(m.sym)}</span><br>${esc(m.alias)}</div>`).join('')}<h2>${t('appointment')}</h2><form id="appointment">${field('place','place','text',g.afspraak.plek,200)}${field('date','date','date',g.afspraak.datum)}${field('time','time','time',g.afspraak.tijd)}<label><input id="fallback" type="checkbox" ${g.afspraak.terugval?'checked':''}> ${t('fallback')}</label>${status}<button class="sec">${t('saveAppointment')}</button></form><p>${t('safety')}</p>${button('invite','invite','', 'pri')}${button('scan','scan')}`},
+group:()=>{const g=kringGegevens.get(st.cur);return `${top()}<div class="group-symbol">${esc(g.sym)}</div><h1>${esc(g.naam)}</h1><div class="members">${(st.k[st.cur].leden||[member()]).map(m=>`<div class="card sticker"><span class="emoji">${esc(m.sym)}</span><br>${esc(m.alias)}</div>`).join('')}</div>${photostrip()}<h2>${t('appointment')}</h2><form id="appointment">${field('place','place','text',g.afspraak.plek,200)}${field('date','date','date',g.afspraak.datum)}${field('time','time','time',g.afspraak.tijd)}<label><input id="fallback" type="checkbox" ${g.afspraak.terugval?'checked':''}> ${t('fallback')}</label>${status}<button class="sec">${t('saveAppointment')}</button></form><p>${t('safety')}</p>${button('invite','invite','', 'pri')}${button('scan','scan')}`},
 settings:()=>`${top()}<h1>${t('settings')}</h1><h2>${t('language')}</h2>${lang()}${button('backup','ga','backup')}${button('restore','ga','restore')}<h2>${t('how')}</h2><ol>${t('points').map(p=>`<li>${esc(p)}</li>`).join('')}</ol><p>${t('limits')}</p><h2>${t('fingerprint')}</h2><code>${esc(st.vp)}</code><p>${t('version')} 0.1</p>${button('erase','erase')}`,
 backup:()=>`${top('settings')}<h1>${t('backup')}</h1><form id="backup">${field('backupPass','backupPass','password','',1024)}<small>${t('passHelp')}</small>${status}<button class="pri">${t('backup')}</button></form>${bk?`<a class="sec" href="${bk}" download="systemplot-backup.json">${t('download')}</a>`:''}`,
 restore:()=>`${top(st.key?'settings':'start')}<h1>${t('restore')}</h1><form id="restore">${field('file','file','file')}${field('backupPass','backupPass','password','',1024)}<small>${t('passHelp')}</small>${status}<button class="pri">${t('restore')}</button></form>`,
-lock:()=>`<div class="top"><b>${t('brand')}</b>${lang()}</div><h1>${t('unlock')}</h1><p>${t(oldData?'old':'unlockHelp')}</p>${oldData?'':`<form id="unlock">${field('pass','code','password','',1024)}${status}<button class="pri">${t('unlock')}</button></form>`}${button('erase','erase')}`
+lock:()=>`<div class="top"><b>${t('brand')}</b>${lang()}</div>${mascot('sleep')}<h1>${t('unlock')}</h1><p>${t(oldData?'old':'unlockHelp')}</p>${oldData?'':`<form id="unlock">${field('pass','code','password','',1024)}${status}<button class="pri">${t('unlock')}</button></form>`}${button('erase','erase')}`
 };
-const draw=()=>{document.documentElement.lang=st.taal;app.innerHTML=S[st.s]();$('update-text').textContent=t('update');$('update-button').textContent=t('reload')};
-const A={ga,taal:()=>{stopCamera();st.taal=st.taal==='nl'?'en':'nl';draw();if(st.s==='scan')startCamera();if(opslagKey)save().catch(()=>toast(t('storageError')))},open:id=>{if(!st.k[id])return;st.cur=id;ga('group')},erase:()=>{if(!confirm(t('eraseQuestion')))return;const taal=st.taal;stopCamera();clearQR();store.clear();wisReserve();kringGegevens.clear();st=leeg();st.taal=taal;oldData=false;draw();toast(t('erased'))}};
+const draw=()=>{dismissParty();document.body.dataset.screen=st.s;document.querySelector('meta[name=theme-color]').content=['group','home','make'].includes(st.s)?'#CCFF33':['scan','invite','return'].includes(st.s)?'#3B4DFF':['settings','backup','restore'].includes(st.s)?'#7A2BFF':'#FF4F9A';document.documentElement.lang=st.taal;app.innerHTML=S[st.s]();$('update-text').textContent=t('update');$('update-button').textContent=t('reload')};
+const A={ga,taal:()=>{stopCamera();st.taal=st.taal==='nl'?'en':'nl';draw();if(st.s==='scan')startCamera();if(opslagKey)save().catch(()=>toast(t('storageError')))},open:id=>{if(!st.k[id])return;st.cur=id;ga('group')},erase:()=>{if(!confirm(t('eraseQuestion')))return;const taal=st.taal;stopCamera();clearQR();store.clear();wisReserve();kringGegevens.clear();moment=null;st=leeg();st.taal=taal;oldData=false;draw();toast(t('erased'))}};
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||busy)return;try{await A[b.dataset.a](b.dataset.v)}catch{toast(t('error'))}});
 app.addEventListener('submit',async e=>{
 e.preventDefault();if(busy)return;
@@ -338,20 +425,20 @@ const key=await returnKey(p.kring.sleutel),iv=crypto.getRandomValues(new Uint8Ar
 const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({m:me,n:p.n})));
 if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
 const next={...st,k:{...st.k,[p.gid]:{kring,leden:members}},kies:st.kies.includes(p.gid)?st.kies:[...st.kies,p.gid],cur:p.gid,s:'return'};
-await store.set(next);if(epoch!==scanEpoch||document.hidden||!opslagKey)return;st=next;kringGegevens.set(p.gid,g);stopCamera();qrURL=urlFor('r',{v:1,gid:p.gid,iv:bytes64(iv),data:bytes64(data)});returnName=p.host.alias;draw();
+await store.set(next);if(epoch!==scanEpoch||document.hidden||!opslagKey)return;st=next;kringGegevens.set(p.gid,g);stopCamera();qrURL=urlFor('r',{v:1,gid:p.gid,iv:bytes64(iv),data:bytes64(data)});returnName=p.host.alias;moment={gid:p.gid,people:[me,p.host],date:new Date()};draw();celebrate('joined');
 }else{
 if(!pending)throw Error('unrecognized');if(p.gid!==pending.gid)throw Error('otherGroup');if(Date.now()>=pending.exp)throw Error('expired');
 let r;try{const iv=from64(p.iv);if(iv.length!==12)throw Error();r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await returnKey(st.k[p.gid].kring.sleutel),from64(p.data))))}catch{throw Error('qrInvalid')}
 if(!validMember(r.m))throw Error('qrInvalid');if(r.n!==pending.n)throw Error('unrecognized');
 const members=[...(st.k[p.gid].leden||[member()])];if(!members.some(m=>m.id===r.m.id))members.push(cleanMember(r.m));if(members.length>MAX_MEMBERS)throw Error('full');
 if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
-const next={...st,k:{...st.k,[p.gid]:{...st.k[p.gid],leden:members}},cur:p.gid,s:'group'};await store.set(next);if(epoch!==scanEpoch||document.hidden||!opslagKey)return;st=next;stopCamera();clearQR();draw();toast(t('connected'));
+const next={...st,k:{...st.k,[p.gid]:{...st.k[p.gid],leden:members}},cur:p.gid,s:'group'};await store.set(next);if(epoch!==scanEpoch||document.hidden||!opslagKey)return;st=next;stopCamera();clearQR();moment={gid:p.gid,people:[member(),r.m],date:new Date()};draw();celebrate('connected');toast(t('connected'));
 }
 }catch(e){const message=L[st.taal][e.message]?t(e.message):t('qrInvalid');if($('scan-status'))$('scan-status').textContent=message;else toast(message)}
 };
 S.invite=()=>`${top('group')}<h1>${t('letScan')}</h1>${qrMarkup()}<p>${t('warning')}</p><p>${t('validUntil').replace('{tijd}',new Date(pending?.exp).toLocaleTimeString(st.taal,{hour:'2-digit',minute:'2-digit'}))}</p>${button('scan','scan')}`;
-S.return=()=>`${top('group')}<h1>${t('joined')}</h1><p>${esc(t('showTo').replace('{naam}',()=>returnName))}</p>${qrMarkup()}`;
-S.scan=()=>`${top(pending?'invite':'home')}<h1>${t('scan')}</h1><video id="camera" autoplay muted playsinline></video><label for="image">${t('chooseImage')}</label><input id="image" type="file" accept="image/*"><p id="scan-status" role="alert"></p>`;
+S.return=()=>`${top('group')}${mascot('cheer')}<h1>${t('joined')}</h1><p>${esc(t('showTo').replace('{naam}',()=>returnName))}</p>${qrMarkup()}`;
+S.scan=()=>`${top(pending?'invite':'home')}${mascot('search')}<h1>${t('scan')}</h1><video id="camera" autoplay muted playsinline></video><label for="image">${t('chooseImage')}</label><input id="image" type="file" accept="image/*"><p id="scan-status" role="alert"></p>`;
 S.install=()=>`${top('start')}<h1>${t('installTitle')}</h1><p>${t('installHelp')}</p><ol><li>${t('installStep1')}</li><li>${t('installStep2')}</li><li>${t('installStep3')}</li></ol><small>${t('installWarning')}</small><button class="sec" data-a="ga" data-v="you"><small>${t('tryHere')}</small></button>`;
 const needsInstall=()=>/iPhone|iPad/.test(navigator.userAgent)&&!(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone);
 A.scan=()=>{wisReserve();stopCamera();st.s='scan';draw();startCamera()};
@@ -362,7 +449,7 @@ app.addEventListener('cancel',e=>{if(e.target.id==='image')finishPicker()},true)
 app.addEventListener('change',async e=>{if(e.target.id!=='image')return;photoPicker=false;hiddenAt=null;const file=e.target.files[0];if(!file){finishPicker();return}try{const image=await createImageBitmap(file);const value=await scanImage(image);image.close();if(value)await processCode(value);else {$('scan-status').textContent=t('qrInvalid');startCamera()}}catch{if($('scan-status'))$('scan-status').textContent=t('qrInvalid')}});
 const receiveHash=(hash=location.hash)=>{if(!hash)return;history.replaceState(null,'',location.pathname+location.search);if(!st.key){if(localStorage.getItem(KEY))queuedHash=hash;else{queuedHash='';ga(hash.startsWith('#i=')&&needsInstall()?'install':'start')}return}processCode('https://systemplot.com/'+hash)};
 window.addEventListener('hashchange',()=>receiveHash());
-const hideSensitive=()=>{stopCamera();clearQR();wisReserve();if(['invite','return','scan'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
+const hideSensitive=()=>{moment=null;dismissParty();stopCamera();clearQR();wisReserve();if(['invite','return','scan'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();if(photoPicker)stopCamera();else hideSensitive()}else{if(hiddenAt!==null&&Date.now()-hiddenAt>=LOCK_AFTER&&opslagKey){opslagKey=null;zout=null;queuedHash='';kringGegevens.clear();const taal=st.taal;st=leeg();st.taal=taal;st.s='lock';draw()}hiddenAt=null}});
 window.addEventListener('pagehide',()=>{if(!photoPicker)hideSensitive()});
 
