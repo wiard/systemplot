@@ -16,7 +16,7 @@ Dit bouwt voort op fase 2 (stand `7feead9`). De versleutelde opslag, de wallet, 
 | Status "ontmoet" of "nog niet ontmoet" bij leden | Vervalt. Dat legt aanwezigheid vast en botst met besluit 9 |
 | Terugcode wordt één keer geaccepteerd | Alleen in het geheugen bijhouden zolang het uitnodigingsscherm open is. Niets daarvan bewaren |
 | Leden samenvoegen tussen telefoons | Vervalt. Een telefoon toont alleen de codenamen die hij zelf heeft gescand, zonder wie wie binnenbracht en zonder tijdstip |
-| Link op afstand | Niet bouwen voordat vraag 2 hieronder is beantwoord |
+| Link op afstand | Niet bouwen (besluit 14) |
 
 Een gewijzigde afspraak reist wel mee: wie de code van een eigen kring opnieuw scant, krijgt de laatst gewijzigde afspraak.
 
@@ -30,15 +30,13 @@ Uitgesproken op 27 tot en met 29 december, na `BESLUITEN.md`:
 - Alles ontstaat op de telefoon. Geen server, geen kosten.
 - Heel eenvoudig, in het Nederlands en Engels, met een feestelijk uiterlijk dat jongvolwassenen in Zuid-Korea aanspreekt.
 
-## Eerst voorleggen
+## Al beslist
 
-Leg je plan en deze vragen samen voor. Vul de antwoorden niet zelf in en laat Codex nog niet beginnen.
+De eigenaar heeft op 29 december beslist; zie besluit 12 tot en met 15 in `BESLUITEN.md`. Vraag dit niet opnieuw:
 
-1. **Besluiten.** Klopt het dat voor deze versie vervallen: besluit 2 (twee instemmers vanaf drie leden), besluit 8 (betalen in de app) en het SimpleX-deel van besluit 11? En dat besluit 6 (de naam) nu Systemplot is?
-2. **Link.** Komt er naast de scan ook een link voor op afstand? De eigenaar vroeg daar op 28 december om. Zo'n link gaat altijd via een andere app, zoals WhatsApp of mail, en die ziet dan wie met wie contact heeft. Dat botst met besluit 11.
-3. **Wachtwoord bij de QR.** Nu staat er een wachtwoord naast de QR-code op hetzelfde scherm. De toets van fase 2 noemt al dat een foto daarvan alles weggeeft. Weglaten maakt "scan en je zit erin" mogelijk en kost weinig bescherming. Akkoord?
-
-Leg de antwoorden daarna vast in `BESLUITEN.md`.
+1. SimpleX, betalen en twee instemmers vervallen voor deze versie. De naam is Systemplot.
+2. Er komt nog geen link op afstand. Bouw alleen de scan.
+3. Het wachtwoord naast de QR-code gaat weg.
 
 ## Taken
 
@@ -68,13 +66,13 @@ Een bevinding over beveiliging of gegevensverlies houdt samenvoegen tegen.
 
 Wacht op de eigenaar:
 
-1. na je plan en de drie vragen;
+1. na je plan;
 2. na taak 3, voor de proef met twee telefoons. Die vraagt een https-adres. Leg voor of systemplot.com vervangen mag worden of dat er een aparte plek moet komen;
 3. na taak 4.
 
 ## Begin
 
-1. Controleer dat de werkmap schoon is, afgezien van `CODEX-PROMPT.md` en dit bestand. Staat er ander werk, meld dat en wacht.
-2. Leg deze twee bestanden vast in een lokale commit, zodat ze in elke worktree staan.
+1. Controleer dat de werkmap schoon is, afgezien van `CODEX-PROMPT.md`, `BESLUITEN.md` en dit bestand. Staat er ander werk, meld dat en wacht.
+2. Leg deze drie bestanden vast in een lokale commit, zodat ze in elke worktree staan.
 3. Lees `CLAUDE.md`, `BESLUITEN.md`, `HANDOFF.md`, `plan/fase-2.md`, beide toetsverslagen `verslagen/f2-8-*` en de code.
-4. Leg je plan en de drie vragen voor. Bouw nog niets.
+4. Leg je plan voor. Bouw nog niets.

@@ -1,6 +1,6 @@
 # Besluiten van de eigenaar
 
-Stand: 27 december 2026. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
+Stand: 29 december 2026. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
 
 ## Genomen
 
@@ -12,9 +12,13 @@ Stand: 27 december 2026. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
 10. **Onvindbaar.** Groepen en leden zijn onvindbaar voor iedereen die geen lid is. Wat op de telefoon staat, is versleuteld; wat gedeeld wordt, zijn alleen gezouten hashes en roots. Geen server, relay of blockchain bevat iets waaruit een groep of lid te herleiden is.
 11. **Geen metadata naar buiten.** Tafel werkt na de eerste keer openen offline en praat daarna met geen enkele server. Het gesprek op afstand gaat via SimpleX Chat (geen telefoonnummer, geen vast kenmerk) in plaats van Signal. Synchroniseren gebeurt aan tafel, rechtstreeks tussen telefoons. De eigenaar aanvaardt metadata van buiten niet als restrisico; wel aanvaard zijn een ontgrendelde telefoon in verkeerde handen en een lid dat praat. Een waarnemer van het hele internet blijft een theoretische grens die het ontwerp zo klein mogelijk maakt.
 
+12. **Versie "De eerste draad" is alleen groep en wallet** (29 december 2026). Voor deze versie vervallen besluit 2 (twee instemmers vanaf drie leden), besluit 8 (betalen in de app) en het SimpleX-deel van besluit 11. De rest van besluit 11 blijft gelden: offline, geen server, geen metadata naar buiten.
+13. **De naam is Systemplot** (29 december 2026). "Tafel" verdwijnt uit alles wat de gebruiker ziet. Dit beantwoordt open besluit 6.
+14. **Nog geen link op afstand** (29 december 2026). Uitnodigen gaat alleen via de scan. Een link loopt via een andere app en botst met besluit 11.
+15. **Geen wachtwoord naast de QR-code** (29 december 2026). Scannen is genoeg om binnen te komen. Wie de code ziet zolang die geldig is, kan erin; de app zegt dat eerlijk.
+
 ## Nog open (niet zelf invullen, voorleggen)
 
 3. Hoe vindt iemand zonder uitnodiging twee leden?
 4. Wat gebeurt er met wie instond voor iemand die zich misdraagt?
 5. Welke stablecoins, en is contant aan tafel ook goed?
-6. Blijft Tafel de naam? Kandidaten waarvan het .com-domein op 26 december vrij was: Fellowring, Circlavo, Kinmeets, Fellowseat. Merkrecht nog niet nagekeken.
