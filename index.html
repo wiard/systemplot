@@ -50,7 +50,7 @@ code{overflow-wrap:anywhere}
 li{margin:12px 0}
 ol{padding-left:24px}
 :focus-visible{outline:3px solid currentColor;outline-offset:5px}
-input:focus-visible{outline-color:var(--ink)}
+input:focus-visible,.pri:focus-visible{outline-color:var(--ink)}
 #toast{position:fixed;z-index:20;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:16px;padding:12px;max-width:90vw;opacity:0;pointer-events:none}
 #toast.on{opacity:1}
 #update{padding:12px;text-align:center;background:var(--paper);color:var(--ink)}
@@ -449,7 +449,7 @@ app.addEventListener('cancel',e=>{if(e.target.id==='image')finishPicker()},true)
 app.addEventListener('change',async e=>{if(e.target.id!=='image')return;photoPicker=false;hiddenAt=null;const file=e.target.files[0];if(!file){finishPicker();return}try{const image=await createImageBitmap(file);const value=await scanImage(image);image.close();if(value)await processCode(value);else {$('scan-status').textContent=t('qrInvalid');startCamera()}}catch{if($('scan-status'))$('scan-status').textContent=t('qrInvalid')}});
 const receiveHash=(hash=location.hash)=>{if(!hash)return;history.replaceState(null,'',location.pathname+location.search);if(!st.key){if(localStorage.getItem(KEY))queuedHash=hash;else{queuedHash='';ga(hash.startsWith('#i=')&&needsInstall()?'install':'start')}return}processCode('https://systemplot.com/'+hash)};
 window.addEventListener('hashchange',()=>receiveHash());
-const hideSensitive=()=>{moment=null;dismissParty();stopCamera();clearQR();wisReserve();if(['invite','return','scan'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
+const hideSensitive=()=>{moment=null;dismissParty();stopCamera();clearQR();wisReserve();document.querySelector('.photostrip')?.remove();if(['invite','return','scan'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();if(photoPicker)stopCamera();else hideSensitive()}else{if(hiddenAt!==null&&Date.now()-hiddenAt>=LOCK_AFTER&&opslagKey){opslagKey=null;zout=null;queuedHash='';kringGegevens.clear();const taal=st.taal;st=leeg();st.taal=taal;st.s='lock';draw()}hiddenAt=null}});
 window.addEventListener('pagehide',()=>{if(!photoPicker)hideSensitive()});
 
