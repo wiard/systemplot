@@ -79,7 +79,7 @@ Wacht op de eigenaar:
 
 | # | Status | Branch | Opmerking |
 |---|---|---|---|
-| 1 | gebouwd, ter beoordeling | codex/f3-eenvoud | Zie verslagen/f3-1-eenvoud.md; nog niet samengevoegd |
+| 1 | klaar | main | verslagen/f3-1-eenvoud.md |
 | 2 | wacht | | |
 | 3 | wacht | | |
 | 4 | wacht | | |
