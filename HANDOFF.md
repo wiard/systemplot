@@ -1,10 +1,18 @@
 # Overdracht (HANDOFF)
 
-Stand: 27 december 2026. Dit bestand wordt na elke taak bijgewerkt.
+Stand: 29 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
-## Systemplot 0.1 — taak 4
+## Systemplot 0.1 — fase 3 compleet
 
-Feestelijke vormgeving gebouwd op `codex/f3-feest`, ter beoordeling. Eigen SVG-spin, lokale OFL-fonts, stickerkaarten, schermkleuren, kort overslaanbaar feest en tijdelijke fotostrip. Chromium-controles slagen op 390×844 en 360×640 (NL/EN), plus bestaande offline QR- en opslag/regressies. Zie `verslagen/f3-4-feest.md`. Niet gepusht; echte telefoons blijven handmatig te toetsen.
+Alle taken van fase 3 zijn gebouwd, getest, beoordeeld en samengevoegd op main:
+
+- **Taak 1:** Eenvoud — vereenvoudigde app met alleen de kernschermen
+- **Taak 2:** Eén scan — QR-uitwisseling voor uitnodigen en terugkeren
+- **Taak 3:** Op de telefoon — iPhone-installatieroute en service worker
+- **Taak 3b:** Afspraak — afspraakvelden en fixes voor fotokiezer-lock
+- **Taak 4:** Feest — SVG-spin, stickers, schermkleuren, confetti en fotostrip
+
+Chromium-tests slagen in NL/EN op 390×844, 360×640 en 1280×900. Echte telefoons en Safari blijven handmatig te toetsen. Versie 10 met Bagel Fat One en Pretendard fonts.
 
 ## Systemplot 0.1 — taak 3
 

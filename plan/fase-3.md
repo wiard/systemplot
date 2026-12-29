@@ -82,5 +82,5 @@ Wacht op de eigenaar:
 | 1 | klaar | main | verslagen/f3-1-eenvoud.md |
 | 2 | klaar | main | verslagen/f3-2-scan.md |
 | 3 | klaar | main | verslagen/f3-3-telefoon.md |
-| 3b | wacht | | Afspraak en fixes |
-| 4 | gebouwd, ter beoordeling | codex/f3-feest | verslagen/f3-4-feest.md |
+| 3b | klaar | main | verslagen/f3-3b-afspraak.md |
+| 4 | klaar | main | verslagen/f3-4-feest.md |
