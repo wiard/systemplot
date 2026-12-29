@@ -9,9 +9,10 @@
 <style>
 @font-face{font-family:Inter;src:url(fonts/Inter-latin.woff2)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:#f3f2ec;color:#1a1f1c;font:16px/1.5 Inter,system-ui,sans-serif}#app{max-width:430px;margin:auto;padding:24px;min-height:100dvh}h1{font-size:30px;line-height:1.2;overflow-wrap:anywhere}p,small{color:#59625d}button,input{font:inherit}button{cursor:pointer;min-height:44px;color:inherit}button:disabled{opacity:.55;cursor:wait}.pri,.sec,.card{display:block;width:100%;padding:16px;border-radius:18px;margin:16px 0;border:1px solid #dcded6;background:white;text-align:center;text-decoration:none;color:inherit;overflow-wrap:anywhere}.pri{background:#0f5c4d;color:white;border:0;font-weight:600;min-height:56px}.sec{background:transparent}label{display:block;margin:20px 0 6px;font-weight:600}input{width:100%;padding:14px;border:1px solid #a7afa9;border-radius:12px;background:white;color:#1a1f1c}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:32px}.top .sec{width:auto;margin:0;flex:none}.top h1{flex:1;margin:0}.top button{background:white;border:1px solid #dcded6;border-radius:22px;padding:8px 14px}.mascot{font-size:64px;text-align:center;margin:48px 0}.emoji{font-size:40px}code{overflow-wrap:anywhere}li{margin:12px 0}ol{padding-left:24px}:focus-visible{outline:3px solid #a86208;outline-offset:3px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1f1c;color:white;border-radius:16px;padding:12px;max-width:90vw;opacity:0;pointer-events:none}#toast.on{opacity:1}#update{padding:12px;text-align:center;background:white}#update[hidden]{display:none}@media(min-width:700px){#app{margin:28px auto;background:#f3f2ec;border-radius:24px}body{background:#e4ede9}}[role=alert]{color:#923d16}
-</style></head><body><aside id="update" hidden role="status"><span id="update-text"></span><button id="update-button"></button></aside><main id="app"></main><div id="toast" role="status"></div><script>{
+.qr{background:white;padding:8px;margin:20px 0}.qr svg{display:block;width:100%;height:auto}#camera{width:100%;max-height:65dvh;object-fit:cover;background:#111;border-radius:12px}</style></head><body><aside id="update" hidden role="status"><span id="update-text"></span><button id="update-button"></button></aside><main id="app"></main><div id="toast" role="status"></div><script src="lib/qrcode.js"></script><script src="lib/jsQR.js"></script><script>{
 const L={
   "nl": {
+"letScan":"Laat de ander dit scannen","warning":"Wie deze code ziet, kan erin. Deel er geen foto van.","showTo":"Laat dit aan {naam} zien","joined":"Je bent binnen!","connected":"De draad zit vast!","expired":"Deze code is verlopen.","qrInvalid":"Deze code is ongeldig.","otherGroup":"Deze code hoort niet bij deze groep.","unrecognized":"Deze code is niet herkend.","chooseImage":"Of kies een afbeelding","validUntil":"Geldig tot {tijd}","full":"Deze groep heeft al 12 leden.","cameraHelp":"Camera niet beschikbaar. Kies een afbeelding.","installTitle":"Zet Systemplot op je beginscherm","installHelp":"Open het deelmenu en kies Zet op beginscherm. Open daarna de app, maak je identiteit en scan opnieuw.",
     "brand": "Systemplot",
     "welcome": "Jouw groep. Jullie telefoons. Verder niemand.",
     "intro": "Maak een groep, laat de code scannen en jullie zijn binnen.",
@@ -68,6 +69,7 @@ const L={
     "invite": "Nodig uit"
   },
   "en": {
+"letScan":"Let them scan this","warning":"Anyone who sees this code can get in. Don't share a photo of it.","showTo":"Show this to {naam}","joined":"You're in!","connected":"You're connected!","expired":"This code has expired.","qrInvalid":"This code is invalid.","otherGroup":"This code doesn't belong to this group.","unrecognized":"This code was not recognized.","chooseImage":"Or choose an image","validUntil":"Valid until {tijd}","full":"This group already has 12 members.","cameraHelp":"Camera unavailable. Choose an image.","installTitle":"Add Systemplot to your home screen","installHelp":"Open the share menu and choose Add to Home Screen. Then open the app, create your identity and scan again.",
     "brand": "Systemplot",
     "welcome": "Your crew. Your phones. Nobody else.",
     "intro": "Make a group, let them scan, and you're in.",
@@ -124,6 +126,8 @@ const L={
     "invite": "Invite"
   }
 };
+const initialHash=location.hash;
+if(initialHash)history.replaceState(null,'',location.pathname+location.search);
 const KEY='tafel-opslag-2';
 const initTaal=()=>(navigator.language||'').toLowerCase().startsWith('nl')?'nl':'en';
 const leeg=()=>({versie:5,s:'start',taal:initTaal(),alias:'',sym:'🌱',key:null,vp:'',k:{},kies:[],cur:null});
@@ -201,27 +205,28 @@ const field=(id,key,type='text',value='',max=100)=>`<label for="${id}">${esc(t(k
 const status='<p id="status" role="alert"></p>';
 const wisReserve=()=>{if(bk)URL.revokeObjectURL(bk);bk=''};
 const save=()=>store.set(st);
-const ga=s=>{wisReserve();st.s=s;draw();scrollTo(0,0)};
+const ga=s=>{stopCamera();if(!(pending&&s==='invite'))clearQR();wisReserve();st.s=s;draw();scrollTo(0,0)};
 const leesToestand=async x=>{
 if(x?.versie!==5||typeof x.alias!=='string'||!x.alias.trim()||x.alias.length>100||typeof x.sym!=='string'||x.sym.length>32||!x.key||typeof x.vp!=='string'||!x.k||Array.isArray(x.k)||typeof x.k!=='object')throw Error('state');
 await crypto.subtle.importKey('jwk',x.key,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
-const clean={...leeg(),alias:x.alias,sym:x.sym,key:x.key,vp:x.vp,taal:['nl','en'].includes(x.taal)?x.taal:initTaal(),s:'home'},gegevens=new Map();
-for(const [id,k] of Object.entries(x.k)){if(!/^g-[a-f0-9]{32}$/.test(id))throw Error('group');const g=await kringLees(k.kring);gegevens.set(id,g);clean.k[id]={kring:{sleutel:k.kring.sleutel,iv:k.kring.iv,data:k.kring.data}};clean.kies.push(id)}
+if(x.memberId&&from64(x.memberId).length!==8)throw Error('member');
+const clean={...leeg(),memberId:x.memberId||random64(8),alias:x.alias,sym:x.sym,key:x.key,vp:x.vp,taal:['nl','en'].includes(x.taal)?x.taal:initTaal(),s:'home'},gegevens=new Map();
+for(const [id,k] of Object.entries(x.k)){if(!/^g-[a-f0-9]{32}$/.test(id))throw Error('group');const g=await kringLees(k.kring);gegevens.set(id,g);const leden=k.leden?.length?k.leden:[{id:clean.memberId,alias:clean.alias,sym:clean.sym}];if(!Array.isArray(leden)||leden.length>MAX_MEMBERS||!leden.every(validMember))throw Error('members');clean.k[id]={kring:{sleutel:k.kring.sleutel,iv:k.kring.iv,data:k.kring.data},leden};clean.kies.push(id)}
 return {toestand:clean,gegevens};
 };
 const S={
 start:()=>`<div class="top"><b>${t('brand')}</b>${lang()}</div><div class="mascot" aria-hidden="true">◉</div><h1>${t('welcome')}</h1><p>${t('intro')}</p>${button('start','ga','you','pri')}`,
 you:()=>`${top('start')}<h1>${t('you')}</h1><form id="you">${field('alias','alias')}<small>${t('aliasHelp')}</small>${field('sym','emoji','text','🌱',32)}${field('pass','pass','password','',1024)}<small>${t('passHelp')} ${t('minimum')}</small>${status}<button class="pri">${t('done')}</button></form>`,
-home:()=>`<div class="top"><h1>${t('home')}</h1>${button('settings','ga','settings')}</div>${st.kies.length?st.kies.map(id=>{const g=kringGegevens.get(id);return `<button class="card" data-a="open" data-v="${id}"><span class="emoji">${esc(g.sym)}</span><br>${esc(g.naam)}</button>`}).join(''):`<p>${t('empty')}</p>`}${button('make','ga','make','pri')}`,
+home:()=>`<div class="top"><h1>${t('home')}</h1>${button('settings','ga','settings')}</div>${st.kies.length?st.kies.map(id=>{const g=kringGegevens.get(id);return `<button class="card" data-a="open" data-v="${id}"><span class="emoji">${esc(g.sym)}</span><br>${esc(g.naam)}</button>`}).join(''):`<p>${t('empty')}</p>`}${button('make','ga','make','pri')}${button('scan','scan')}`,
 make:()=>`${top()}<h1>${t('make')}</h1><form id="make">${field('groupEmoji','emoji','text','🌱',32)}${field('groupName','groupName')}${status}<button class="pri">${t('done')}</button></form>`,
-group:()=>{const g=kringGegevens.get(st.cur);return `${top()}<div class="mascot">${esc(g.sym)}</div><h1>${esc(g.naam)}</h1><p>${t('members')}</p>`},
+group:()=>{const g=kringGegevens.get(st.cur);return `${top()}<div class="mascot">${esc(g.sym)}</div><h1>${esc(g.naam)}</h1>${(st.k[st.cur].leden||[member()]).map(m=>`<div class="card"><span class="emoji">${esc(m.sym)}</span><br>${esc(m.alias)}</div>`).join('')}${button('invite','invite')}${button('scan','scan')}`},
 settings:()=>`${top()}<h1>${t('settings')}</h1><h2>${t('language')}</h2>${lang()}${button('backup','ga','backup')}${button('restore','ga','restore')}<h2>${t('how')}</h2><ol>${t('points').map(p=>`<li>${esc(p)}</li>`).join('')}</ol><p>${t('limits')}</p><h2>${t('fingerprint')}</h2><code>${esc(st.vp)}</code><p>${t('version')} 0.1</p>${button('erase','erase')}`,
 backup:()=>`${top('settings')}<h1>${t('backup')}</h1><form id="backup">${field('backupPass','backupPass','password','',1024)}<small>${t('minimum')}</small>${status}<button class="pri">${t('backup')}</button></form>${bk?`<a class="sec" href="${bk}" download="systemplot-backup.json">${t('download')}</a>`:''}`,
 restore:()=>`${top(st.key?'settings':'start')}<h1>${t('restore')}</h1><form id="restore">${field('file','file','file')}${field('backupPass','backupPass','password','',1024)}<small>${t('minimum')}</small>${status}<button class="pri">${t('restore')}</button></form>`,
 lock:()=>`<div class="top"><b>${t('brand')}</b>${lang()}</div><h1>${t('unlock')}</h1><p>${t(oldData?'old':'unlockHelp')}</p>${oldData?'':`<form id="unlock">${field('pass','code','password','',1024)}${status}<button class="pri">${t('unlock')}</button></form>`}${button('erase','erase')}`
 };
 const draw=()=>{document.documentElement.lang=st.taal;app.innerHTML=S[st.s]();$('update-text').textContent=t('update');$('update-button').textContent=t('reload')};
-const A={ga,taal:()=>{st.taal=st.taal==='nl'?'en':'nl';draw();if(opslagKey)save().catch(()=>toast(t('storageError')))},open:id=>{if(!st.k[id])return;st.cur=id;ga('group')},erase:()=>{if(!confirm(t('eraseQuestion')))return;const taal=st.taal;store.clear();wisReserve();kringGegevens.clear();st=leeg();st.taal=taal;oldData=false;draw();toast(t('erased'))}};
+const A={ga,taal:()=>{stopCamera();st.taal=st.taal==='nl'?'en':'nl';draw();if(st.s==='scan')startCamera();if(opslagKey)save().catch(()=>toast(t('storageError')))},open:id=>{if(!st.k[id])return;st.cur=id;ga('group')},erase:()=>{if(!confirm(t('eraseQuestion')))return;const taal=st.taal;stopCamera();clearQR();store.clear();wisReserve();kringGegevens.clear();st=leeg();st.taal=taal;oldData=false;draw();toast(t('erased'))}};
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||busy)return;try{await A[b.dataset.a](b.dataset.v)}catch{toast(t('error'))}});
 app.addEventListener('submit',async e=>{
 e.preventDefault();if(busy)return;
@@ -232,14 +237,14 @@ busy=true;form.querySelectorAll('button,input').forEach(el=>el.disabled=true);
 try{
 if(id==='you'){
 const alias=$('alias').value.trim(),sym=$('sym').value.trim();if(!alias||!sym)throw Error('input');
-await store.get(pass);st.alias=alias;st.sym=sym;await maakKey();st.s='home';await save();draw();
+await store.get(pass);st.alias=alias;st.sym=sym;st.memberId=random64(8);await maakKey();st.s='home';await save();draw();
 }else if(id==='unlock'){
 const x=await store.get(pass);if(x.versie!==5){opslagKey=null;zout=null;oldData=true;draw();return}
-const read=await leesToestand(x);st=read.toestand;kringGegevens=read.gegevens;draw();
+const read=await leesToestand(x);st=read.toestand;kringGegevens=read.gegevens;draw();if(queuedHash){const h=queuedHash;queuedHash='';await processCode('https://systemplot.com/'+h)};
 }else if(id==='make'){
 const naam=$('groupName').value.trim(),sym=$('groupEmoji').value.trim();if(!naam||!sym)throw Error('input');
 const g={naam,sym,afspraken:''},kring=await kringPak(g),gid='g-'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const next={...st,k:{...st.k,[gid]:{kring}},kies:[...st.kies,gid],cur:gid,s:'group'};await store.set(next);st=next;kringGegevens.set(gid,g);draw();
+const next={...st,k:{...st.k,[gid]:{kring,leden:[member()]}},kies:[...st.kies,gid],cur:gid,s:'group'};await store.set(next);st=next;kringGegevens.set(gid,g);draw();
 }else if(id==='backup'){
 const pakket=await backup(pass,JSON.stringify(st));wisReserve();bk=URL.createObjectURL(new Blob([pakket],{type:'application/json'}));draw();
 }else if(id==='restore'){
@@ -277,8 +282,67 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     reg.addEventListener('updatefound',watch);
   }).catch(()=>toast(t('offlineError')));
 }
+// QR-pakketten en tijdelijke scanstatus worden nooit in de opslag opgenomen.
+const MAX_MEMBERS = 12, QR_TTL=120000, LOCK_AFTER=300000;
+let pending=null,qrURL='',returnName='',stream=null,scanFrame=0,scanEpoch=0,hiddenAt=null,queuedHash='';
+const random64=n=>bytes64(crypto.getRandomValues(new Uint8Array(n)));
+const member=()=>({id:st.memberId||(st.memberId=random64(8)),alias:st.alias,sym:st.sym});
+const validMember=m=>m&&typeof m.id==='string'&&from64(m.id).length===8&&typeof m.alias==='string'&&m.alias.trim()&&m.alias.length<=100&&typeof m.sym==='string'&&m.sym.length>0&&m.sym.length<=32;
+const encode=p=>encodeURIComponent(bytes64(new TextEncoder().encode(JSON.stringify(p))));
+const decode=s=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(from64(decodeURIComponent(s))));
+const urlFor=(kind,p)=>'https://systemplot.com/#'+kind+'='+encode(p);
+const returnKey=async sleutel=>{
+const raw=from64(sleutel);let basis;
+try{basis=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveKey']);return await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:new TextEncoder().encode('systemplot-return-v1')},basis,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+catch{basis=await crypto.subtle.importKey('raw',raw,'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('systemplot-return-v1'),iterations:600000},basis,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+};
+const stopCamera=()=>{scanEpoch++;cancelAnimationFrame(scanFrame);stream?.getTracks().forEach(t=>t.stop());stream=null};
+const clearQR=()=>{pending=null;qrURL='';returnName=''};
+const qrMarkup=()=>{if(!qrURL)return '';const q=qrcode(0,'L');q.addData(qrURL);q.make();return `<div class="qr" aria-label="QR">${q.createSvgTag({cellSize:4,margin:24,scalable:true})}</div>`};
+const scanImage=async source=>{const c=document.createElement('canvas'),scale=Math.min(1,1800/(source.videoWidth||source.width));c.width=(source.videoWidth||source.width)*scale;c.height=(source.videoHeight||source.height)*scale;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,c.width,c.height);const pixels=ctx.getImageData(0,0,c.width,c.height);return jsQR(pixels.data,c.width,c.height)?.data};
+const startCamera=async()=>{const epoch=++scanEpoch;try{const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});if(epoch!==scanEpoch||document.hidden||st.s!=='scan'){media.getTracks().forEach(t=>t.stop());return}stream=media;const video=$('camera');video.srcObject=media;await video.play();const frame=async()=>{if(epoch!==scanEpoch)return;if(video.readyState>=2){const value=await scanImage(video);if(value){await processCode(value);if(st.s!=='scan')return}}scanFrame=requestAnimationFrame(frame)};scanFrame=requestAnimationFrame(frame)}catch{if($('scan-status'))$('scan-status').textContent=t('cameraHelp')}};
+const processCode=async value=>{
+const epoch=scanEpoch;
+try{
+const u=new URL(value);if(u.origin!=='https://systemplot.com'||u.pathname!=='/'||u.search)throw Error('qrInvalid');
+const match=/^#([ir])=(.+)$/.exec(u.hash);if(!match||match[2].length>16000)throw Error('qrInvalid');const p=decode(match[2]);
+if(p.v!==1||!/^g-[a-f0-9]{32}$/.test(p.gid))throw Error('qrInvalid');
+if(match[1]==='i'){
+if(!Number.isFinite(p.exp)||typeof p.n!=='string'||from64(p.n).length!==16||!validMember(p.host))throw Error('qrInvalid');
+const g=await kringLees(p.kring);if(p.exp<=Date.now())throw Error('expired');if(p.exp>Date.now()+QR_TTL+5000)throw Error('qrInvalid');
+if(st.k[p.gid]&&st.k[p.gid].kring.sleutel!==p.kring.sleutel)throw Error('otherGroup');
+const me=member(),members=[...(st.k[p.gid]?.leden||[])];for(const m of [me,p.host])if(!members.some(x=>x.id===m.id))members.push(m);
+if(members.length>MAX_MEMBERS)throw Error('full');
+const key=await returnKey(p.kring.sleutel),iv=crypto.getRandomValues(new Uint8Array(12));
+const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({m:me,n:p.n})));
+if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
+const next={...st,k:{...st.k,[p.gid]:{kring:p.kring,leden:members}},kies:st.kies.includes(p.gid)?st.kies:[...st.kies,p.gid],cur:p.gid,s:'return'};
+await store.set(next);if(epoch!==scanEpoch||document.hidden||!opslagKey)return;st=next;kringGegevens.set(p.gid,g);stopCamera();qrURL=urlFor('r',{v:1,gid:p.gid,iv:bytes64(iv),data:bytes64(data)});returnName=p.host.alias;draw();
+}else{
+if(!pending)throw Error('unrecognized');if(p.gid!==pending.gid)throw Error('otherGroup');if(Date.now()>=pending.exp)throw Error('expired');
+let r;try{const iv=from64(p.iv);if(iv.length!==12)throw Error();r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await returnKey(st.k[p.gid].kring.sleutel),from64(p.data))))}catch{throw Error('qrInvalid')}
+if(!validMember(r.m))throw Error('qrInvalid');if(r.n!==pending.n)throw Error('unrecognized');
+const members=[...(st.k[p.gid].leden||[member()])];if(!members.some(m=>m.id===r.m.id))members.push(r.m);if(members.length>MAX_MEMBERS)throw Error('full');
+if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
+const next={...st,k:{...st.k,[p.gid]:{...st.k[p.gid],leden:members}},cur:p.gid,s:'group'};await store.set(next);if(epoch!==scanEpoch||document.hidden||!opslagKey)return;st=next;stopCamera();clearQR();draw();toast(t('connected'));
+}
+}catch(e){const message=L[st.taal][e.message]?t(e.message):t('qrInvalid');if($('scan-status'))$('scan-status').textContent=message;else toast(message)}
+};
+S.invite=()=>`${top('group')}<h1>${t('letScan')}</h1>${qrMarkup()}<p>${t('warning')}</p><p>${t('validUntil').replace('{tijd}',new Date(pending?.exp).toLocaleTimeString(st.taal,{hour:'2-digit',minute:'2-digit'}))}</p>${button('scan','scan')}`;
+S.return=()=>`${top('group')}<h1>${t('joined')}</h1><p>${esc(t('showTo').replace('{naam}',returnName))}</p>${qrMarkup()}`;
+S.scan=()=>`${top(pending?'invite':'home')}<h1>${t('scan')}</h1><video id="camera" autoplay muted playsinline></video><label for="image">${t('chooseImage')}</label><input id="image" type="file" accept="image/*"><p id="scan-status" role="alert"></p>`;
+S.install=()=>`${top('start')}<h1>${t('installTitle')}</h1><p>${t('installHelp')}</p>${button('start','ga','you','pri')}`;
+A.scan=()=>{wisReserve();stopCamera();st.s='scan';draw();startCamera()};
+A.invite=async()=>{clearQR();const gid=st.cur;if((st.k[gid].leden||[]).length>=MAX_MEMBERS){toast(t('full'));return}const n=random64(16),exp=Date.now()+QR_TTL;const p={v:1,gid,exp,n,host:member(),kring:st.k[gid].kring};pending={gid,n,exp};qrURL=urlFor('i',p);st.s='invite';draw()};
+app.addEventListener('change',async e=>{if(e.target.id!=='image')return;const file=e.target.files[0];if(!file)return;try{const image=await createImageBitmap(file);const value=await scanImage(image);image.close();if(value)await processCode(value);else $('scan-status').textContent=t('qrInvalid')}catch{if($('scan-status'))$('scan-status').textContent=t('qrInvalid')}});
+const receiveHash=(hash=location.hash)=>{if(!hash)return;history.replaceState(null,'',location.pathname+location.search);if(!st.key){if(localStorage.getItem(KEY))queuedHash=hash;else ga('install');return}processCode('https://systemplot.com/'+hash)};
+window.addEventListener('hashchange',()=>receiveHash());
+const hideSensitive=()=>{stopCamera();clearQR();wisReserve();if(['invite','return','scan'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();hideSensitive()}else{if(hiddenAt!==null&&Date.now()-hiddenAt>=LOCK_AFTER&&opslagKey){opslagKey=null;zout=null;queuedHash='';kringGegevens.clear();const taal=st.taal;st=leeg();st.taal=taal;st.s='lock';draw()}hiddenAt=null}});
+window.addEventListener('pagehide',hideSensitive);
+
 if(localStorage.getItem(KEY))st.s='lock';
 draw();
 window.addEventListener('pagehide',wisReserve);
-if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+receiveHash(initialHash);
 }</script></body></html>

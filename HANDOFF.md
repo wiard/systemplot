@@ -2,6 +2,10 @@
 
 Stand: 27 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
+## Systemplot 0.1 — taak 2
+
+Gebouwd op `codex/f3-scan`, ter beoordeling. Uitnodigen en terugscannen werken met QR-URLs, camera of afbeelding; open codes verdwijnen op de achtergrond en na vijf minuten volgt vergrendeling. Twee geïsoleerde Chromium-profielen doorlopen de volledige flow offline in NL/EN op mobiel en desktop. Bestaande opslag-/reservekopietests slagen. Zie `verslagen/f3-2-scan.md` en `testen/f3-2-scan.cjs`. Echte telefoons en Safari blijven te toetsen; installatie is een placeholder voor taak 3.
+
 ## Systemplot 0.1 — taak 1
 
 De vereenvoudigde app staat op de taakbranch, ter beoordeling. Zie `verslagen/f3-1-eenvoud.md`. Scan en Nodig uit zijn tot taak 2 verborgen. Oude proefopslag wordt niet gemigreerd en kan na ontgrendelen met bevestiging worden gewist. De onderstaande fase-2-telefoontest beschrijft de vorige versie en geldt niet voor taak 1.

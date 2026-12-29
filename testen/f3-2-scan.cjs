@@ -1,0 +1,43 @@
+// Start python3 -m http.server 8012. Puppeteer blijft buiten de app.
+const puppeteer=require(process.env.SYSTEMPLOT_PUPPETEER||'puppeteer');
+const assert=require('node:assert/strict');
+const URL=process.env.SYSTEMPLOT_URL||'http://localhost:8012';
+(async()=>{const browser=await puppeteer.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});try{
+for(const lang of ['nl','en'])for(const width of [390,1280]){
+const contexts=await Promise.all([browser.createBrowserContext(),browser.createBrowserContext()]);const pages=await Promise.all(contexts.map(c=>c.newPage()));const errors=[],requests=[];
+for(const p of pages){await p.setViewport({width,height:width===390?844:900});await p.evaluateOnNewDocument(l=>Object.defineProperty(navigator,'language',{get:()=>l}),lang);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('device'))errors.push(m.text())});p.on('request',r=>requests.push(r.url()));await p.goto(URL);}
+const [a,b]=pages;
+const readQR=p=>p.$eval('.qr svg',async svg=>{const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}),url=globalThis.URL.createObjectURL(blob),im=new Image();im.src=url;await im.decode();const c=document.createElement('canvas');c.width=1400;c.height=1400;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1400,1400);ctx.drawImage(im,0,0,1400,1400);globalThis.URL.revokeObjectURL(url);const d=ctx.getImageData(0,0,c.width,c.height);return jsQR(d.data,c.width,c.height).data});
+const alter=(url,change)=>{const u=new globalThis.URL(url),kind=u.hash[1],p=JSON.parse(Buffer.from(decodeURIComponent(u.hash.slice(3)),'base64').toString());change(p);return 'https://systemplot.com/#'+kind+'='+encodeURIComponent(Buffer.from(JSON.stringify(p)).toString('base64'))};
+const inject=async(p,url)=>{await p.evaluate(u=>location.hash=new globalThis.URL(u).hash,url);await p.waitForFunction(()=>location.hash==='');await new Promise(r=>setTimeout(r,150))};
+const click=(p,s)=>p.click(s),wait=(p,s)=>p.waitForSelector(s);
+for(const [i,p] of pages.entries()){await click(p,'[data-v="you"]');await p.type('#alias',i?'Bravo':'Alpha');await p.type('#pass','twaalf-tekens-123');await click(p,'#you button');await wait(p,'[data-v="make"]');await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await wait(p,'#unlock');await p.type('#pass','twaalf-tekens-123');await click(p,'#unlock button');await wait(p,'[data-v="make"]');await p.setOfflineMode(true);}
+await click(a,'[data-v="make"]');await a.type('#groupName','Proefgroep');await click(a,'#make button');await wait(a,'[data-a="invite"]');await click(a,'[data-a="invite"]');await wait(a,'.qr svg');
+const inviteURL=await readQR(a);
+const beforeJoin=await b.evaluate(()=>localStorage.getItem('tafel-opslag-2'));
+await inject(b,alter(inviteURL,p=>p.exp=Date.now()-1));assert.equal(await b.evaluate(()=>localStorage.getItem('tafel-opslag-2')),beforeJoin);
+assert((await b.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'verlopen':'expired'));
+const invite=await a.$eval('.qr',e=>e.outerHTML);assert(invite.includes('svg'));
+await a.$eval('.qr',e=>e.scrollIntoView());await (await a.$('.qr')).screenshot({path:'/tmp/systemplot-invite.png'});
+await click(b,'[data-a="scan"]');await (await b.$('#image')).uploadFile('/tmp/systemplot-invite.png');await wait(b,'.qr');assert((await b.$eval('#app',e=>e.textContent)).includes('Alpha'));
+const returnURL=await readQR(b);
+await (await b.$('.qr')).screenshot({path:'/tmp/systemplot-return.png'});
+await click(a,'[data-a="scan"]');await a.waitForFunction(()=>document.querySelector('#camera')?.srcObject?.active);await a.evaluate(()=>globalThis.testTrack=document.querySelector('#camera').srcObject.getTracks()[0]);await (await a.$('#image')).uploadFile('/tmp/systemplot-return.png');await wait(a,'[data-a="invite"]');assert.equal(await a.evaluate(()=>testTrack.readyState),'ended');assert((await a.$eval('#app',e=>e.textContent)).includes('Bravo'));
+await click(b,'[data-v="group"]');assert((await b.$eval('#app',e=>e.textContent)).includes('Alpha'));
+for(const p of pages){assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.screenshot({path:`/tmp/scan-${lang}-${width}-${p===a?'A':'B'}.png`});assert(!(await p.evaluate(()=>localStorage.getItem('tafel-opslag-2'))).includes('Alpha'));}
+// Nieuwe uitnodiging: een vreemde groep en het vorige eenmalige nummer worden geweigerd.
+await click(a,'[data-a="invite"]');await wait(a,'.qr');
+const beforeReject=await a.evaluate(()=>localStorage.getItem('tafel-opslag-2'));
+await inject(a,alter(returnURL,p=>p.gid='g-'+ '0'.repeat(32)));assert((await a.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'deze groep':'this group'));
+await inject(a,returnURL);assert((await a.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'niet herkend':'not recognized'));assert.equal(await a.evaluate(()=>localStorage.getItem('tafel-opslag-2')),beforeReject);
+// Achtergrond sluit ook het tijdelijke uitnodigingsscherm.
+await a.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))});assert.equal(await a.$('.qr'),null);
+// Gebruik echte hashroute met corrupte/ongeldige codes en controleer ongewijzigde opslag.
+const before=await a.evaluate(()=>localStorage.getItem('tafel-opslag-2'));
+await a.evaluate(()=>location.hash='i=broken');await a.waitForFunction(()=>location.hash==='');assert.equal(await a.evaluate(()=>localStorage.getItem('tafel-opslag-2')),before);
+// Achtergrondtijd deterministisch simuleren; visibilitychange voert de productiehandler uit.
+await a.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));const now=Date.now;Date.now=()=>now()+300001;Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'));Date.now=now});await wait(a,'#unlock');
+assert(requests.every(u=>!u.includes('#i=')&&!u.includes('#r=')));assert.deepEqual(errors,[]);
+console.log(`PASS ${lang} ${width}: twee geïsoleerde profielen, offline QR-afbeeldingen heen/terug, leden, opslag, hash, lock, console`);for(const c of contexts)await c.close();
+}
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

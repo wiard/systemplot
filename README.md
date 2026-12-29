@@ -1,6 +1,6 @@
 # Systemplot
 
-Systemplot 0.1 begint met een groep op je eigen telefoon. Deze versie bevat Welkom, Jij, Thuis, Maak groep, Groep en Instellingen, in Nederlands en Engels. Scannen en uitnodigen volgen in taak 2; de bijbehorende knoppen zijn daarom nog verborgen.
+Systemplot 0.1 begint met een groep op je eigen telefoon. Deze versie bevat Welkom, Jij, Thuis, Maak groep, Groep en Instellingen, in Nederlands en Engels. Uitnodigen en terugscannen werken via kort geldige QR-URLs, met camera of een gekozen afbeelding. Na vijf minuten op de achtergrond gaat de app op slot.
 
 Je kiest een codenaam, emoji en toegangscode van minstens twaalf tekens. De app bewaart je identiteit en groepen versleuteld in lokale browseropslag. Bij herladen open je die met dezelfde code. In Instellingen staan je vingerafdruk, uitleg, reservekopieën en de mogelijkheid alles te wissen. Er is geen server of account.
 
