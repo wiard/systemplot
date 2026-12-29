@@ -1,0 +1,85 @@
+# Plan fase 3: Systemplot 0.1, "De eerste draad"
+
+*Plan, versie 1 (29 december 2026). Uitgevoerd door de dirigent volgens CLAUDE.md.*
+
+Fase 3 vereenvoudigt de app en geeft hem een feestelijk uiterlijk. De versleutelde opslag, wallet, kringsleutels, QR-overdracht en offline werken uit fase 2 blijven behouden.
+
+## Doel
+
+Een groep ontstaat op telefoons en nergens anders. Eén scan om binnen te komen, een terugcode om de draad vast te maken. Geen server, geen account, geen chat, geen betaling. Na de eerste installatie werkt alles in vliegtuigstand.
+
+## Geldende besluiten
+
+Besluit 12 tot en met 15 zijn op 29 december vastgelegd:
+
+- **Besluit 12:** voor deze versie vervallen besluit 2 (twee instemmers), besluit 8 (betalen) en het SimpleX-deel van besluit 11.
+- **Besluit 13:** de naam is Systemplot.
+- **Besluit 14:** nog geen link op afstand; alleen scan.
+- **Besluit 15:** geen wachtwoord naast de QR-code.
+
+De rest van besluit 11 blijft gelden: offline, geen server, geen metadata naar buiten.
+
+## Wat wijzigt ten opzichte van fase 2
+
+| Was | Wordt |
+|---|---|
+| Tafel | Systemplot |
+| Zes voorbeeldgroepen, nagespeelde stappen, instaan, betalen, berichten, SimpleX-veld | Alleen de groep en de wallet |
+| Wachtwoord naast de QR | Vervalt (besluit 15) |
+| Nederlands en Engels | Nederlands en Engels, met ruimte voor Koreaans |
+
+## Wat uit CODEX-PROMPT.md afwijkt
+
+| In CODEX-PROMPT.md | Hier geldt |
+|---|---|
+| Nieuwe kluis in IndexedDB | De bestaande versleutelde opslag in localStorage blijft |
+| Nieuw groepskenmerk, nieuwe structuur | De bestaande kringsleutel en het bestaande kenmerk blijven |
+| Uitnodiging bevat de bekende leden | Nooit een ledenlijst meesturen |
+| Status "ontmoet" of "nog niet ontmoet" bij leden | Vervalt. Dat legt aanwezigheid vast en botst met besluit 9 |
+| Terugcode wordt één keer geaccepteerd | Alleen in het geheugen bijhouden zolang het uitnodigingsscherm open is |
+| Leden samenvoegen tussen telefoons | Vervalt. Een telefoon toont alleen de codenamen die hij zelf heeft gescand |
+| Link op afstand | Niet bouwen (besluit 14) |
+| Wachtwoord naast de QR | Niet bouwen (besluit 15) |
+
+Een gewijzigde afspraak reist wel mee: wie de code van een eigen kring opnieuw scant, krijgt de laatst gewijzigde afspraak.
+
+## Taken
+
+Een taak begint pas als de vorige is samengevoegd. Elke taak heeft een eigen opdrachtbestand in `opdrachten/`.
+
+| # | Taak | Bouwer | Beoordelaar | Klaar als |
+|---|---|---|---|---|
+| 1 | **Eenvoud.** Alleen de schermen uit hoofdstuk 3 van CODEX-PROMPT.md, met de teksten uit hoofdstuk 4. Voorbeeldgroepen, instaan, SimpleX-veld, betalen, berichten en nagespeelde stappen eruit. Sober opgemaakt. | Codex | agy | Een nieuwe gebruiker maakt in hooguit vier schermen na Welkom een groep; beide talen compleet; geen dode knoppen |
+| 2 | **Eén scan.** Uitnodigen, scannen, terugcode tonen en terugscannen. De QR blijft kort geldig. Automatisch op slot na vijf minuten op de achtergrond. | Codex | agy | Twee browserprofielen tonen dezelfde groep en elkaars codenaam, ook offline; verlopen, beschadigde en vreemde codes veranderen niets |
+| 3 | **Op de telefoon.** iPhone-route naar het beginscherm uit hoofdstuk 5, bestaande service worker bijgewerkt, `testen/TWEE-TELEFOONS.md` met hooguit tien stappen. | Codex | agy | Offline-tests slagen; een update wacht op toestemming |
+| 4 | **Feest.** Stickerboek, mascotte, confetti en fotostrip uit hoofdstuk 6 van CODEX-PROMPT.md. | Codex | agy | Alles uit taak 1 tot en met 3 slaagt nog; van elk scherm is een afbeelding bekeken op 390 × 844 en 360 × 640 |
+
+De vormgeving komt als laatste, zodat de eigenaar na taak 3 al kan testen of het idee werkt.
+
+## Waar de beoordelaar op let
+
+- Is er iets bewaard over wie wie uitnodigde, wie aanwezig was of wanneer?
+- Staat er iets van de gebruiker leesbaar buiten de versleutelde opslag?
+- Doet de app zelf een verzoek, of komt de inhoud van een code in een verzoek terecht?
+- Kan een naam uit een QR-code als HTML worden uitgevoerd?
+- Belooft een tekst meer dan de code doet? Geen "100% anoniem".
+- Is de QR-code na de versiering nog goed te scannen, ook door een andere telefoon?
+
+Een bevinding over beveiliging of gegevensverlies houdt samenvoegen tegen.
+
+## Rustpunten
+
+Wacht op de eigenaar:
+
+1. na dit plan;
+2. na taak 3, voor de proef met twee telefoons (vraagt een HTTPS-adres);
+3. na taak 4.
+
+## Status
+
+| # | Status | Branch | Opmerking |
+|---|---|---|---|
+| 1 | wacht | | |
+| 2 | wacht | | |
+| 3 | wacht | | |
+| 4 | wacht | | |
