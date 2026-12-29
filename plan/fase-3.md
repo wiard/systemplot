@@ -81,5 +81,5 @@ Wacht op de eigenaar:
 |---|---|---|---|
 | 1 | klaar | main | verslagen/f3-1-eenvoud.md |
 | 2 | klaar | main | verslagen/f3-2-scan.md |
-| 3 | wacht | | |
+| 3 | gebouwd, ter beoordeling | codex/f3-telefoon | verslagen/f3-3-telefoon.md; echte telefoons nog handmatig |
 | 4 | wacht | | |

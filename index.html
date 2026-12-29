@@ -12,7 +12,7 @@
 .qr{background:white;padding:8px;margin:20px 0}.qr svg{display:block;width:100%;height:auto}#camera{width:100%;max-height:65dvh;object-fit:cover;background:#111;border-radius:12px}</style></head><body><aside id="update" hidden role="status"><span id="update-text"></span><button id="update-button"></button></aside><main id="app"></main><div id="toast" role="status"></div><script src="lib/qrcode.js"></script><script src="lib/jsQR.js"></script><script>{
 const L={
   "nl": {
-"letScan":"Laat de ander dit scannen","warning":"Wie deze code ziet, kan erin. Deel er geen foto van.","showTo":"Laat dit aan {naam} zien","joined":"Je bent binnen!","connected":"De draad zit vast!","expired":"Deze code is verlopen.","qrInvalid":"Deze code is ongeldig.","otherGroup":"Deze code hoort niet bij deze groep.","unrecognized":"Deze code is niet herkend.","chooseImage":"Of kies een afbeelding","validUntil":"Geldig tot {tijd}","full":"Deze groep heeft al 12 leden.","cameraHelp":"Camera niet beschikbaar. Kies een afbeelding.","installTitle":"Zet Systemplot op je beginscherm","installHelp":"Open het deelmenu en kies Zet op beginscherm. Open daarna de app, maak je identiteit en scan opnieuw.",
+"letScan":"Laat de ander dit scannen","warning":"Wie deze code ziet, kan erin. Deel er geen foto van.","showTo":"Laat dit aan {naam} zien","joined":"Je bent binnen!","connected":"De draad zit vast!","expired":"Deze code is verlopen.","qrInvalid":"Deze code is ongeldig.","otherGroup":"Deze code hoort niet bij deze groep.","unrecognized":"Deze code is niet herkend.","chooseImage":"Of kies een afbeelding","validUntil":"Geldig tot {tijd}","full":"Deze groep heeft al 12 leden.","cameraHelp":"Camera niet beschikbaar. Kies een afbeelding.","installTitle":"Zet Systemplot op je beginscherm","installHelp":"Zet Systemplot op je beginscherm en scan opnieuw vanuit de app.","installStep1":"Tik op het deelicoon onderaan","installStep2":"Kies 'Zet op beginscherm'","installStep3":"Open Systemplot en scan de code opnieuw","installWarning":"In de browser kan je groep verdwijnen.","tryHere":"Toch hier proberen",
     "brand": "Systemplot",
     "welcome": "Jouw groep. Jullie telefoons. Verder niemand.",
     "intro": "Maak een groep, laat de code scannen en jullie zijn binnen.",
@@ -69,7 +69,7 @@ const L={
     "invite": "Nodig uit"
   },
   "en": {
-"letScan":"Let them scan this","warning":"Anyone who sees this code can get in. Don't share a photo of it.","showTo":"Show this to {naam}","joined":"You're in!","connected":"You're connected!","expired":"This code has expired.","qrInvalid":"This code is invalid.","otherGroup":"This code doesn't belong to this group.","unrecognized":"This code was not recognized.","chooseImage":"Or choose an image","validUntil":"Valid until {tijd}","full":"This group already has 12 members.","cameraHelp":"Camera unavailable. Choose an image.","installTitle":"Add Systemplot to your home screen","installHelp":"Open the share menu and choose Add to Home Screen. Then open the app, create your identity and scan again.",
+"letScan":"Let them scan this","warning":"Anyone who sees this code can get in. Don't share a photo of it.","showTo":"Show this to {naam}","joined":"You're in!","connected":"You're connected!","expired":"This code has expired.","qrInvalid":"This code is invalid.","otherGroup":"This code doesn't belong to this group.","unrecognized":"This code was not recognized.","chooseImage":"Or choose an image","validUntil":"Valid until {tijd}","full":"This group already has 12 members.","cameraHelp":"Camera unavailable. Choose an image.","installTitle":"Add Systemplot to your home screen","installHelp":"Add Systemplot to your home screen and scan again from the app.","installStep1":"Tap the share icon below","installStep2":"Choose 'Add to Home Screen'","installStep3":"Open Systemplot and scan the code again","installWarning":"In the browser your group may disappear.","tryHere":"Try here anyway",
     "brand": "Systemplot",
     "welcome": "Your crew. Your phones. Nobody else.",
     "intro": "Make a group, let them scan, and you're in.",
@@ -126,7 +126,7 @@ const L={
     "invite": "Invite"
   }
 };
-const initialHash=location.hash;
+let initialHash=location.hash;
 if(initialHash)history.replaceState(null,'',location.pathname+location.search);
 const KEY='tafel-opslag-2';
 const initTaal=()=>(navigator.language||'').toLowerCase().startsWith('nl')?'nl':'en';
@@ -331,11 +331,12 @@ const next={...st,k:{...st.k,[p.gid]:{...st.k[p.gid],leden:members}},cur:p.gid,s
 S.invite=()=>`${top('group')}<h1>${t('letScan')}</h1>${qrMarkup()}<p>${t('warning')}</p><p>${t('validUntil').replace('{tijd}',new Date(pending?.exp).toLocaleTimeString(st.taal,{hour:'2-digit',minute:'2-digit'}))}</p>${button('scan','scan')}`;
 S.return=()=>`${top('group')}<h1>${t('joined')}</h1><p>${esc(t('showTo').replace('{naam}',returnName))}</p>${qrMarkup()}`;
 S.scan=()=>`${top(pending?'invite':'home')}<h1>${t('scan')}</h1><video id="camera" autoplay muted playsinline></video><label for="image">${t('chooseImage')}</label><input id="image" type="file" accept="image/*"><p id="scan-status" role="alert"></p>`;
-S.install=()=>`${top('start')}<h1>${t('installTitle')}</h1><p>${t('installHelp')}</p>${button('start','ga','you','pri')}`;
+S.install=()=>`${top('start')}<h1>${t('installTitle')}</h1><p>${t('installHelp')}</p><ol><li>${t('installStep1')}</li><li>${t('installStep2')}</li><li>${t('installStep3')}</li></ol><small>${t('installWarning')}</small><button class="sec" data-a="ga" data-v="you"><small>${t('tryHere')}</small></button>`;
+const needsInstall=()=>/iPhone|iPad/.test(navigator.userAgent)&&!(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone);
 A.scan=()=>{wisReserve();stopCamera();st.s='scan';draw();startCamera()};
 A.invite=async()=>{clearQR();const gid=st.cur;if((st.k[gid].leden||[]).length>=MAX_MEMBERS){toast(t('full'));return}const n=random64(16),exp=Date.now()+QR_TTL;const p={v:1,gid,exp,n,host:member(),kring:st.k[gid].kring};pending={gid,n,exp};qrURL=urlFor('i',p);st.s='invite';draw()};
 app.addEventListener('change',async e=>{if(e.target.id!=='image')return;const file=e.target.files[0];if(!file)return;try{const image=await createImageBitmap(file);const value=await scanImage(image);image.close();if(value)await processCode(value);else $('scan-status').textContent=t('qrInvalid')}catch{if($('scan-status'))$('scan-status').textContent=t('qrInvalid')}});
-const receiveHash=(hash=location.hash)=>{if(!hash)return;history.replaceState(null,'',location.pathname+location.search);if(!st.key){if(localStorage.getItem(KEY))queuedHash=hash;else ga('install');return}processCode('https://systemplot.com/'+hash)};
+const receiveHash=(hash=location.hash)=>{if(!hash)return;history.replaceState(null,'',location.pathname+location.search);if(!st.key){if(localStorage.getItem(KEY))queuedHash=hash;else{queuedHash='';ga(hash.startsWith('#i=')&&needsInstall()?'install':'start')}return}processCode('https://systemplot.com/'+hash)};
 window.addEventListener('hashchange',()=>receiveHash());
 const hideSensitive=()=>{stopCamera();clearQR();wisReserve();if(['invite','return','scan'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();hideSensitive()}else{if(hiddenAt!==null&&Date.now()-hiddenAt>=LOCK_AFTER&&opslagKey){opslagKey=null;zout=null;queuedHash='';kringGegevens.clear();const taal=st.taal;st=leeg();st.taal=taal;st.s='lock';draw()}hiddenAt=null}});
@@ -345,4 +346,5 @@ if(localStorage.getItem(KEY))st.s='lock';
 draw();
 window.addEventListener('pagehide',wisReserve);
 receiveHash(initialHash);
+initialHash='';
 }</script></body></html>
