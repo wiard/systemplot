@@ -2,6 +2,10 @@
 
 Stand: 29 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
+## F3-5 — compacte QR
+
+Gebouwd op `codex/f3-qr`, ter beoordeling. Binaire QR met korte veldnamen en één base64url-laag; voorbeeld 301 tekens, met ingevulde afspraak in de browsertest 360. Camera heeft voorkeur 1280×720 en NL/EN-scantip. Service worker versie 12. Zie `verslagen/f3-5-qr-compact.md` voor tests en verificatie. Beide telefoons moeten bijwerken; oude JSON-QR’s worden niet gelezen. Niet gepusht.
+
 ## Systemplot 0.1 — fase 3 compleet
 
 Alle taken van fase 3 zijn gebouwd, getest, beoordeeld en samengevoegd op main:

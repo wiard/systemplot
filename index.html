@@ -91,7 +91,7 @@ to{transform:scaleX(1)}
 const L={
   "nl": {
 "appointment":"Wanneer zien jullie elkaar weer?","place":"Plek","date":"Datum","time":"Tijd","fallback":"Niemand er? Dan een week later, zelfde plek en tijd.","safety":"Ken je iemand nog niet? Spreek af op een drukke, openbare plek.","saveAppointment":"Bewaar afspraak","conflict":"Twee afspraken hebben hetzelfde versienummer. Kies OK voor de gescande afspraak, Annuleren voor je eigen afspraak.","own":"Eigen afspraak","incoming":"Gescande afspraak",
-"letScan":"Laat de ander dit scannen","warning":"Wie deze code ziet, kan erin. Deel er geen foto van.","showTo":"Laat dit aan {naam} zien","joined":"Je bent binnen!","connected":"De draad zit vast!","expired":"Deze code is verlopen.","qrInvalid":"Deze code is ongeldig.","otherGroup":"Deze code hoort niet bij deze groep.","unrecognized":"Deze code is niet herkend.","chooseImage":"Of kies een afbeelding","validUntil":"Geldig tot {tijd}","full":"Deze groep heeft al 12 leden.","cameraHelp":"Camera niet beschikbaar. Kies een afbeelding.","installTitle":"Zet Systemplot op je beginscherm","installHelp":"Zet Systemplot op je beginscherm en scan opnieuw vanuit de app.","installStep1":"Tik op het deelicoon onderaan","installStep2":"Kies 'Zet op beginscherm'","installStep3":"Open Systemplot en scan de code opnieuw","installWarning":"In de browser kan je groep verdwijnen.","tryHere":"Toch hier proberen",
+"letScan":"Laat de ander dit scannen","warning":"Wie deze code ziet, kan erin. Deel er geen foto van.","showTo":"Laat dit aan {naam} zien","joined":"Je bent binnen!","connected":"De draad zit vast!","expired":"Deze code is verlopen.","qrInvalid":"Deze code is ongeldig.","otherGroup":"Deze code hoort niet bij deze groep.","unrecognized":"Deze code is niet herkend.","chooseImage":"Of kies een afbeelding","validUntil":"Geldig tot {tijd}","full":"Deze groep heeft al 12 leden.","scanTip":"Houd wat afstand en zorg dat de hele code scherp in beeld is.","cameraHelp":"Camera niet beschikbaar. Kies een afbeelding.","installTitle":"Zet Systemplot op je beginscherm","installHelp":"Zet Systemplot op je beginscherm en scan opnieuw vanuit de app.","installStep1":"Tik op het deelicoon onderaan","installStep2":"Kies 'Zet op beginscherm'","installStep3":"Open Systemplot en scan de code opnieuw","installWarning":"In de browser kan je groep verdwijnen.","tryHere":"Toch hier proberen",
     "brand": "Systemplot",
     "welcome": "Jouw groep. Jullie telefoons. Verder niemand.",
     "intro": "Maak een groep, laat de code scannen en jullie zijn binnen.",
@@ -148,7 +148,7 @@ const L={
   },
   "en": {
 "appointment":"When do you meet again?","place":"Place","date":"Date","time":"Time","fallback":"Nobody there? Same place and time, one week later.","safety":"Don't know someone yet? Meet in a busy, public place.","saveAppointment":"Save appointment","conflict":"Two appointments have the same version. Choose OK for the scanned appointment, Cancel for your own appointment.","own":"Your appointment","incoming":"Scanned appointment",
-"letScan":"Let them scan this","warning":"Anyone who sees this code can get in. Don't share a photo of it.","showTo":"Show this to {naam}","joined":"You're in!","connected":"You're connected!","expired":"This code has expired.","qrInvalid":"This code is invalid.","otherGroup":"This code doesn't belong to this group.","unrecognized":"This code was not recognized.","chooseImage":"Or choose an image","validUntil":"Valid until {tijd}","full":"This group already has 12 members.","cameraHelp":"Camera unavailable. Choose an image.","installTitle":"Add Systemplot to your home screen","installHelp":"Add Systemplot to your home screen and scan again from the app.","installStep1":"Tap the share icon below","installStep2":"Choose 'Add to Home Screen'","installStep3":"Open Systemplot and scan the code again","installWarning":"In the browser your group may disappear.","tryHere":"Try here anyway",
+"letScan":"Let them scan this","warning":"Anyone who sees this code can get in. Don't share a photo of it.","showTo":"Show this to {naam}","joined":"You're in!","connected":"You're connected!","expired":"This code has expired.","qrInvalid":"This code is invalid.","otherGroup":"This code doesn't belong to this group.","unrecognized":"This code was not recognized.","chooseImage":"Or choose an image","validUntil":"Valid until {tijd}","full":"This group already has 12 members.","scanTip":"Keep some distance and make sure the whole code is in focus.","cameraHelp":"Camera unavailable. Choose an image.","installTitle":"Add Systemplot to your home screen","installHelp":"Add Systemplot to your home screen and scan again from the app.","installStep1":"Tap the share icon below","installStep2":"Choose 'Add to Home Screen'","installStep3":"Open Systemplot and scan the code again","installWarning":"In the browser your group may disappear.","tryHere":"Try here anyway",
     "brand": "Systemplot",
     "welcome": "Your crew. Your phones. Nobody else.",
     "intro": "Make a group, let them scan, and you're in.",
@@ -385,9 +385,31 @@ const cleanMember=m=>({id:m.id,alias:m.alias,sym:m.sym});
 const random64=n=>bytes64(crypto.getRandomValues(new Uint8Array(n)));
 const member=()=>({id:st.memberId||(st.memberId=random64(8)),alias:st.alias,sym:st.sym});
 const validMember=m=>m&&typeof m.id==='string'&&from64(m.id).length===8&&typeof m.alias==='string'&&m.alias.trim()&&m.alias.length<=100&&typeof m.sym==='string'&&m.sym.length>0&&m.sym.length<=32;
-const encode=p=>bytes64(new TextEncoder().encode(JSON.stringify(p))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const decode=s=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(from64(decodeURIComponent(s).replace(/-/g,'+').replace(/_/g,'/'))));
-const urlFor=(kind,p)=>'https://systemplot.com/#'+kind+'='+encode(p);
+// Vaste binaire veldvolgorde: g(16), bij uitnodigen e(6), n(16),
+// h: i(8), a(UTF-8), s(UTF-8), k: s(32), i(12), d(rest).
+// Alleen de volledige bytebuffer krijgt base64url; sleutels/IV/data niet nogmaals.
+const encode=(p,kind)=>{
+const chunks=[],put=b=>chunks.push(new Uint8Array(b)),text=s=>{const b=new TextEncoder().encode(s);if(b.length>65535)throw Error('qrInvalid');put([b.length>>8,b.length&255]);put(b)};
+if(!/^g-[a-f0-9]{32}$/.test(p.g))throw Error('qrInvalid');
+put(p.g.slice(2).match(/../g).map(x=>parseInt(x,16)));
+if(kind==='i'){
+if(!Number.isSafeInteger(p.e)||p.e<0||p.e>=2**48)throw Error('qrInvalid');
+put(Array.from({length:6},(_,i)=>Math.floor(p.e/2**(8*(5-i)))&255));
+put(from64(p.n));put(from64(p.h.i));text(p.h.a);text(p.h.s);put(from64(p.k.s));put(from64(p.k.i));put(from64(p.k.d));
+}else if(kind==='r'){put(from64(p.i));put(from64(p.d))}else throw Error('qrInvalid');
+const bytes=new Uint8Array(chunks.reduce((n,b)=>n+b.length,0));let offset=0;for(const b of chunks){bytes.set(b,offset);offset+=b.length}
+return bytes64(bytes).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+};
+const decode=(s,kind)=>{
+if(!/^[A-Za-z0-9_-]+$/.test(s)||s.length%4===1)throw Error('qrInvalid');
+const bytes=from64(s.replace(/-/g,'+').replace(/_/g,'/'));let offset=0;
+const take=n=>{if(n<0||offset+n>bytes.length)throw Error('qrInvalid');const b=bytes.slice(offset,offset+n);offset+=n;return b},b64=n=>bytes64(take(n)),text=()=>{const n=take(2);return new TextDecoder('utf-8',{fatal:true}).decode(take(n[0]*256+n[1]))};
+const p={g:'g-'+[...take(16)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+if(kind==='i'){p.e=[...take(6)].reduce((n,b)=>n*256+b,0);p.n=b64(16);p.h={i:b64(8),a:text(),s:text()};p.k={s:b64(32),i:b64(12),d:b64(bytes.length-offset)}}
+else if(kind==='r'){p.i=b64(12);p.d=b64(bytes.length-offset)}else throw Error('qrInvalid');
+return p;
+};
+const urlFor=(kind,p)=>'https://systemplot.com/#'+kind+'='+encode(p,kind);
 const returnKey=async sleutel=>{
 const raw=from64(sleutel);let basis;
 try{basis=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveKey']);return await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:new TextEncoder().encode('systemplot-return-v1')},basis,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -397,13 +419,13 @@ const stopCamera=()=>{scanEpoch++;cancelAnimationFrame(scanFrame);stream?.getTra
 const clearQR=()=>{pending=null;qrURL='';returnName=''};
 const qrMarkup=()=>{if(!qrURL)return '';const q=qrcode(0,'L');q.addData(qrURL);q.make();return `<div class="qr" aria-label="QR">${q.createSvgTag({cellSize:4,margin:24,scalable:true})}</div>`};
 const scanImage=async source=>{const c=document.createElement('canvas'),scale=Math.min(1,1800/(source.videoWidth||source.width));c.width=(source.videoWidth||source.width)*scale;c.height=(source.videoHeight||source.height)*scale;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,c.width,c.height);const pixels=ctx.getImageData(0,0,c.width,c.height);return jsQR(pixels.data,c.width,c.height)?.data};
-const startCamera=async()=>{const epoch=++scanEpoch;try{const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});if(epoch!==scanEpoch||document.hidden||st.s!=='scan'){media.getTracks().forEach(t=>t.stop());return}stream=media;const video=$('camera');video.srcObject=media;await video.play();const frame=async()=>{if(epoch!==scanEpoch)return;if(video.readyState>=2){const value=await scanImage(video);if(value){await processCode(value);if(st.s!=='scan')return}}scanFrame=requestAnimationFrame(frame)};scanFrame=requestAnimationFrame(frame)}catch{if($('scan-status'))$('scan-status').textContent=t('cameraHelp')}};
+const startCamera=async()=>{const epoch=++scanEpoch;try{const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false});if(epoch!==scanEpoch||document.hidden||st.s!=='scan'){media.getTracks().forEach(t=>t.stop());return}stream=media;const video=$('camera');video.srcObject=media;await video.play();const frame=async()=>{if(epoch!==scanEpoch)return;if(video.readyState>=2){const value=await scanImage(video);if(value){await processCode(value);if(st.s!=='scan')return}}scanFrame=requestAnimationFrame(frame)};scanFrame=requestAnimationFrame(frame)}catch{if($('scan-status'))$('scan-status').textContent=t('cameraHelp')}};
 const processCode=async value=>{
 const epoch=scanEpoch;
 try{
 const u=new URL(value);if(u.origin!=='https://systemplot.com'||u.pathname!=='/'||u.search)throw Error('qrInvalid');
-const match=/^#([ir])=(.+)$/.exec(u.hash);if(!match||match[2].length>16000)throw Error('qrInvalid');const p=decode(match[2]);
-if(p.v!==1||!/^g-[a-f0-9]{32}$/.test(p.gid))throw Error('qrInvalid');
+const match=/^#([ir])=(.+)$/.exec(u.hash);if(!match||match[2].length>16000)throw Error('qrInvalid');const wire=decode(match[2],match[1]),p=match[1]==='i'?{gid:wire.g,exp:wire.e,n:wire.n,host:{id:wire.h.i,alias:wire.h.a,sym:wire.h.s},kring:{sleutel:wire.k.s,iv:wire.k.i,data:wire.k.d}}:{gid:wire.g,iv:wire.i,data:wire.d};
+if(!/^g-[a-f0-9]{32}$/.test(p.gid))throw Error('qrInvalid');
 if(match[1]==='i'){
 if(!Number.isFinite(p.exp)||typeof p.n!=='string'||from64(p.n).length!==16||!validMember(p.host))throw Error('qrInvalid');
 const g=await kringLees(p.kring);if(p.exp<=Date.now())throw Error('expired');if(p.exp>Date.now()+QR_TTL+5000)throw Error('qrInvalid');
@@ -425,7 +447,7 @@ const key=await returnKey(p.kring.sleutel),iv=crypto.getRandomValues(new Uint8Ar
 const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({m:me,n:p.n})));
 if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
 const next={...st,k:{...st.k,[p.gid]:{kring,leden:members}},kies:st.kies.includes(p.gid)?st.kies:[...st.kies,p.gid],cur:p.gid,s:'return'};
-await store.set(next);if(epoch!==scanEpoch||document.hidden||!opslagKey)return;st=next;kringGegevens.set(p.gid,g);stopCamera();qrURL=urlFor('r',{v:1,gid:p.gid,iv:bytes64(iv),data:bytes64(data)});returnName=p.host.alias;moment={gid:p.gid,people:[me,p.host],date:new Date()};draw();celebrate('joined');
+await store.set(next);if(epoch!==scanEpoch||document.hidden||!opslagKey)return;st=next;kringGegevens.set(p.gid,g);stopCamera();qrURL=urlFor('r',{g:p.gid,i:bytes64(iv),d:bytes64(data)});returnName=p.host.alias;moment={gid:p.gid,people:[me,p.host],date:new Date()};draw();celebrate('joined');
 }else{
 if(!pending)throw Error('unrecognized');if(p.gid!==pending.gid)throw Error('otherGroup');if(Date.now()>=pending.exp)throw Error('expired');
 let r;try{const iv=from64(p.iv);if(iv.length!==12)throw Error();r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await returnKey(st.k[p.gid].kring.sleutel),from64(p.data))))}catch{throw Error('qrInvalid')}
@@ -438,11 +460,11 @@ const next={...st,k:{...st.k,[p.gid]:{...st.k[p.gid],leden:members}},cur:p.gid,s
 };
 S.invite=()=>`${top('group')}<h1>${t('letScan')}</h1>${qrMarkup()}<p>${t('warning')}</p><p>${t('validUntil').replace('{tijd}',new Date(pending?.exp).toLocaleTimeString(st.taal,{hour:'2-digit',minute:'2-digit'}))}</p>${button('scan','scan')}`;
 S.return=()=>`${top('group')}${mascot('cheer')}<h1>${t('joined')}</h1><p>${esc(t('showTo').replace('{naam}',()=>returnName))}</p>${qrMarkup()}`;
-S.scan=()=>`${top(pending?'invite':'home')}${mascot('search')}<h1>${t('scan')}</h1><video id="camera" autoplay muted playsinline></video><label for="image">${t('chooseImage')}</label><input id="image" type="file" accept="image/*"><p id="scan-status" role="alert"></p>`;
+S.scan=()=>`${top(pending?'invite':'home')}${mascot('search')}<h1>${t('scan')}</h1><video id="camera" autoplay muted playsinline></video><p>${t('scanTip')}</p><label for="image">${t('chooseImage')}</label><input id="image" type="file" accept="image/*"><p id="scan-status" role="alert"></p>`;
 S.install=()=>`${top('start')}<h1>${t('installTitle')}</h1><p>${t('installHelp')}</p><ol><li>${t('installStep1')}</li><li>${t('installStep2')}</li><li>${t('installStep3')}</li></ol><small>${t('installWarning')}</small><button class="sec" data-a="ga" data-v="you"><small>${t('tryHere')}</small></button>`;
 const needsInstall=()=>/iPhone|iPad/.test(navigator.userAgent)&&!(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone);
 A.scan=()=>{wisReserve();stopCamera();st.s='scan';draw();startCamera()};
-A.invite=async()=>{clearQR();const gid=st.cur;if((st.k[gid].leden||[]).length>=MAX_MEMBERS){toast(t('full'));return}const n=random64(16),exp=Date.now()+QR_TTL;const p={v:1,gid,exp,n,host:member(),kring:st.k[gid].kring};pending={gid,n,exp};qrURL=urlFor('i',p);st.s='invite';draw()};
+A.invite=async()=>{clearQR();const gid=st.cur;if((st.k[gid].leden||[]).length>=MAX_MEMBERS){toast(t('full'));return}const n=random64(16),exp=Date.now()+QR_TTL;const h=member(),k=st.k[gid].kring,p={g:gid,e:exp,n,h:{i:h.id,a:h.alias,s:h.sym},k:{s:k.sleutel,i:k.iv,d:k.data}};pending={gid,n,exp};qrURL=urlFor('i',p);st.s='invite';draw()};
 app.addEventListener('click',e=>{if(e.target.id==='image')photoPicker=true});
 const finishPicker=()=>{photoPicker=false;hiddenAt=null;if(st.s==='scan'&&!document.hidden)startCamera()};
 app.addEventListener('cancel',e=>{if(e.target.id==='image')finishPicker()},true);

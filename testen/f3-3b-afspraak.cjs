@@ -8,14 +8,14 @@ const contexts=await Promise.all([browser.createBrowserContext(),browser.createB
 for(const p of pages){await p.setViewport({width,height:width===360?640:width===390?844:900,deviceScaleFactor:width===390?3:2});await p.evaluateOnNewDocument(l=>Object.defineProperty(navigator,'language',{get:()=>l}),lang);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('device'))errors.push(m.text())});p.on('request',r=>requests.push(r.url()));await p.goto(URL);}
 const [a,b]=pages;await b.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
 const readQR=p=>p.$eval('.qr svg',async svg=>{const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}),url=globalThis.URL.createObjectURL(blob),im=new Image();im.src=url;await im.decode();const c=document.createElement('canvas');c.width=1400;c.height=1400;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1400,1400);ctx.drawImage(im,0,0,1400,1400);globalThis.URL.revokeObjectURL(url);const d=ctx.getImageData(0,0,c.width,c.height);return jsQR(d.data,c.width,c.height).data});
-const alter=(url,change)=>{const u=new globalThis.URL(url),kind=u.hash[1],raw=u.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/'),p=JSON.parse(Buffer.from(raw,'base64').toString());change(p);return 'https://systemplot.com/#'+kind+'='+Buffer.from(JSON.stringify(p)).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const alter=(url,change)=>{const u=new globalThis.URL(url),kind=u.hash[1],raw=Buffer.from(u.hash.slice(3),'base64url'),p={g:'g-'+raw.subarray(0,16).toString('hex')};if(kind==='i')p.e=raw.readUIntBE(16,6);change(p);Buffer.from(p.g.slice(2),'hex').copy(raw,0);if(kind==='i')raw.writeUIntBE(p.e,16,6);return 'https://systemplot.com/#'+kind+'='+raw.toString('base64url')};
 const inject=async(p,url)=>{await p.evaluate(u=>location.hash=new globalThis.URL(u).hash,url);await p.waitForFunction(()=>location.hash==='');await new Promise(r=>setTimeout(r,150))};
 const click=(p,s)=>p.click(s),wait=(p,s)=>p.waitForSelector(s);
 for(const [i,p] of pages.entries()){await click(p,'[data-v="you"]');await p.type('#alias',i?'Bravo':'Alpha');await p.type('#pass','twaalf-tekens-123');await click(p,'#you button');await wait(p,'[data-v="make"]');await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await wait(p,'#unlock');await p.type('#pass','twaalf-tekens-123');await click(p,'#unlock button');await wait(p,'[data-v="make"]');await p.setOfflineMode(true);}
 await click(a,'[data-v="make"]');await a.type('#groupName','Proefgroep');await click(a,'#make button');await wait(a,'[data-a="invite"]');await a.type('#place','Bibliotheek');await a.type('#date','01012027');await a.$eval('#date',e=>e.value='2027-01-01');await a.type('#time','12:00');await click(a,'#appointment button');await wait(a,'#appointment button:not(:disabled)');await click(a,'[data-a="invite"]');await wait(a,'.qr svg');
-const inviteURL=await readQR(a);
+const inviteURL=await readQR(a);console.log(`QR lengte: ${inviteURL.length}`);assert(inviteURL.length<500);
 const beforeJoin=await b.evaluate(()=>localStorage.getItem('tafel-opslag-2'));
-await inject(b,alter(inviteURL,p=>p.exp=Date.now()-1));assert.equal(await b.evaluate(()=>localStorage.getItem('tafel-opslag-2')),beforeJoin);
+await inject(b,alter(inviteURL,p=>p.e=Date.now()-1));assert.equal(await b.evaluate(()=>localStorage.getItem('tafel-opslag-2')),beforeJoin);
 assert((await b.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'verlopen':'expired'));
 const invite=await a.$eval('.qr',e=>e.outerHTML);assert(invite.includes('svg'));
 await a.$eval('.qr',e=>e.scrollIntoView());await (await a.$('.qr')).screenshot({path:'/tmp/systemplot-invite.png'});
@@ -34,7 +34,7 @@ for(const p of pages){assert(await p.evaluate(()=>document.documentElement.scrol
 // Nieuwe uitnodiging: een vreemde groep en het vorige eenmalige nummer worden geweigerd.
 await click(a,'[data-a="invite"]');await wait(a,'.qr');
 const beforeReject=await a.evaluate(()=>localStorage.getItem('tafel-opslag-2'));
-await inject(a,alter(returnURL,p=>p.gid='g-'+ '0'.repeat(32)));assert((await a.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'deze groep':'this group'));
+await inject(a,alter(returnURL,p=>p.g='g-'+ '0'.repeat(32)));assert((await a.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'deze groep':'this group'));
 await inject(a,returnURL);assert((await a.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'niet herkend':'not recognized'));assert.equal(await a.evaluate(()=>localStorage.getItem('tafel-opslag-2')),beforeReject);
 // Fotokiezer behoudt scan bij korte onderbreking, maar na vijf minuten gaat de app op slot.
 await click(a,'[data-a="scan"]');
