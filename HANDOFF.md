@@ -2,6 +2,10 @@
 
 Stand: 29 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
+## F3-10 — afspraakkeuze
+
+Samengevoegd op main. Conflicterende afspraken worden niet meer geweigerd; de gebruiker kiest via een keuzescherm. Gelijke inhoud toont alleen een melding. Bij overnemen wordt het volgnummer max(beide)+1. "Bewaar afspraak" verhoogt het nummer alleen bij echte wijziging. Cacheversie 20. Zie `verslagen/f3-10-afspraakkeuze.md`. Niet gepusht.
+
 ## F3-9 — deelmenu en teksten
 
 Samengevoegd op main. Deelknop voor briefjes en boodschappen als de browser `navigator.share` heeft, met uitleg en Kopieer als terugval. De knop op Thuis heet nu "Lees iets geheims". Oudere afspraakbriefjes geven direct een melding zonder overnamevraag. Cacheversie 19. Zie `verslagen/f3-9-deelmenu.md`. Niet gepusht.

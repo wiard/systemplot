@@ -91,4 +91,4 @@ Wacht op de eigenaar:
 | 7D | klaar | main | verslagen/f3-7d-plak-scherm.md |
 | 8 | klaar | main | verslagen/f3-8-boodschap.md |
 | 9 | klaar | main | verslagen/f3-9-deelmenu.md |
-| 10 | gebouwd, agy-review geblokkeerd | codex/f3-afspraakkeuze | Afspraakkeuze; verslagen/f3-10-afspraakkeuze.md |
+| 10 | klaar | main | verslagen/f3-10-afspraakkeuze.md |
