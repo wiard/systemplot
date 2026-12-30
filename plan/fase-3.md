@@ -90,3 +90,4 @@ Wacht op de eigenaar:
 | 7C | gebouwd, ter beoordeling | codex/f3-verwijderen | Briefje herstel; verslagen/f3-7c-briefje-herstel.md |
 | 7D | klaar | main | verslagen/f3-7d-plak-scherm.md |
 | 8 | klaar | main | verslagen/f3-8-boodschap.md |
+| 9 | gebouwd, agy goedgekeurd | codex/f3-deelmenu | Deelmenu en teksten; verslagen/f3-9-deelmenu.md |
