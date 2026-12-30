@@ -163,3 +163,7 @@ Gebouwd op `codex/f2-uitwisseling`; review en samenvoegen staan open. Leesbare p
 ## Fase 3, taak 6: alleen camera en QR-verversing
 
 Gebouwd op `codex/f3-camera-only`; review en samenvoegen staan open. Alleen de camera scant nog. Uitnodigingen verversen elke 90 seconden; de vorige terugcode blijft geldig tot de oorspronkelijke twee minuten voorbij zijn. Blauw en druif onderscheiden de twee stappen. De uitnodigknop staat boven de afspraak, de vingerafdruk is verborgen en de nieuwe iconen tonen de spin op roze. Opslagsleutel en -formaat zijn behouden; appversie 0.1.1 en offline-cache 13. Zie `verslagen/f3-6-camera-only.md` voor tests en lokale verificatie. Niet gepusht.
+
+## Fase 3, taak 10: afspraakkeuze
+
+Gebouwd op `codex/f3-afspraakkeuze`. Briefjes en scans met afwijkende afspraken bieden dezelfde expliciete keuze, ongeacht afspraakversie. Overnemen geeft max(beide versies)+1; identieke inhoud en ongewijzigd bewaren verhogen niets. Cache 20; tests aangepast en uitgebreid. Zie `verslagen/f3-10-afspraakkeuze.md` voor verificatie. agy-review blijft open: automatische goedkeuringscontrole blokkeert onbeperkte rechten en codeoverdracht naar de onvoldoende geverifieerde bestemming; expliciete toestemming nodig. Niet gepusht of samengevoegd.
