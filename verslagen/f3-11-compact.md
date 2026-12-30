@@ -62,3 +62,11 @@ Voor een handmatige proef: maak een groep, laat meerdere afzonderlijke profielen
 ## Open: agy-review
 
 De beperkte agy-aanroep kon binnen de sandbox niet starten. De poging om de vereiste read-only review buiten de sandbox te starten is door automatische goedkeuringscontrole geweigerd. Reden: de lokale opdracht en git-diff kunnen gevoelige broncode naar een niet-geverifieerde externe bestemming sturen zonder expliciete autorisatie voor die payload en bestemming. Geen omweg uitgevoerd en geen agy-goedkeuring geclaimd. Voor deze laatste controle is expliciete toestemming nodig om opdracht en diff met de via `agy` ingestelde beoordelingsdienst te delen.
+
+## Herstel QR-timer na review
+
+De verversing wordt bij ieder (her)plannen berekend als `exp - 60000 - Date.now()`. Een eenmalige timeout haalt de verversing naar die deadline; het bestaande 240-secondeninterval blijft behouden voor de bestaande timerhooks. Bij een bereikte deadline ververst de uitnodiging direct, ook na terugkeer vanuit de scanner. Achtergrond, verlaten en `clearQR()` ruimen beide timers op.
+
+Gewijzigd: `index.html`, `testen/f3-11-compact.cjs` en dit verslag. Dit voorkomt dat kort appwisselen een verlopen QR op het scherm achterlaat.
+
+Regressie: appwissel op t=180s, terugkeer op t=185s, verversing na 55s op t=240s; scanner-terugkeer met nog 59s geldigheid ververst direct. Ook timeropruiming wordt gecontroleerd. De compacte test en bestaande camera- en afspraaktests slagen in NL/EN op 390 en 1280 px. Lokaal herhalen met bovenstaande HTTP-server en `node testen/f3-11-compact.cjs`, `node testen/f3-6-camera-only.cjs`, `node testen/f3-3b-afspraak.cjs` (met dezelfde Puppeteer- en URL-variabelen).

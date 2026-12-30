@@ -18,10 +18,37 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  }
  const [host,...guests]=pages;
  await host.click('[data-v=make]');await host.type('#groupName','Compact');await host.click('#make button');await host.waitForSelector('#appointment');await host.click('[data-a=invite]');await host.waitForSelector('.qr');
- await host.screenshot({path:`/tmp/f311-${lang}-${width}-invite.png`});const invitation=await run(host,'qrURL');assert.equal(await run(host,'pendingList.at(-1).exp-Date.now()>299000'),true);
+ await host.screenshot({path:`/tmp/f311-${lang}-${width}-invite.png`});let invitation=await run(host,'qrURL');assert.equal(await run(host,'pendingList.at(-1).exp-Date.now()>299000'),true);
  assert.equal(await host.evaluate(()=>wakeRequests),1);
  await run(host,"(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))})()");
  assert.equal(await run(host,'qrURL'),invitation);assert(await host.$('.qr'));assert.equal(await host.evaluate(()=>wakeRequests),2);
+ // Resume at t=185s: keep the QR, but refresh at its original t=240s deadline.
+ await run(host,`(()=>{
+ window.realNow=Date.now;window.testNow=realNow();Date.now=()=>testNow;
+ window.realTimeout=setTimeout;window.realClearTimeout=clearTimeout;window.scheduled=new Map();
+ window.setTimeout=(fn,ms,...args)=>{const id=realTimeout(fn,ms,...args);scheduled.set(id,{fn,ms,at:Date.now()+ms});return id};
+ window.clearTimeout=id=>{scheduled.delete(id);realClearTimeout(id)};
+ window.inviteStart=pendingList.at(-1).exp-300000;
+ window.setHidden=value=>{Object.defineProperty(document,'hidden',{configurable:true,value});document.dispatchEvent(new Event('visibilitychange'))};
+ testNow=inviteStart+180000;setHidden(true);
+ })()`);
+ assert.equal(await run(host,'inviteTimer===null&&inviteDeadline===null'),true);
+ await run(host,'testNow=inviteStart+185000;setHidden(false)');
+ assert.equal(await run(host,'qrURL'),invitation);
+ assert.equal(await run(host,'scheduled.get(inviteDeadline).ms'),55000);
+ assert.equal(await run(host,'scheduled.get(inviteDeadline).at'),await run(host,'pendingList.at(-1).exp-60000'));
+ await run(host,'testNow=scheduled.get(inviteDeadline).at;scheduled.get(inviteDeadline).fn()');
+ assert.notEqual(await run(host,'qrURL'),invitation);
+ assert.equal(await run(host,'pendingList.at(-1).exp-Date.now()'),300000);
+ // Scanner return preserves a fresh QR and immediately replaces a nearly expired one.
+ await run(host,'A.scan()');assert.equal(await run(host,'inviteTimer===null&&inviteDeadline===null'),true);
+ await run(host,"ga('invite')");const beforeScanExpiry=await run(host,'qrURL');
+ await run(host,'A.scan();testNow=pendingList.at(-1).exp-59000');
+ await run(host,"ga('invite')");assert.notEqual(await run(host,'qrURL'),beforeScanExpiry);
+ assert.equal(await run(host,'pendingList.at(-1).exp-Date.now()'),300000);
+ // Leaving clears both timers; restore the real clock before the remaining scenarios.
+ await run(host,"ga('group')");assert.equal(await run(host,'inviteTimer===null&&inviteDeadline===null'),true);
+ await run(host,'Date.now=realNow;window.setTimeout=realTimeout;window.clearTimeout=realClearTimeout;delete document.hidden;A.invite()');invitation=await run(host,'qrURL');
  // The QR encoding is decoded by the production parser in six isolated guest profiles.
  for(const guest of guests){await run(guest,`processCode(${JSON.stringify(invitation)})`);assert.equal(await run(guest,'st.s'),'joined');assert.equal(await guest.$('.qr'),null);assert(await guest.$('[data-a=showName]'));await run(guest,'dismissParty()');await guest.screenshot({path:`/tmp/f311-${lang}-${width}-joined.png`});await guest.click('.pri[data-v=group]');assert.equal(await run(guest,'st.kies.length'),1)}
  assert.deepEqual(await run(host,'st.k[st.cur].leden.map(m=>m.alias)'),['Profiel 0']);

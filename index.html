@@ -393,7 +393,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 // QR-pakketten en tijdelijke scanstatus worden nooit in de opslag opgenomen.
 const MAX_MEMBERS = 12, QR_TTL=300000, LOCK_AFTER=300000;
 let showRescan=false;
-let pendingList=[],inviteTimer=null,qrURL='',returnName='',stream=null,scanFrame=0,scanEpoch=0,hiddenAt=null,queuedHash='';
+let pendingList=[],inviteTimer=null,inviteDeadline=null,qrURL='',returnName='',stream=null,scanFrame=0,scanEpoch=0,hiddenAt=null,queuedHash='';
 const readAppointment=a=>{
 if(a===undefined)return {versie:0,plek:'',datum:'',tijd:'',terugval:true};
 if(!a||!Number.isSafeInteger(a.versie)||a.versie<0||typeof a.plek!=='string'||a.plek.length>200||typeof a.datum!=='string'||! /^(|\d{4}-\d{2}-\d{2})$/.test(a.datum)||typeof a.tijd!=='string'||! /^(|([01]\d|2[0-3]):[0-5]\d)$/.test(a.tijd)||typeof a.terugval!=='boolean')throw Error('appointment');
@@ -526,8 +526,10 @@ document.body.append(dialog);dialog.showModal();
 const stopCamera=()=>{scanEpoch++;cancelAnimationFrame(scanFrame);stream?.getTracks().forEach(t=>t.stop());stream=null};
 let inviteWake=null,wakePending=false;
 const syncInviteWake=()=>{if(st.s==='invite'&&!document.hidden){if(!inviteWake&&!wakePending&&navigator.wakeLock){wakePending=true;navigator.wakeLock.request('screen').then(lock=>{if(st.s!=='invite'||document.hidden){lock.release();return}inviteWake=lock;lock.addEventListener('release',()=>{if(inviteWake===lock)inviteWake=null})}).catch(()=>{}).finally(()=>{wakePending=false})}}else{inviteWake?.release();inviteWake=null}};
-const syncInviteRefresh=()=>{syncInviteWake();if(st.s==='invite'&&!document.hidden){if(inviteTimer===null)inviteTimer=setInterval(()=>A.invite(),240000)}else{clearInterval(inviteTimer);inviteTimer=null}};
-const clearQR=()=>{showRescan=false;clearInterval(inviteTimer);inviteTimer=null;pendingList=[];qrURL='';returnName=''};
+const stopInviteRefresh=()=>{clearInterval(inviteTimer);clearTimeout(inviteDeadline);inviteTimer=null;inviteDeadline=null};
+// Houd het vierminutenritme; haal de eerste verversing naar de bestaande QR-deadline.
+const syncInviteRefresh=()=>{syncInviteWake();stopInviteRefresh();if(st.s!=='invite'||document.hidden)return;const exp=pendingList.at(-1)?.exp;if(!exp)return;const remaining=exp-60000-Date.now();if(remaining<=0){A.invite();return}inviteTimer=setInterval(()=>A.invite(),240000);if(remaining<240000)inviteDeadline=setTimeout(()=>A.invite(),remaining)};
+const clearQR=()=>{showRescan=false;stopInviteRefresh();pendingList=[];qrURL='';returnName=''};
 const qrMarkup=()=>{if(!qrURL)return '';const q=qrcode(0,'L');q.addData(qrURL);q.make();return `<div class="qr" aria-label="QR">${q.createSvgTag({cellSize:4,margin:24,scalable:true})}</div>`};
 const scanImage=async source=>{const c=document.createElement('canvas'),scale=Math.min(1,1800/(source.videoWidth||source.width));c.width=(source.videoWidth||source.width)*scale;c.height=(source.videoHeight||source.height)*scale;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,c.width,c.height);const pixels=ctx.getImageData(0,0,c.width,c.height);return jsQR(pixels.data,c.width,c.height)?.data};
 const startCamera=async()=>{const epoch=++scanEpoch;try{const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false});if(epoch!==scanEpoch||document.hidden||st.s!=='scan'){media.getTracks().forEach(t=>t.stop());return}stream=media;const video=$('camera');video.srcObject=media;await video.play();const frame=async()=>{if(epoch!==scanEpoch)return;if(video.readyState>=2){const value=await scanImage(video);if(value){await processCode(value);if(st.s!=='scan')return}}scanFrame=requestAnimationFrame(frame)};scanFrame=requestAnimationFrame(frame)}catch{if(epoch===scanEpoch&&$('scan-status'))$('scan-status').innerHTML=cameraInstructions()}};
@@ -622,7 +624,7 @@ st=next;kringGegevens.set(gid,updated);moment=null;clearQR();showRescan=true;awa
 const receiveHash=(hash=location.hash)=>{if(!hash)return;history.replaceState(null,'',location.pathname+location.search);if(!st.key){if(localStorage.getItem(KEY))queuedHash=hash;else{queuedHash='';ga(hash.startsWith('#i=')&&needsInstall()?'install':'start')}return}processCode('https://systemplot.com/'+hash)};
 window.addEventListener('hashchange',()=>receiveHash());
 const hideSensitive=(keepInvite=false)=>{if(keepInvite&&st.s==='invite'){syncInviteRefresh();return}clearMessage();noteText='';if($('pasteBox'))$('pasteBox').value='';memberDialog?.close();appointmentDialog?.close();moment=null;dismissParty();stopCamera();clearQR();wisReserve();document.querySelector('.photostrip')?.remove();if(['invite','joined','return','scan','note','paste','message','messageRead'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();hideSensitive(true)}else{if(hiddenAt!==null&&Date.now()-hiddenAt>=LOCK_AFTER&&opslagKey){clearQR();opslagKey=null;zout=null;queuedHash='';kringGegevens.clear();const taal=st.taal;st=leeg();st.taal=taal;st.s='lock';draw()}hiddenAt=null;if(st.s==='invite'){if(pendingList.at(-1)?.exp<=Date.now()+60000)A.invite();else syncInviteRefresh()}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();hideSensitive(true)}else{if(hiddenAt!==null&&Date.now()-hiddenAt>=LOCK_AFTER&&opslagKey){clearQR();opslagKey=null;zout=null;queuedHash='';kringGegevens.clear();const taal=st.taal;st=leeg();st.taal=taal;st.s='lock';draw()}hiddenAt=null;if(st.s==='invite')syncInviteRefresh()}});
 window.addEventListener('pagehide',()=>{hideSensitive()});
 
 if(localStorage.getItem(KEY))st.s='lock';
