@@ -4,7 +4,7 @@ Stand: 29 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
 ## F3-8 — geheime boodschap
 
-Gebouwd op `codex/f3-boodschap`, ter beoordeling. Groepsleden schrijven maximaal 500 tekens en kopiëren een versleutelde boodschap. Het bestaande plakscherm probeert eerst een afspraakbriefje en daarna een boodschap; alleen de groepsnaam en tekst verschijnen via `textContent`. Geen opslag van boodschappen. Invoer, uitvoer en gelezen tekst worden gewist bij navigatie, achtergrond en vergrendeling; vertraagde crypto mag ze niet terugzetten. Eigen HKDF-doel `systemplot-message-v1`, bestaande Web Crypto-route en paddingformaat. Cacheversie 18. Zie `verslagen/f3-8-boodschap.md` en `testen/f3-8-boodschap.cjs`. Niet gepusht.
+Samengevoegd op main. Groepsleden schrijven maximaal 500 tekens en kopiëren een versleutelde boodschap. Het plakscherm probeert eerst een afspraakbriefje en daarna een boodschap; alleen de groepsnaam en tekst verschijnen via `textContent`. Geen opslag van boodschappen. Invoer, uitvoer en gelezen tekst worden gewist bij navigatie, achtergrond en vergrendeling. Eigen HKDF-doel `systemplot-message-v1`. Cacheversie 18. Zie `verslagen/f3-8-boodschap.md`. Niet gepusht.
 
 ## F3-7D — plakscherm
 

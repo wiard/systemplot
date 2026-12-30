@@ -89,4 +89,4 @@ Wacht op de eigenaar:
 | 7B | gebouwd, ter beoordeling | codex/f3-verwijderen | Geheim briefje; verslagen/f3-7b-briefje.md |
 | 7C | gebouwd, ter beoordeling | codex/f3-verwijderen | Briefje herstel; verslagen/f3-7c-briefje-herstel.md |
 | 7D | klaar | main | verslagen/f3-7d-plak-scherm.md |
-| 8 | gebouwd, ter beoordeling | codex/f3-boodschap | Geheime boodschap; verslagen/f3-8-boodschap.md |
+| 8 | klaar | main | verslagen/f3-8-boodschap.md |
