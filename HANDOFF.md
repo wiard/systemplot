@@ -4,7 +4,7 @@ Stand: 29 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
 ## F3-7D — plakscherm
 
-Gebouwd op `codex/f3-plak-scherm`, ter beoordeling. Thuis opent een eigen tekstvak met NL/EN-uitleg en Lees briefje. Geen automatische klembordlezing meer; bestaande briefjesverwerking behouden. Het vak wordt gewist bij navigatie, achtergrond en pagehide. Cacheversie 17. Zie `verslagen/f3-7d-plak-scherm.md` voor tests en lokale verificatie. Niet gepusht.
+Samengevoegd op main. Thuis opent een eigen tekstvak met NL/EN-uitleg en Lees briefje. Geen automatische klembordlezing meer; bestaande briefjesverwerking behouden. Het vak wordt gewist bij navigatie, achtergrond en pagehide. Cacheversie 17. Zie `verslagen/f3-7d-plak-scherm.md`. Niet gepusht.
 
 ## F3-7C — briefje herstel
 
