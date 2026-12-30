@@ -2,6 +2,10 @@
 
 Stand: 29 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
+## F3-7D — plakscherm
+
+Gebouwd op `codex/f3-plak-scherm`, ter beoordeling. Thuis opent een eigen tekstvak met NL/EN-uitleg en Lees briefje. Geen automatische klembordlezing meer; bestaande briefjesverwerking behouden. Het vak wordt gewist bij navigatie, achtergrond en pagehide. Cacheversie 17. Zie `verslagen/f3-7d-plak-scherm.md` voor tests en lokale verificatie. Niet gepusht.
+
 ## F3-7C — briefje herstel
 
 Gebouwd op `codex/f3-verwijderen`, ter beoordeling. Briefjes tonen eerst groep en afspraak ter bevestiging; exacte gelijkheid geeft alleen een melding. Plakken haalt uitsluitend het langste base64url-stuk van minstens 379 tekens uit begeleidende tekst. Sleutelovername past dezelfde afspraakversieregels toe als gewoon scannen. Cacheversie 16. Zie `verslagen/f3-7c-briefje-herstel.md` voor tests en lokale verificatie. Niet gepusht.

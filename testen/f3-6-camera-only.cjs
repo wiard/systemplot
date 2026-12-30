@@ -6,8 +6,9 @@ const url=process.env.SYSTEMPLOT_URL||'http://localhost:8000';
 const baseline=execFileSync('git',['show','1a3af40:index.html'],{encoding:'utf8'});
 const current=fs.readFileSync('index.html','utf8');
 // Alle overige schermen, mascotteposes en feestvormgeving blijven exact behouden.
+// Het nieuwe plakscherm heeft sinds F3-7D een eigen textarea-regel.
 const css=html=>html.match(/<style>([\s\S]*?)<\/style>/)[1];
-assert.equal(css(current),css(baseline).replace('body[data-screen=scan],body[data-screen=invite],body[data-screen=return]','body[data-screen=scan],body[data-screen=invite]').replace('body[data-screen=settings],','body[data-screen=return],body[data-screen=settings],'));
+assert.equal(css(current).replace(/^#pasteBox\{[^\n]*\}\n/m,''),css(baseline).replace('body[data-screen=scan],body[data-screen=invite],body[data-screen=return]','body[data-screen=scan],body[data-screen=invite]').replace('body[data-screen=settings],','body[data-screen=return],body[data-screen=settings],'));
 for(const name of ['start','you','home','make','backup','lock']){
  const screen=html=>html.split('\n').find(line=>line.startsWith(name+':'));
  assert.equal(screen(current),name==='home'?screen(baseline).replace("${button('scan','scan')}","${button('scan','scan')}${button('pasteNote','pasteNote')}"):screen(baseline),name);

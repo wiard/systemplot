@@ -88,3 +88,4 @@ Wacht op de eigenaar:
 | 6 | gebouwd, ter beoordeling | codex/f3-camera-only | Alleen camera, QR-verversing en twee stappen; verslagen/f3-6-camera-only.md |
 | 7B | gebouwd, ter beoordeling | codex/f3-verwijderen | Geheim briefje; verslagen/f3-7b-briefje.md |
 | 7C | gebouwd, ter beoordeling | codex/f3-verwijderen | Briefje herstel; verslagen/f3-7c-briefje-herstel.md |
+| 7D | gebouwd, ter beoordeling | codex/f3-plak-scherm | Eigen plakscherm; verslagen/f3-7d-plak-scherm.md |
