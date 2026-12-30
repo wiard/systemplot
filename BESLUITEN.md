@@ -19,6 +19,9 @@ Stand: 29 december 2026. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
 15. **Geen wachtwoord naast de QR-code** (29 december 2026). Scannen is genoeg om binnen te komen. Wie de code ziet zolang die geldig is, kan erin; de app zegt dat eerlijk.
 16. **Fase 3 zonder tussentijds akkoord** (29 december 2026). Alleen voor fase 3: taken 3b en 4 mochten worden afgemaakt zonder tussen elk restpunt te wachten. Tests en beoordeling door agy bleven verplicht. Pushen mocht naar origin/main na geslaagde tests en goedkeuring, nooit met --force, met tag voor-fase-3 als terugvaloptie. Dit besluit gold uitsluitend voor fase 3; latere fasen volgen CLAUDE.md.
 
+18. **Iedereen in de groep kan de sleutel vernieuwen** (30 december 2026). Een lid verwijderen genereert een nieuwe kringsleutel. Wie blijft, moet de nieuwe code scannen. Nergens wordt vastgelegd wie is verwijderd, door wie of wanneer.
+19. **Een briefje op afstand mag** (30 december 2026). Een versleuteld briefje met alleen de afspraak mag via een andere app verstuurd worden, omdat de gebruiker het zelf verstuurt en het geen groepstoegang geeft.
+
 ## Nog open (niet zelf invullen, voorleggen)
 
 3. Hoe vindt iemand zonder uitnodiging twee leden?
