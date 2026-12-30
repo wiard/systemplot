@@ -10,7 +10,7 @@ const css=html=>html.match(/<style>([\s\S]*?)<\/style>/)[1];
 assert.equal(css(current),css(baseline).replace('body[data-screen=scan],body[data-screen=invite],body[data-screen=return]','body[data-screen=scan],body[data-screen=invite]').replace('body[data-screen=settings],','body[data-screen=return],body[data-screen=settings],'));
 for(const name of ['start','you','home','make','backup','lock']){
  const screen=html=>html.split('\n').find(line=>line.startsWith(name+':'));
- assert.equal(screen(current),screen(baseline),name);
+ assert.equal(screen(current),name==='home'?screen(baseline).replace("${button('scan','scan')}","${button('scan','scan')}${button('pasteNote','pasteNote')}"):screen(baseline),name);
 }
 // Het restore-scherm heeft vanaf versie 14 de expliciet gevraagde waarschuwing.
 assert(current.includes("<small>${t('restoreWarning')}</small>"));

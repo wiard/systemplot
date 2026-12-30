@@ -91,6 +91,7 @@ to{transform:scaleX(1)}
 const L={
   "nl": {
 "removeQuestion":"{naam} uit de groep halen?\n\nEr komt een nieuwe sleutel. Iedereen die blijft, moet jouw code opnieuw scannen. {naam} houdt wat al op zijn telefoon staat, maar krijgt niets nieuws meer.","rescanNotice":"Laat iedereen die blijft dit scannen.","renewKey":"{naam} heeft de sleutel van {groep} vernieuwd. Overnemen?","stillIn":"Wie hoort er nog bij?","oldKey":"Deze code heeft een oude sleutel. Laat {naam} jouw code scannen als die er nog bij hoort.","twoKeys":"Deze groep heeft twee sleutels. Die van {naam} overnemen?","restoreWarning":"Een oude reservekopie zet ook de oude sleutels terug. Scan daarna de nieuwste code van een groepslid.",
+"makeNote":"Maak geheim briefje","copyNote":"Kopieer","noteExplain":"Alleen je groep kan dit lezen. De app waarmee je het stuurt, ziet wel naar wie.","copied":"Gekopieerd","pasteNote":"Plak geheim briefje","noteWrong":"Dit briefje is niet voor jouw groepen.","noteOlder":"Je hebt al een nieuwere afspraak.",
 "appointment":"Wanneer zien jullie elkaar weer?","place":"Plek","date":"Datum","time":"Tijd","fallback":"Niemand er? Dan een week later, zelfde plek en tijd.","safety":"Ken je iemand nog niet? Spreek af op een drukke, openbare plek.","saveAppointment":"Bewaar afspraak","conflict":"Twee afspraken hebben hetzelfde versienummer. Kies OK voor de gescande afspraak, Annuleren voor je eigen afspraak.","own":"Eigen afspraak","incoming":"Gescande afspraak",
 "step1":"Stap 1 van 2: laat de ander scannen","step2":"Stap 2 van 2: laat {naam} jou terugscannen","scanThem":"Scan nu de ander","warning":"Wie deze code ziet, kan erin. Deel er geen foto van.","showTo":"Laat dit aan {naam} zien","joined":"Je bent binnen!","connected":"De draad zit vast!","expired":"Deze code is verlopen.","qrInvalid":"Deze code is ongeldig.","otherGroup":"Deze code hoort niet bij deze groep.","unrecognized":"Deze code is niet herkend.","validUntil":"Geldig tot {tijd}","full":"Deze groep heeft al 12 leden.","scanTip":"Houd wat afstand en zorg dat de hele code scherp in beeld is.","cameraHelp":"Camera niet beschikbaar. Geef toestemming in je browserinstellingen.","installTitle":"Zet Systemplot op je beginscherm","installHelp":"Zet Systemplot op je beginscherm en scan opnieuw vanuit de app.","installStep1":"Tik op het deelicoon onderaan","installStep2":"Kies 'Zet op beginscherm'","installStep3":"Open Systemplot en scan de code opnieuw","installWarning":"In de browser kan je groep verdwijnen.","tryHere":"Toch hier proberen",
     "brand": "Systemplot",
@@ -149,6 +150,7 @@ const L={
   },
   "en": {
 "removeQuestion":"Remove {naam} from the group?\n\nThe group gets a new key. Everyone who stays must scan your code again. {naam} keeps what is already on their phone, but gets nothing new.","rescanNotice":"Let everyone who stays scan this.","renewKey":"{naam} renewed the key of {groep}. Accept?","stillIn":"Who is still in?","oldKey":"This code has an old key. Let {naam} scan yours if they still belong.","twoKeys":"This group has two keys. Switch to {naam}'s?","restoreWarning":"An old backup also restores old keys. After restoring, scan the newest code from a group member.",
+"makeNote":"Make a secret note","copyNote":"Copy","noteExplain":"Only your group can read this. The app you send it with still sees who gets it.","copied":"Copied","pasteNote":"Paste a secret note","noteWrong":"This note is not for your groups.","noteOlder":"You already have a newer plan.",
 "appointment":"When do you meet again?","place":"Place","date":"Date","time":"Time","fallback":"Nobody there? Same place and time, one week later.","safety":"Don't know someone yet? Meet in a busy, public place.","saveAppointment":"Save appointment","conflict":"Two appointments have the same version. Choose OK for the scanned appointment, Cancel for your own appointment.","own":"Your appointment","incoming":"Scanned appointment",
 "step1":"Step 1 of 2: let them scan you","step2":"Step 2 of 2: let {naam} scan you back","scanThem":"Now scan them","warning":"Anyone who sees this code can get in. Don't share a photo of it.","showTo":"Show this to {naam}","joined":"You're in!","connected":"You're connected!","expired":"This code has expired.","qrInvalid":"This code is invalid.","otherGroup":"This code doesn't belong to this group.","unrecognized":"This code was not recognized.","validUntil":"Valid until {tijd}","full":"This group already has 12 members.","scanTip":"Keep some distance and make sure the whole code is in focus.","cameraHelp":"Camera unavailable. Allow access in your browser settings.","installTitle":"Add Systemplot to your home screen","installHelp":"Add Systemplot to your home screen and scan again from the app.","installStep1":"Tap the share icon below","installStep2":"Choose 'Add to Home Screen'","installStep3":"Open Systemplot and scan the code again","installWarning":"In the browser your group may disappear.","tryHere":"Try here anyway",
     "brand": "Systemplot",
@@ -307,15 +309,18 @@ const photostrip=()=>{if(!moment||moment.gid!==st.cur)return '';return `<section
 const S={
 start:()=>`<div class="top"><b>${t('brand')}</b>${lang()}</div>${mascot('wave')}<h1>${t('welcome')}</h1><p>${t('intro')}</p>${button('start','ga','you','pri')}`,
 you:()=>`${top('start')}<h1>${t('you')}</h1><form id="you">${field('alias','alias')}<small>${t('aliasHelp')}</small>${field('sym','emoji','text','🌱',32)}${field('pass','pass','password','',1024)}<small>${t('passHelp')}</small>${status}<button class="pri">${t('done')}</button></form>`,
-home:()=>`<div class="top"><h1>${t('home')}</h1>${button('settings','ga','settings')}</div>${st.kies.length?st.kies.map(id=>{const g=kringGegevens.get(id);return `<button class="card sticker" data-a="open" data-v="${id}"><span class="emoji">${esc(g.sym)}</span><br>${esc(g.naam)}</button>`}).join(''):`<p>${t('empty')}</p>`}${button('make','ga','make','pri')}${button('scan','scan')}`,
+home:()=>`<div class="top"><h1>${t('home')}</h1>${button('settings','ga','settings')}</div>${st.kies.length?st.kies.map(id=>{const g=kringGegevens.get(id);return `<button class="card sticker" data-a="open" data-v="${id}"><span class="emoji">${esc(g.sym)}</span><br>${esc(g.naam)}</button>`}).join(''):`<p>${t('empty')}</p>`}${button('make','ga','make','pri')}${button('scan','scan')}${button('pasteNote','pasteNote')}`,
 make:()=>`${top()}<h1>${t('make')}</h1><form id="make">${field('groupEmoji','emoji','text','🌱',32)}${field('groupName','groupName')}${status}<button class="pri">${t('done')}</button></form>`,
-group:()=>{const g=kringGegevens.get(st.cur);return `${top()}<div class="group-symbol">${esc(g.sym)}</div><h1>${esc(g.naam)}</h1><div class="members">${(st.k[st.cur].leden||[member()]).map(m=>`<${m.id===st.memberId?'div':'button'} class="card sticker" ${m.id===st.memberId?'':`data-a="removeMember" data-v="${esc(m.id)}"`}><span class="emoji">${esc(m.sym)}</span><br>${esc(m.alias)}</${m.id===st.memberId?'div':'button'}>`).join('')}</div>${button('invite','invite','', 'pri')}${photostrip()}<h2>${t('appointment')}</h2><form id="appointment">${field('place','place','text',g.afspraak.plek,200)}${field('date','date','date',g.afspraak.datum)}${field('time','time','time',g.afspraak.tijd)}<label><input id="fallback" type="checkbox" ${g.afspraak.terugval?'checked':''}> ${t('fallback')}</label>${status}<button class="sec">${t('saveAppointment')}</button></form><p>${t('safety')}</p>${button('scan','scan')}`},
+group:()=>{const g=kringGegevens.get(st.cur);return `${top()}<div class="group-symbol">${esc(g.sym)}</div><h1>${esc(g.naam)}</h1><div class="members">${(st.k[st.cur].leden||[member()]).map(m=>`<${m.id===st.memberId?'div':'button'} class="card sticker" ${m.id===st.memberId?'':`data-a="removeMember" data-v="${esc(m.id)}"`}><span class="emoji">${esc(m.sym)}</span><br>${esc(m.alias)}</${m.id===st.memberId?'div':'button'}>`).join('')}</div>${button('invite','invite','', 'pri')}${photostrip()}<h2>${t('appointment')}</h2><form id="appointment">${field('place','place','text',g.afspraak.plek,200)}${field('date','date','date',g.afspraak.datum)}${field('time','time','time',g.afspraak.tijd)}<label><input id="fallback" type="checkbox" ${g.afspraak.terugval?'checked':''}> ${t('fallback')}</label>${status}<button class="sec">${t('saveAppointment')}</button></form>${button('makeNote','makeNote')}<p>${t('safety')}</p>${button('scan','scan')}`},
+note:()=>`${top('group')}<h1>${t('makeNote')}</h1><textarea id="noteText" readonly aria-label="${t('makeNote')}" style="width:100%;min-height:10em;box-sizing:border-box">${esc(noteText)}</textarea>${button('copyNote','copyNote')}<p>${t('noteExplain')}</p>`,
 settings:()=>`${top()}<h1>${t('settings')}</h1><h2>${t('language')}</h2>${lang()}${button('backup','ga','backup')}${button('restore','ga','restore')}<h2>${t('how')}</h2><ol>${t('points').map(p=>`<li>${esc(p)}</li>`).join('')}</ol><p>${t('limits')}</p><p>${t('version')} 0.1.1</p>${button('erase','erase')}`,
 backup:()=>`${top('settings')}<h1>${t('backup')}</h1><form id="backup">${field('backupPass','backupPass','password','',1024)}<small>${t('passHelp')}</small>${status}<button class="pri">${t('backup')}</button></form>${bk?`<a class="sec" href="${bk}" download="systemplot-backup.json">${t('download')}</a>`:''}`,
 restore:()=>`${top(st.key?'settings':'start')}<h1>${t('restore')}</h1><form id="restore">${field('file','file','file')}${field('backupPass','backupPass','password','',1024)}<small>${t('passHelp')}</small>${status}<button class="pri">${t('restore')}</button></form><small>${t('restoreWarning')}</small>`,
 lock:()=>`<div class="top"><b>${t('brand')}</b>${lang()}</div>${mascot('sleep')}<h1>${t('unlock')}</h1><p>${t(oldData?'old':'unlockHelp')}</p>${oldData?'':`<form id="unlock">${field('pass','code','password','',1024)}${status}<button class="pri">${t('unlock')}</button></form>`}${button('erase','erase')}`
 };
 const draw=()=>{syncInviteRefresh();dismissParty();document.body.dataset.screen=st.s;document.querySelector('meta[name=theme-color]').content=['group','home','make'].includes(st.s)?'#CCFF33':['scan','invite'].includes(st.s)?'#3B4DFF':['return','settings','backup','restore'].includes(st.s)?'#7A2BFF':'#FF4F9A';document.documentElement.lang=st.taal;app.innerHTML=S[st.s]();$('update-text').textContent=t('update');$('update-button').textContent=t('reload')};
+let noteText='';
+app.addEventListener('focusin',e=>{if(e.target.id==='noteText')e.target.select()});
 const A={ga,taal:()=>{stopCamera();st.taal=st.taal==='nl'?'en':'nl';draw();if(st.s==='scan')startCamera();if(opslagKey)save().catch(()=>toast(t('storageError')))},open:id=>{if(!st.k[id])return;st.cur=id;ga('group')},erase:()=>{if(!confirm(t('eraseQuestion')))return;const taal=st.taal;stopCamera();clearQR();store.clear();wisReserve();kringGegevens.clear();moment=null;st=leeg();st.taal=taal;oldData=false;draw();toast(t('erased'))}};
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||busy)return;try{await A[b.dataset.a](b.dataset.v)}catch{toast(t('error'))}});
 app.addEventListener('submit',async e=>{
@@ -414,10 +419,56 @@ else if(kind==='r'){p.i=b64(12);p.d=b64(bytes.length-offset)}else throw Error('q
 return p;
 };
 const urlFor=(kind,p)=>'https://systemplot.com/#'+kind+'='+encode(p,kind);
-const returnKey=async sleutel=>{
+const purposeKey=async(sleutel,purpose)=>{
 const raw=from64(sleutel);let basis;
-try{basis=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveKey']);return await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:new TextEncoder().encode('systemplot-return-v1')},basis,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-catch{basis=await crypto.subtle.importKey('raw',raw,'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('systemplot-return-v1'),iterations:600000},basis,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+try{basis=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveKey']);return await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:new TextEncoder().encode(purpose)},basis,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+catch{basis=await crypto.subtle.importKey('raw',raw,'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(purpose),iterations:600000},basis,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+};
+const returnKey=sleutel=>purposeKey(sleutel,'systemplot-return-v1');
+const noteKey=sleutel=>purposeKey(sleutel,'systemplot-note-v1');
+const makeNote=async gid=>{
+const a=kringGegevens.get(gid).afspraak,json=new TextEncoder().encode(JSON.stringify({v:a.versie,p:a.plek,d:a.datum,t:a.tijd,f:a.terugval}));
+if(json.length>65535)throw Error('noteWrong');
+const padded=crypto.getRandomValues(new Uint8Array(Math.ceil((json.length+2)/256)*256));
+new DataView(padded.buffer).setUint16(0,json.length);padded.set(json,2);
+const iv=crypto.getRandomValues(new Uint8Array(12)),data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await noteKey(st.k[gid].kring.sleutel),padded));
+const packet=new Uint8Array(12+data.length);packet.set(iv);packet.set(data,12);
+return bytes64(packet).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+};
+const readNote=async text=>{
+if(typeof text!=='string'||! /^[A-Za-z0-9_-]+$/.test(text)||text.length>88000)throw Error('noteWrong');
+let packet;try{packet=from64(text.replace(/-/g,'+').replace(/_/g,'/'))}catch{throw Error('noteWrong')}
+if(packet.length<284||(packet.length-28)%256)throw Error('noteWrong');
+for(const gid of st.kies){try{
+const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.slice(0,12)},await noteKey(st.k[gid].kring.sleutel),packet.slice(12)));
+const length=new DataView(plain.buffer).getUint16(0);if(length>plain.length-2)continue;
+const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain.slice(2,2+length)));
+if(!o||!Number.isSafeInteger(o.v)||o.v<0||typeof o.p!=='string'||o.p.length>200||typeof o.d!=='string'||!/^(|\d{4}-\d{2}-\d{2})$/.test(o.d)||typeof o.t!=='string'||!/^(|([01]\d|2[0-3]):[0-5]\d)$/.test(o.t)||typeof o.f!=='boolean')continue;
+return {gid,afspraak:{versie:o.v,plek:o.p,datum:o.d,tijd:o.t,terugval:o.f}};
+}catch{}}
+throw Error('noteWrong');
+};
+A.makeNote=async()=>{const gid=st.cur,generation=opslagGeneratie,value=await makeNote(gid);if(!opslagKey||generation!==opslagGeneratie||document.hidden)return;noteText=value;ga('note')};
+A.copyNote=async()=>{await navigator.clipboard.writeText(noteText);toast(t('copied'))};
+A.pasteNote=async()=>{
+const generation=opslagGeneratie;let result;
+try{result=await readNote((await navigator.clipboard.readText()).trim())}catch(e){toast(t(e.message==='noteWrong'?'noteWrong':'error'));return}
+if(!opslagKey||generation!==opslagGeneratie||document.hidden)return;
+const {gid,afspraak:b}=result,g=kringGegevens.get(gid),a=g.afspraak;
+if(a.versie>b.versie){toast(t('noteOlder'));return}
+if(a.versie===b.versie&&JSON.stringify(a)!==JSON.stringify(b)){
+const describe=x=>[x.plek,x.datum,x.tijd,x.terugval?t('fallback'):''].filter(Boolean).join(' · ');
+if(!confirm(t('conflict')+'\n\n'+t('own')+': '+describe(a)+'\n'+t('incoming')+': '+describe(b)))return;
+b.versie=a.versie+1;
+}
+busy=true;
+try{
+const updated={...g,afspraak:b},kring=await kringPak(updated,st.k[gid].kring.sleutel);
+if(!opslagKey||generation!==opslagGeneratie)return;
+const next={...st,k:{...st.k,[gid]:{...st.k[gid],kring}},cur:gid,s:'group'};
+await store.set(next);if(!opslagKey||generation!==opslagGeneratie)return;
+st=next;kringGegevens.set(gid,updated);ga('group');toast(g.naam);
+}finally{busy=false}
 };
 const stopCamera=()=>{scanEpoch++;cancelAnimationFrame(scanFrame);stream?.getTracks().forEach(t=>t.stop());stream=null};
 const syncInviteRefresh=()=>{if(st.s==='invite'&&!document.hidden){if(inviteTimer===null)inviteTimer=setInterval(()=>A.invite(),90000)}else{clearInterval(inviteTimer);inviteTimer=null}};
@@ -500,7 +551,7 @@ st=next;kringGegevens.set(gid,updated);moment=null;clearQR();showRescan=true;awa
 };
 const receiveHash=(hash=location.hash)=>{if(!hash)return;history.replaceState(null,'',location.pathname+location.search);if(!st.key){if(localStorage.getItem(KEY))queuedHash=hash;else{queuedHash='';ga(hash.startsWith('#i=')&&needsInstall()?'install':'start')}return}processCode('https://systemplot.com/'+hash)};
 window.addEventListener('hashchange',()=>receiveHash());
-const hideSensitive=()=>{memberDialog?.close();moment=null;dismissParty();stopCamera();clearQR();wisReserve();document.querySelector('.photostrip')?.remove();if(['invite','return','scan'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
+const hideSensitive=()=>{noteText='';memberDialog?.close();moment=null;dismissParty();stopCamera();clearQR();wisReserve();document.querySelector('.photostrip')?.remove();if(['invite','return','scan','note'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();hideSensitive()}else{if(hiddenAt!==null&&Date.now()-hiddenAt>=LOCK_AFTER&&opslagKey){opslagKey=null;zout=null;queuedHash='';kringGegevens.clear();const taal=st.taal;st=leeg();st.taal=taal;st.s='lock';draw()}hiddenAt=null}});
 window.addEventListener('pagehide',()=>{hideSensitive()});
 
