@@ -4,7 +4,7 @@ Stand: 30 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
 ## F3-11b — herstel
 
-Gebouwd op `codex/f3-herstel`. Sleutelvernieuwing staat apart onderaan en vraagt vooraf bevestiging; annuleren bewaart alle toestand. Nieuwe iPhone/iPad-camerastappen in NL/EN; cache 22. Regressies voor bevestigen, annuleren, positie en exacte camerateksten toegevoegd. Zie `verslagen/f3-11b-herstel.md` voor tests en lokale verificatie. agy-review staat open wegens het netwerkverbod in de opdracht. Niet gepusht.
+Samengevoegd op main. Sleutelvernieuwing staat apart onderaan en vraagt vooraf bevestiging ("Iedereen ligt eruit..."); annuleren bewaart alle toestand. Nieuwe iPhone-camerastappen in NL/EN met Apps-menu en Vraag-optie. Cache 22. Alle 11 tests slagen. Zie `verslagen/f3-11b-herstel.md` en `verslagen/f3-11b-herstel-review.md`. Niet gepusht.
 
 ## F3-11 — compacte groepstoegang
 
