@@ -14,7 +14,8 @@ Stand: 29 december 2026. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
 
 12. **Versie "De eerste draad" is alleen groep en wallet** (29 december 2026). Voor deze versie vervallen besluit 2 (twee instemmers vanaf drie leden), besluit 8 (betalen in de app) en het SimpleX-deel van besluit 11. De rest van besluit 11 blijft gelden: offline, geen server, geen metadata naar buiten.
 13. **De naam is Systemplot** (29 december 2026). "Tafel" verdwijnt uit alles wat de gebruiker ziet. Dit beantwoordt open besluit 6.
-14. **Nog geen link op afstand** (29 december 2026). Uitnodigen gaat alleen via de scan. Een link loopt via een andere app en botst met besluit 11.
+14. **Groep alleen via camera aan tafel** (30 december 2026). Een groep ontstaat alleen aan tafel, via de camera. Er komt geen link op afstand. Dit vervangt "nog geen link".
+17. **Eenmalige pushtoestemming voor versie 13** (30 december 2026). Alleen voor deze taak: Claude mag zonder tussentijds akkoord pushen naar origin/main van wiard/systemplot, nooit met --force. Tag versie-12 eerst. Push alleen als alle tests slagen en agy heeft goedgekeurd. Controleer dat https://systemplot.com de nieuwe versie toont. Werk alleen in ~/tafel en ~/tafel-codex; Codex bouwt. Na deze push vervalt de toestemming.
 15. **Geen wachtwoord naast de QR-code** (29 december 2026). Scannen is genoeg om binnen te komen. Wie de code ziet zolang die geldig is, kan erin; de app zegt dat eerlijk.
 16. **Fase 3 zonder tussentijds akkoord** (29 december 2026). Alleen voor fase 3: taken 3b en 4 mochten worden afgemaakt zonder tussen elk restpunt te wachten. Tests en beoordeling door agy bleven verplicht. Pushen mocht naar origin/main na geslaagde tests en goedkeuring, nooit met --force, met tag voor-fase-3 als terugvaloptie. Dit besluit gold uitsluitend voor fase 3; latere fasen volgen CLAUDE.md.
 
