@@ -2,6 +2,10 @@
 
 Stand: 29 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
+## F3-11 — compacte groepstoegang
+
+Gebouwd op `codex/f3-compact`. Eén scan geeft toegang; de terugcode is optioneel. Uitnodigingen gelden vijf minuten, verversen na vier minuten en blijven bij kort appwisselen bestaan. Leeg Thuis heeft twee startknoppen; cameraweigering krijgt platformstappen. Nieuwe groepssleutel wist de lokale ledenlijst behalve jezelf. Cache 21, app 0.1.2. Alle `testen/*.cjs` slagen, inclusief zes scannende profielen en behoud van een groep uit cache 20. Agy-review geblokkeerd door automatische goedkeuringscontrole wegens mogelijke verzending van opdracht en diff aan een niet-geverifieerde externe bestemming; geen goedkeuring geclaimd. Zie `verslagen/f3-11-compact.md`. Niet gepusht.
+
 ## F3-10 — afspraakkeuze
 
 Samengevoegd op main. Conflicterende afspraken worden niet meer geweigerd; de gebruiker kiest via een keuzescherm. Gelijke inhoud toont alleen een melding. Bij overnemen wordt het volgnummer max(beide)+1. "Bewaar afspraak" verhoogt het nummer alleen bij echte wijziging. Cacheversie 20. Zie `verslagen/f3-10-afspraakkeuze.md`. Niet gepusht.

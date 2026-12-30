@@ -11,8 +11,8 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  await p.setRequestInterception(true);p.on('request',r=>r.isNavigationRequest()?r.respond({status:200,contentType:'text/html',body:html}):r.continue());
  p.on('pageerror',e=>errors.push(e.message));
  await p.goto(process.env.SYSTEMPLOT_URL||'http://localhost:8000');await p.click('[data-v=you]');await p.type('#alias','Proef');await p.type('#pass','twaalf-tekens-123');await p.click('#you button');await p.waitForSelector('[data-v=make]');
- assert.equal(await p.$eval('[data-a=pasteNote]',e=>e.textContent),lang==='nl'?'Lees iets geheims':'Read something secret');
- await p.click('[data-v=make]');await p.type('#groupName','Proefgroep');await p.click('#make button');await p.waitForSelector('#appointment');await p.evaluate(()=>document.fonts.ready);p.on('request',r=>requests.push(r.url()));
+ assert.equal(await p.$('[data-a=pasteNote]'),null);
+ await p.click('[data-v=make]');await p.type('#groupName','Proefgroep');await p.click('#make button');await p.waitForSelector('#appointment');await run(p,"ga('home')"); assert.equal(await p.$eval('[data-a=pasteNote]',e=>e.textContent),lang==='nl'?'Lees iets geheims':'Read something secret');await run(p,"ga('group')");await p.evaluate(()=>document.fonts.ready);p.on('request',r=>requests.push(r.url()));
  for(const supported of [false,true])for(const kind of ['note','message']){
  await p.evaluate(supported=>{window.shared=[];Object.defineProperty(navigator,'share',{configurable:true,value:supported?async data=>{window.shared.push({data,active:navigator.userActivation.isActive});if(window.shareFailure)throw new DOMException('test',window.shareFailure)}:undefined});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.copied=text}})},supported);
  if(kind==='note')await run(p,'A.makeNote()');else{await run(p,"ga('message')");await p.type('#messageBox','Geheime proef');assert.equal(await p.$eval('#messageResult',e=>e.hidden),true);await p.click('[data-a=encryptMessage]');await p.waitForFunction(()=>!document.querySelector('#messageResult').hidden)}

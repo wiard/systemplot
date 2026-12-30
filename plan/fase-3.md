@@ -92,3 +92,4 @@ Wacht op de eigenaar:
 | 8 | klaar | main | verslagen/f3-8-boodschap.md |
 | 9 | klaar | main | verslagen/f3-9-deelmenu.md |
 | 10 | klaar | main | verslagen/f3-10-afspraakkeuze.md |
+| 11 | gebouwd, agy-review geblokkeerd | codex/f3-compact | Compacte groepstoegang; alle tests slagen; verslagen/f3-11-compact.md |

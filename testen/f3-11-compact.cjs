@@ -1,0 +1,41 @@
+// python3 -m http.server 8000; SYSTEMPLOT_PUPPETEER=/pad/naar/puppeteer node testen/f3-11-compact.cjs
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const puppeteer=require(process.env.SYSTEMPLOT_PUPPETEER||'puppeteer');
+const source=fs.readFileSync('index.html','utf8');
+const html=source.replace('}</script></body>',';window.testRun=code=>eval(code);}</script></body>');
+const run=(p,code)=>p.evaluate(code=>window.testRun(code),code);
+(async()=>{const browser=await puppeteer.launch({headless:true,args:['--no-sandbox']});try{
+for(const lang of ['nl','en'])for(const width of [390,1280]){
+ const contexts=[],pages=[],errors=[],requests=[];
+ for(let i=0;i<7;i++){
+ const ctx=await browser.createBrowserContext(),p=await ctx.newPage();contexts.push(ctx);pages.push(p);
+ await p.setViewport({width,height:width===390?844:900});await p.setBypassServiceWorker(true);
+ await p.evaluateOnNewDocument(l=>{Object.defineProperty(navigator,'language',{get:()=>l});window.wakeRequests=0;window.wakeReleases=0;Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{wakeRequests++;return {release:async()=>{wakeReleases++},addEventListener(){}}}}})},lang);
+ await p.setRequestInterception(true);p.on('request',r=>r.isNavigationRequest()?r.respond({status:200,contentType:'text/html',body:html}):r.continue());p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(process.env.SYSTEMPLOT_URL||'http://localhost:8000');await p.click('[data-v=you]');await p.type('#alias','Profiel '+i);await p.type('#pass','twaalf-tekens-123');await p.click('#you button');await p.waitForSelector('[data-v=make]');
+ assert.equal(await p.$('[data-a=pasteNote]'),null);assert.equal(await p.$$eval('#app .pri',els=>els.length),2);
+ p.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())});
+ }
+ const [host,...guests]=pages;
+ await host.click('[data-v=make]');await host.type('#groupName','Compact');await host.click('#make button');await host.waitForSelector('#appointment');await host.click('[data-a=invite]');await host.waitForSelector('.qr');
+ await host.screenshot({path:`/tmp/f311-${lang}-${width}-invite.png`});const invitation=await run(host,'qrURL');assert.equal(await run(host,'pendingList.at(-1).exp-Date.now()>299000'),true);
+ assert.equal(await host.evaluate(()=>wakeRequests),1);
+ await run(host,"(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))})()");
+ assert.equal(await run(host,'qrURL'),invitation);assert(await host.$('.qr'));assert.equal(await host.evaluate(()=>wakeRequests),2);
+ // The QR encoding is decoded by the production parser in six isolated guest profiles.
+ for(const guest of guests){await run(guest,`processCode(${JSON.stringify(invitation)})`);assert.equal(await run(guest,'st.s'),'joined');assert.equal(await guest.$('.qr'),null);assert(await guest.$('[data-a=showName]'));await run(guest,'dismissParty()');await guest.screenshot({path:`/tmp/f311-${lang}-${width}-joined.png`});await guest.click('.pri[data-v=group]');assert.equal(await run(guest,'st.kies.length'),1)}
+ assert.deepEqual(await run(host,'st.k[st.cur].leden.map(m=>m.alias)'),['Profiel 0']);
+ const message=await run(host,"makeMessage(st.cur,'Zes profielen lezen dit')");
+ for(const p of pages)assert.equal(await run(p,`readMessage(${JSON.stringify(message)}).then(x=>x.message)`),'Zes profielen lezen dit');
+ // The optional return code still adds the name to the inviter's local list.
+ await run(guests[0],`processCode(${JSON.stringify(invitation)})`);await run(guests[0],'dismissParty()');await guests[0].click('[data-a=showName]');assert(await guests[0].$('.qr'));
+ await run(host,`processCode(${JSON.stringify(await run(guests[0],'qrURL'))})`);assert.equal(await run(host,'st.k[st.cur].leden.length'),2);await run(host,'dismissParty()');
+ const oldKey=await run(host,'st.k[st.cur].kring.sleutel');await host.click('[data-a=renewGroupKey]');await host.waitForSelector('.qr');assert.equal(await run(host,'kringGegevens.get(st.cur).seq'),1);assert.notEqual(await run(host,'st.k[st.cur].kring.sleutel'),oldKey);assert.equal(await run(host,'st.k[st.cur].leden.length'),1);assert((await host.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'opnieuw scannen':'scan again'));
+ const fresh=await run(host,"makeMessage(st.cur,'Nieuw')");assert(await run(guests[1],`readMessage(${JSON.stringify(fresh)}).then(()=>false,()=>true)`));
+ await run(host,"ga('home')");assert.equal(await run(host,'pendingList.length'),0);assert(await host.$('[data-a=pasteNote]'));
+ for(const ua of ['iPhone','iPad','Android']){await host.setUserAgent(ua);await host.click('[data-a=scan]');await host.waitForSelector('[data-a=retryCamera]');assert.equal(await host.$$eval('#scan-status li',e=>e.length),ua==='Android'?3:4);await run(host,"ga('home')")}
+ for(const p of pages)assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
+ console.log(`PASS compact ${lang} ${width}: zes profielen, optionele terugcode, boodschap, sleutel, achtergrond, wakeLock, camera, geen netwerk`);
+ for(const ctx of contexts)await ctx.close();
+}
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

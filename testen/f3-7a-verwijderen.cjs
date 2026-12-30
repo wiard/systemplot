@@ -6,7 +6,7 @@ const source=fs.readFileSync('index.html','utf8');
 const html=source.replace('}</script></body>', ';window.testRun=code=>eval(code);}</script></body>');
 const run=(p,code)=>p.evaluate(code=>window.testRun(code),code);
 const saved=p=>p.evaluate(()=>localStorage.getItem('tafel-opslag-2'));
-const qr=p=>p.$eval('.qr svg',async svg=>{const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}),u=URL.createObjectURL(blob),im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=c.height=1400;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1400,1400);ctx.drawImage(im,0,0,1400,1400);URL.revokeObjectURL(u);const d=ctx.getImageData(0,0,1400,1400);return jsQR(d.data,1400,1400).data});
+const qr=async p=>{if(await p.$('[data-a=showName]'))await run(p,'A.showName()');return p.$eval('.qr svg',async svg=>{const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}),u=URL.createObjectURL(blob),im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=c.height=1400;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1400,1400);ctx.drawImage(im,0,0,1400,1400);URL.revokeObjectURL(u);const d=ctx.getImageData(0,0,1400,1400);return jsQR(d.data,1400,1400).data})};
 const scan=(p,u)=>run(p,`processCode(${JSON.stringify(u)})`);
 const names=p=>run(p,'st.k[st.cur].leden.map(m=>m.alias).sort()');
 const snap=p=>run(p,'JSON.stringify({st,g:[...kringGegevens]})');
