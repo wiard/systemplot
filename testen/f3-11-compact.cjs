@@ -57,10 +57,21 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  // The optional return code still adds the name to the inviter's local list.
  await run(guests[0],`processCode(${JSON.stringify(invitation)})`);await run(guests[0],'dismissParty()');await guests[0].click('[data-a=showName]');assert(await guests[0].$('.qr'));
  await run(host,`processCode(${JSON.stringify(await run(guests[0],'qrURL'))})`);assert.equal(await run(host,'st.k[st.cur].leden.length'),2);await run(host,'dismissParty()');
- const oldKey=await run(host,'st.k[st.cur].kring.sleutel');await host.click('[data-a=renewGroupKey]');await host.waitForSelector('.qr');assert.equal(await run(host,'kringGegevens.get(st.cur).seq'),1);assert.notEqual(await run(host,'st.k[st.cur].kring.sleutel'),oldKey);assert.equal(await run(host,'st.k[st.cur].leden.length'),1);assert((await host.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'opnieuw scannen':'scan again'));
+ // Renewal sits apart at the bottom and always asks before changing anything.
+ assert.equal(await host.$eval('[data-a=renewGroupKey]',el=>el.parentElement===document.querySelector('#app').lastElementChild),true);
+ assert.equal(await host.$eval('[data-a=renewGroupKey]',el=>!!(document.querySelector('[data-a=scan]').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)),true);
+ const snapshot=()=>run(host,'JSON.stringify({st,groups:[...kringGegevens],storage:{...localStorage},pendingList,qrURL,showRescan,busy})');
+ const beforeCancel=await snapshot();
+ const question=lang==='nl'?'Iedereen ligt eruit en moet jouw code opnieuw scannen. Doorgaan?':'Everyone is locked out and must scan your code again. Continue?';
+ for(const accept of [false,true]){
+  const dialogSeen=new Promise((resolve,reject)=>host.once('dialog',async dialog=>{try{assert.equal(dialog.type(),'confirm');assert.equal(dialog.message(),question);await (accept?dialog.accept():dialog.dismiss());resolve()}catch(e){reject(e)}}));
+  await host.click('[data-a=renewGroupKey]');await dialogSeen;
+  if(!accept){assert.equal(await snapshot(),beforeCancel);assert.equal(await run(host,'st.s'),'group')}
+ }
+ const oldKey=JSON.parse(beforeCancel).st.k[await run(host,'st.cur')].kring.sleutel;await host.waitForSelector('.qr');assert.equal(await run(host,'kringGegevens.get(st.cur).seq'),1);assert.notEqual(await run(host,'st.k[st.cur].kring.sleutel'),oldKey);assert.equal(await run(host,'st.k[st.cur].leden.length'),1);assert((await host.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'opnieuw scannen':'scan again'));
  const fresh=await run(host,"makeMessage(st.cur,'Nieuw')");assert(await run(guests[1],`readMessage(${JSON.stringify(fresh)}).then(()=>false,()=>true)`));
  await run(host,"ga('home')");assert.equal(await run(host,'pendingList.length'),0);assert(await host.$('[data-a=pasteNote]'));
- for(const ua of ['iPhone','iPad','Android']){await host.setUserAgent(ua);await host.click('[data-a=scan]');await host.waitForSelector('[data-a=retryCamera]');assert.equal(await host.$$eval('#scan-status li',e=>e.length),ua==='Android'?3:4);await run(host,"ga('home')")}
+ for(const ua of ['iPhone','iPad','Android']){await host.setUserAgent(ua);await host.click('[data-a=scan]');await host.waitForSelector('[data-a=retryCamera]');assert.equal(await host.$$eval('#scan-status li',e=>e.length),ua==='Android'?3:4);if(ua!=='Android')assert.deepEqual(await host.$$eval('#scan-status li',els=>els.map(el=>el.textContent)),lang==='nl'?['Open Instellingen','Tik op Apps en dan op Safari (oudere iPhone: direct op Safari)','Tik op Camera en kies Vraag of Sta toe','Kom terug en tik op Probeer opnieuw']:['Open Settings','Tap Apps, then Safari (older iPhone: Safari directly)','Tap Camera and choose Ask or Allow','Come back and tap Try again']);await run(host,"ga('home')")}
  for(const p of pages)assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
  console.log(`PASS compact ${lang} ${width}: zes profielen, optionele terugcode, boodschap, sleutel, achtergrond, wakeLock, camera, geen netwerk`);
  for(const ctx of contexts)await ctx.close();

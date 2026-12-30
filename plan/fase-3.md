@@ -93,3 +93,4 @@ Wacht op de eigenaar:
 | 9 | klaar | main | verslagen/f3-9-deelmenu.md |
 | 10 | klaar | main | verslagen/f3-10-afspraakkeuze.md |
 | 11 | gebouwd, agy-review geblokkeerd | codex/f3-compact | Compacte groepstoegang; alle tests slagen; verslagen/f3-11-compact.md |
+| 11b | gebouwd, agy-review open | codex/f3-herstel | Bevestiging sleutelvernieuwing, knop onderaan, iPhone-uitleg, cache 22; verslagen/f3-11b-herstel.md |

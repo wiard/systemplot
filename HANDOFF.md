@@ -2,6 +2,10 @@
 
 Stand: 30 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
+## F3-11b — herstel
+
+Gebouwd op `codex/f3-herstel`. Sleutelvernieuwing staat apart onderaan en vraagt vooraf bevestiging; annuleren bewaart alle toestand. Nieuwe iPhone/iPad-camerastappen in NL/EN; cache 22. Regressies voor bevestigen, annuleren, positie en exacte camerateksten toegevoegd. Zie `verslagen/f3-11b-herstel.md` voor tests en lokale verificatie. agy-review staat open wegens het netwerkverbod in de opdracht. Niet gepusht.
+
 ## F3-11 — compacte groepstoegang
 
 Samengevoegd op main. Eén scan geeft toegang; de terugcode is optioneel via "Laat je naam zien". Uitnodigingen gelden vijf minuten, verversen na vier minuten en blijven bij kort appwisselen bestaan. Leeg Thuis heeft twee startknoppen "Ik begin een groep" en "Ik doe mee"; cameraweigering krijgt platformstappen voor iPhone of Android. Nieuwe groepssleutel wist de lokale ledenlijst behalve jezelf. Cache 21, app 0.1.2. Alle 11 `testen/*.cjs` slagen, inclusief zes scannende profielen en behoud van een groep uit cache 20. Zie `verslagen/f3-11-compact.md` en `verslagen/f3-11-compact-review-2.md`. Niet gepusht.
