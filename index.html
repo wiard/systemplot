@@ -539,6 +539,7 @@ if(match[1]==='i'){
 if(!Number.isFinite(p.exp)||typeof p.n!=='string'||from64(p.n).length!==16||!validMember(p.host))throw Error('qrInvalid');
 const g=await kringLees(p.kring);if(p.exp<=Date.now())throw Error('expired');if(p.exp>Date.now()+QR_TTL+5000)throw Error('qrInvalid');
 const local=kringGegevens.get(p.gid),changed=!!st.k[p.gid]&&st.k[p.gid].kring.sleutel!==p.kring.sleutel;
+let same=false;
 let selected=st.k[p.gid]?.leden||[];
 if(changed){
 if(g.seq<local.seq){const message=t('oldKey').replaceAll('{naam}',()=>p.host.alias);if($('scan-status'))$('scan-status').textContent=message;else toast(message);return}
@@ -548,7 +549,7 @@ if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
 }
 if(local){
 const a=local.afspraak,b=g.afspraak;
-if(sameAppointment(a,b)){g.afspraak=a;toast(t('alreadyHave'))}
+if(sameAppointment(a,b)){g.afspraak=a;same=true}
 else {
 const incoming=await chooseAppointment(local.naam,a,b,'thisScan');
 if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
@@ -562,7 +563,7 @@ const key=await returnKey(p.kring.sleutel),iv=crypto.getRandomValues(new Uint8Ar
 const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({m:me,n:p.n})));
 if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
 const next={...st,k:{...st.k,[p.gid]:{kring,leden:members}},kies:st.kies.includes(p.gid)?st.kies:[...st.kies,p.gid],cur:p.gid,s:'return'};
-await store.set(next);if(epoch!==scanEpoch||document.hidden||!opslagKey)return;st=next;kringGegevens.set(p.gid,g);stopCamera();qrURL=urlFor('r',{g:p.gid,i:bytes64(iv),d:bytes64(data)});returnName=p.host.alias;moment={gid:p.gid,people:[me,p.host],date:new Date()};draw();celebrate('joined');
+await store.set(next);if(epoch!==scanEpoch||document.hidden||!opslagKey)return;st=next;kringGegevens.set(p.gid,g);stopCamera();qrURL=urlFor('r',{g:p.gid,i:bytes64(iv),d:bytes64(data)});returnName=p.host.alias;moment={gid:p.gid,people:[me,p.host],date:new Date()};draw();celebrate('joined');if(same)toast(t('alreadyHave'));
 }else{
 if(!pendingList.length)throw Error('unrecognized');if(!pendingList.some(pending=>p.gid===pending.gid))throw Error('otherGroup');
 let r;try{const iv=from64(p.iv);if(iv.length!==12)throw Error();r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await returnKey(st.k[p.gid].kring.sleutel),from64(p.data))))}catch{throw Error('qrInvalid')}

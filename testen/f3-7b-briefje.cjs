@@ -90,13 +90,13 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  for(const version of [1,7,20]){
  await setAppointment(a,version,'A2');await openPaste(b);const state=await snap(b),disk=await saved(b);
  await paste(b,await run(a,'makeNote(st.cur)'));assert.equal(await snap(b),state);assert.equal(await saved(b),disk);
- assert.equal(await b.$('dialog'),null);assert.equal(await b.$eval('#toast',e=>e.textContent),lang==='nl'?'Deze afspraak heb je al.':'You already have this appointment.');
+ assert.equal(await b.$('dialog'),null);assert.equal(await b.$eval('#toast',e=>e.textContent),lang==='nl'?'Deze afspraak heb je al.':'You already have this appointment.');assert(await b.$eval('#toast',e=>e.classList.contains('on')));
  }
  // Ook een identieke scan houdt de lokale versie en toont uitsluitend de afspraakmelding.
  for(const version of [1,7,20]){
  await setAppointment(a,version,'A2');await run(a,'A.invite()');await scan(b,await qr(a));
  assert.equal(await seq(b),7);assert.equal(await b.$('dialog'),null);
- assert.equal(await b.$eval('#toast',e=>e.textContent),lang==='nl'?'Deze afspraak heb je al.':'You already have this appointment.');
+ assert.equal(await b.$eval('#toast',e=>e.textContent),lang==='nl'?'Deze afspraak heb je al.':'You already have this appointment.');assert(await b.$eval('#toast',e=>e.classList.contains('on')));
  }
  // Scannen met dezelfde sleutel: iedere versie biedt beide keuzes.
  for(const version of [1,7,20])for(const use of [false,true]){
