@@ -86,3 +86,5 @@ Wacht op de eigenaar:
 | 4 | klaar | main | verslagen/f3-4-feest.md |
 | 5 | gebouwd, ter beoordeling | codex/f3-qr | Compacte QR; verslagen/f3-5-qr-compact.md |
 | 6 | gebouwd, ter beoordeling | codex/f3-camera-only | Alleen camera, QR-verversing en twee stappen; verslagen/f3-6-camera-only.md |
+| 7B | gebouwd, ter beoordeling | codex/f3-verwijderen | Geheim briefje; verslagen/f3-7b-briefje.md |
+| 7C | gebouwd, ter beoordeling | codex/f3-verwijderen | Briefje herstel; verslagen/f3-7c-briefje-herstel.md |

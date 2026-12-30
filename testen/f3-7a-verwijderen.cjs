@@ -1,0 +1,51 @@
+// python3 -m http.server 8000; SYSTEMPLOT_PUPPETEER=/pad/naar/puppeteer node testen/f3-7a-verwijderen.cjs
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const puppeteer=require(process.env.SYSTEMPLOT_PUPPETEER||'puppeteer');
+const source=fs.readFileSync('index.html','utf8');
+// Alleen het testdocument krijgt toegang tot de bestaande functies, nooit de app op schijf.
+const html=source.replace('}</script></body>', ';window.testRun=code=>eval(code);}</script></body>');
+const run=(p,code)=>p.evaluate(code=>window.testRun(code),code);
+const saved=p=>p.evaluate(()=>localStorage.getItem('tafel-opslag-2'));
+const qr=p=>p.$eval('.qr svg',async svg=>{const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}),u=URL.createObjectURL(blob),im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=c.height=1400;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1400,1400);ctx.drawImage(im,0,0,1400,1400);URL.revokeObjectURL(u);const d=ctx.getImageData(0,0,1400,1400);return jsQR(d.data,1400,1400).data});
+const scan=(p,u)=>run(p,`processCode(${JSON.stringify(u)})`);
+const names=p=>run(p,'st.k[st.cur].leden.map(m=>m.alias).sort()');
+const snap=p=>run(p,'JSON.stringify({st,g:[...kringGegevens]})');
+const restore=(p,x)=>run(p,`(()=>{const x=JSON.parse(${JSON.stringify(x)});st=x.st;kringGegevens=new Map(x.g);clearQR();st.s='group';draw()})()`);
+const answer=(p,yes,contains)=>p.once('dialog',async d=>{assert(d.message().includes(contains),d.message());await (yes?d.accept():d.dismiss())});
+(async()=>{const browser=await puppeteer.launch({headless:true,args:['--no-sandbox']});try{
+for(const lang of ['nl','en'])for(const width of [390,1280]){
+ const contexts=await Promise.all([0,1,2].map(()=>browser.createBrowserContext()));const pages=await Promise.all(contexts.map(c=>c.newPage()));const errors=[],requests=[];
+ for(const [i,p] of pages.entries()){
+ await p.setViewport({width,height:width===390?844:900});await p.setBypassServiceWorker(true);
+ await p.evaluateOnNewDocument(l=>Object.defineProperty(navigator,'language',{get:()=>l}),lang);
+ await p.setRequestInterception(true);p.on('request',r=>r.isNavigationRequest()?r.respond({status:200,contentType:'text/html',body:html}):r.continue());
+ p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});await p.goto(process.env.SYSTEMPLOT_URL||'http://localhost:8000');
+ await p.click('[data-v=you]');await p.type('#alias',['Alpha','Bravo','<img src=x onerror=alert(1)>'][i]);await p.type('#pass','twaalf-tekens-123');await p.click('#you button');await p.waitForSelector('[data-v=make]');
+ }
+ const [a,b,c]=pages,C='<img src=x onerror=alert(1)>';
+ await a.click('[data-v=make]');await a.type('#groupName','Proefgroep');await a.click('#make button');await a.waitForSelector('#appointment');
+ const connect=async(host,guest)=>{await run(host,'A.invite()');await scan(guest,await qr(host));await scan(host,await qr(guest));await run(guest,"ga('group')");await run(host,'dismissParty()')};
+ await connect(a,b);await connect(a,c);await connect(b,c);
+ for(const p of pages)assert.deepEqual(await names(p),['Alpha','Bravo',C].sort());
+ const original=await Promise.all(pages.map(snap));await run(c,'A.invite()');const old=await qr(c);
+ for(const p of pages)p.on('request',r=>requests.push(r.url()));
+ // Annuleren en een mislukte opslag laten zowel geheugen als opslag ongemoeid.
+ const before=await saved(a),state=await snap(a);answer(a,false,C);await a.click('[data-a=removeMember]:last-child');assert.equal(await saved(a),before);assert.equal(await snap(a),state);
+ await run(a,"window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='tafel-opslag-2')throw Error('quota');return window.originalSet.call(this,k,v)}");answer(a,true,C);await a.click('[data-a=removeMember]:last-child');await a.waitForFunction(()=>document.querySelector('#toast').classList.contains('on'));assert.equal(await saved(a),before);assert.equal(await snap(a),state);await run(a,'Storage.prototype.setItem=window.originalSet');
+ answer(a,true,C);await a.click('[data-a=removeMember]:last-child');await a.waitForSelector('.qr');assert((await a.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'Laat iedereen':'Let everyone'));assert.deepEqual(await names(a),['Alpha','Bravo']);assert.deepEqual(await run(a,'Object.keys(st.k[st.cur]).sort()'),['kring','leden']);assert.equal(await run(a,'kringGegevens.get(st.cur).seq'),1);const fresh=await qr(a);
+ const bBefore=await saved(b);answer(b,false,lang==='nl'?'Overnemen?':'Accept?');await scan(b,fresh);assert.equal(await saved(b),bBefore);
+ answer(b,true,lang==='nl'?'Overnemen?':'Accept?');const adoption=scan(b,fresh);await b.waitForSelector('dialog');await b.screenshot({path:`/tmp/f37-${lang}-${width}-members.png`});assert((await b.$eval('dialog',e=>e.textContent)).includes(lang==='nl'?'Wie hoort':'Who is'));assert(await b.$eval('dialog input[data-member="1"]',e=>e.disabled));await b.click('dialog input[data-member="2"]');await b.click('dialog button');await adoption;assert.deepEqual(await names(b),['Alpha','Bravo']);await scan(a,await qr(b));
+ for(const p of [a,b]){const before=await saved(p);await scan(p,old);assert((await p.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'oude sleutel':'old key'));assert.equal(await saved(p),before)}
+ // Twee onafhankelijke vernieuwingen vanaf dezelfde seq.
+ await restore(a,original[0]);await restore(b,original[1]);
+ for(const p of [a,b]){answer(p,true,C);await p.click('[data-a=removeMember]:last-child');await p.waitForSelector('.qr')}
+ const other=await qr(a),unchanged=await saved(b);answer(b,false,lang==='nl'?'twee sleutels':'two keys');await scan(b,other);assert.equal(await saved(b),unchanged);
+ answer(b,true,lang==='nl'?'twee sleutels':'two keys');const tie=scan(b,other);await b.waitForSelector('dialog');await b.click('dialog button');await tie;assert.equal(await run(a,'st.k[st.cur].kring.sleutel'),await run(b,'st.k[st.cur].kring.sleutel'));
+ // Een echte oude payload zonder seq, versleuteld met de bestaande WebCrypto-route.
+ assert.equal(await run(c,`(async()=>{const x=JSON.parse(${JSON.stringify(original[2])}).st;for(const k of Object.values(x.k)){const g=await kringLees(k.kring);delete g.seq;const key=await crypto.subtle.importKey('raw',from64(k.kring.sleutel),'AES-GCM',false,['encrypt']);k.kring.data=bytes64(await crypto.subtle.encrypt({name:'AES-GCM',iv:from64(k.kring.iv)},key,new TextEncoder().encode(JSON.stringify(g))))}const read=await leesToestand(x);return [...read.gegevens.values()][0].seq})()`),0);
+ for(const bad of [-1,1.5,null,'1'])assert(await run(c,`kringPak({naam:'test',sym:'x',seq:${JSON.stringify(bad)}}).then(()=>false,()=>true)`));
+ for(const p of pages){await run(p,"ga('restore')");assert(await p.$('form + small'));assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
+ assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);console.log(`PASS ${lang} ${width}: drie profielen, QR, verwijderen, overname, weigeren, oude/twee sleutels, opslagfout, migratie, XSS, restore, netwerk en console`);
+ for(const ctx of contexts)await ctx.close();
+}
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
