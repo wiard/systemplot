@@ -62,7 +62,7 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  await run(a,'A.encryptMessage()');await paste(b,await a.$eval('#messageOutput',e=>e.value));assert.equal(await b.$eval('#messageBody',e=>e.textContent),max);
  assert(await run(a,"makeMessage(st.cur,'x'.repeat(501)).then(()=>false,()=>true)"));
  const note=await run(a,'makeNote(st.cur)');assert(await run(a,`readMessage(${JSON.stringify(note)}).then(()=>false,()=>true)`));
- await paste(b,note);assert.equal(await b.$eval('#toast',e=>e.textContent),lang==='nl'?'Deze afspraak heb je al.':'You already have this plan.');
+ await paste(b,note);assert.equal(await b.$eval('#toast',e=>e.textContent),lang==='nl'?'Deze afspraak heb je al.':'You already have this appointment.');
  // Ook oude DOM-referenties zijn gewist na vertrek, achtergrond, pagehide en vergrendeling.
  for(const event of ['leave','visibilitychange','pagehide','lock']){
  await run(a,"ga('message')");await setText(a,'messageBox',text);await run(a,'A.encryptMessage()');
