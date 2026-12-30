@@ -1,55 +1,57 @@
-# Onafhankelijke beoordeling F3-9: Deelmenu en tekstwijzigingen
+# Beoordeling commit `632e502` (F3-9: Deelmenu en tekstwijzigingen)
 
 **Oordeel: GOEDGEKEURD**
 
-Scope van deze beoordeling: uitsluitend `opdrachten/f3-9-deelmenu.md`, de huidige `git diff` en `testen/f3-9-deelmenu.cjs`, beperkt tot UX en functionele correctheid (geen cryptanalyse; volledige testreeks wordt door de bouwer uitgevoerd).
+Beoordeelde commit: `632e5026f44f7ae067e8ff8282795a55675f3c53` (`codex/f3-deelmenu`) tegen `opdrachten/f3-9-deelmenu.md`.
 
 ---
 
-## Toetsing aan de opdracht
+## Controle per punt
 
-### 1. Deelmenu na versleutelen (`S.message` en `S.note`)
-- **Volgorde en opmaak:** `shareControls(action)` plaatst bij beschikbare `navigator.share` eerst de uitleg (`shareHelp`), daaronder de hoofdknop (`pri`) `Verstuur via…` / `Send via…`, en direct daaronder de bestaande `Kopieer`-knop.
-  - Bij `S.message` staan deze knoppen binnen `<section id="messageResult" hidden>`, zodat uitleg, deelknop en kopieerknop pas na het versleutelen zichtbaar worden.
-  - Bij `S.note` staan ze onder het alleen-lezen tekstveld `#noteText`, boven de bestaande privacy-uitleg (`noteExplain`).
-- **Feature-detectie en terugval:** `typeof navigator.share === 'function'` voorkomt fouten in browsers zonder Web Share API. Zonder ondersteuning geeft `shareControls` een lege string terug, waardoor alleen `Kopieer` verschijnt zonder `shareHelp` en zonder `Verstuur via…`.
-- **Aanroep en foutafhandeling:** `shareText` roept `navigator.share({ text })` uitsluitend aan vanuit de klik-acties `A.shareMessage` en `A.shareNote` (met gebruikersactivatie en zonder extra netwerkverzoeken).
-  - `A.shareNote` bewaakt bovendien dat alleen gedeeld wordt op scherm `note` (`st.s === 'note' ? noteText : ''`).
-  - Annuleren door de gebruiker (`AbortError`) blijft stil zonder foutmelding; andere fouten tonen `toast(t('error'))`, waarbij `Kopieer` als directe terugval beschikbaar blijft.
+### 1. Deelmenu verschijnt na versleutelen met uitleg — Voldoet
+- `shareControls(action)` in `index.html` rendert bij beschikbare deel-API eerst de uitleg (`shareHelp`) en daaronder de primaire knop (`pri`) `Verstuur via…` / `Send via…`, direct boven de bestaande `Kopieer`-knop.
+- In `S.message` staat `${shareControls('shareMessage')}${button('copyNote','copyMessage')}` binnen `<section id="messageResult" hidden>`. Uitleg, deelknop en kopieerknop worden pas zichtbaar nadat `A.encryptMessage` de versleutelde tekst heeft geplaatst (`$('messageResult').hidden = false`) en verdwijnen weer zodra de invoer wordt gewijzigd.
+- In `S.note` staat `${shareControls('shareNote')}${button('copyNote','copyNote')}` onder `#noteText` en boven `noteExplain`, nadat `A.makeNote` het briefje heeft versleuteld en naar `note` is genavigeerd.
+- Zonder `navigator.share` geeft `shareControls` een lege string terug, zodat alleen `Kopieer` verschijnt zonder uitleg en zonder `Verstuur via…`.
+- De NL- en EN-teksten voor `sendVia` en `shareHelp` komen letterlijk overeen met `opdrachten/f3-9-deelmenu.md` (inclusief het beletselteken `…`).
 
-### 2. Thuisknop hernoemen (`S.home` en `S.paste`)
-- Op `S.home` gebruikt de knop nu tekstsleutel `readSecret` (`Lees iets geheims` / `Read something secret`) met behoud van actie `data-a="pasteNote"`.
-- De kop van `S.paste` is consequent meegewijzigd naar `t('readSecret')`, zodat het vervolgscherm aansluit bij de knoptekst en zowel briefjes als boodschappen dekt.
-- De oude tekstsleutel `pasteNote` is netjes uit zowel `L.nl` als `L.en` verwijderd.
+### 2. `navigator.share` alleen bij beschikbaarheid en na klik — Voldoet
+- Zowel bij het renderen (`shareControls`) als bij het uitvoeren (`shareText`) wordt gecontroleerd op `typeof navigator.share === 'function'`.
+- `navigator.share({ text })` wordt uitsluitend aangeroepen vanuit de klik-acties `A.shareMessage` en `A.shareNote`, direct binnen de gedelegeerde `click`-listener (met behoud van gebruikersactivatie).
+- Er wordt uitsluitend de versleutelde tekst doorgegeven (`$('messageOutput')?.value` bij boodschappen; `st.s === 'note' ? noteText : ''` bij briefjes).
+- Annuleren (`AbortError`) blijft stil; overige fouten tonen `toast(t('error'))` terwijl `Kopieer` als terugval beschikbaar blijft.
 
-### 3. Oudere afspraak direct melden (`A.readNote`)
-- De versiecontrole `if (a.versie > b.versie) { toast(t('alreadyNewer')); return; }` is naar voren verplaatst, direct na de exacte-duplicaatcontrole (`noteAlready`) en vóór `confirm(...)`.
-- Een briefje met een lagere versie toont nu direct `Je hebt al een nieuwere afspraak.` / `You already have a newer appointment.` zonder eerst "Overnemen?" te vragen en zonder wijziging van status of opslag.
-- De oude tekstsleutel `noteOlder` is opgeruimd; gelijke versie met afwijkende inhoud (conflict) en nieuwere versies behouden hun bestaande verloop.
+### 3. Thuisknop hernoemd naar 'Lees iets geheims' — Voldoet
+- In `L.nl` en `L.en` is `readSecret` toegevoegd (`Lees iets geheims` / `Read something secret`) en de oude tekstsleutel `pasteNote` verwijderd.
+- `S.home` gebruikt `${button('readSecret','pasteNote')}` (de interne actienaam `pasteNote` blijft intact).
+- De kop van `S.paste` is consequent aangepast naar `<h1>${t('readSecret')}</h1>`.
 
-### 4. Teksten en cacheversie
-- Alle vier tekstsleutels (`sendVia`, `shareHelp`, `readSecret`, `alreadyNewer`) komen letterlijk overeen met de tabel in `opdrachten/f3-9-deelmenu.md` voor zowel NL als EN (inclusief het beletselteken `…` in `Verstuur via…` / `Send via…`).
-- `VERSION` in `sw.js` is verhoogd van `'18'` naar `'19'`.
+### 4. Oudere afspraak direct gemeld zonder overnameoptie — Voldoet
+- In `A.readNote` staat `if (a.versie > b.versie) { toast(t('alreadyNewer')); return; }` nu direct na de controle op een identieke afspraak (`noteAlready`) en vóór `confirm(...)`.
+- Een briefje met een lagere versie toont direct `Je hebt al een nieuwere afspraak.` / `You already have a newer appointment.` zonder bevestigingsdialoog en zonder wijziging aan geheugen of opslag.
+- De oude tekstsleutel `noteOlder` is verwijderd; gelijke versie met afwijkende inhoud (conflict) en nieuwere versies behouden de bestaande bevestiging.
 
-### 5. Tests (`testen/f3-9-deelmenu.cjs` en aangepaste tests)
-- `testen/f3-9-deelmenu.cjs` dekt een sterke matrix: `nl`/`en`, mobiel (`390px`) en desktop (`1280px`), `navigator.share` afwezig vs. aanwezig, en zowel `note` als `message`.
-- De test controleert o.a. knoptekst op Thuis, afwezigheid van automatische `share`-aanroep, zichtbaarheid van `#messageResult`, aanwezigheid/afwezigheid van `shareHelp` en `Verstuur via…`, knopklasse `pri` direct boven `Kopieer`, `navigator.userActivation.isActive === true`, stille `AbortError`, fouttoast bij `NotAllowedError`, werkende `Kopieer`-terugval, geen horizontale overflow, geen page-errors en geen netwerkverzoeken.
-- De bestaande tests zijn passend bijgewerkt:
-  - `testen/f3-3-telefoon.cjs`: cache-updatepad aangepast naar versie 18 → 19.
-  - `testen/f3-6-camera-only.cjs`: `S.home`-vergelijking bijgewerkt naar `readSecret`.
-  - `testen/f3-7b-briefje.cjs`: controleert nu expliciet dat er bij een oudere afspraak `0` bevestigingsdialogen verschijnen, dat geheugen en opslag ongewijzigd blijven, en dat de exacte `alreadyNewer`-toast verschijnt.
+### 5. Geen netwerkverzoeken buiten share — Voldoet
+- De diff in `index.html` en `sw.js` voegt geen `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource` of externe verwijzingen toe.
+- `sw.js` verhoogt uitsluitend `VERSION` van `'18'` naar `'19'`.
+- De browsertests (`f3-9-deelmenu.cjs`, `f3-7b-briefje.cjs`, `f3-8-boodschap.cjs`) verifiëren dat er geen netwerkverzoeken worden gedaan.
+
+### 6. Tests aangepast — Voldoet
+- `testen/f3-9-deelmenu.cjs` (nieuw): test NL/EN × 390/1280 × `navigator.share` afwezig/aanwezig × `note`/`message`, inclusief thuisknoptekst, verborgen `#messageResult` vóór versleutelen, geen automatische share-aanroep, aan-/afwezigheid van uitleg en deelknop, `pri`-knop direct boven `Kopieer`, `userActivation.isActive`, exact `{ text }`, stille `AbortError`, foutmelding bij `NotAllowedError`, werkende `Kopieer`-terugval, geen horizontale overflow, geen page-errors en geen netwerkverzoeken.
+- `testen/f3-3-telefoon.cjs`: cache-updatecontroles bijgewerkt van versie 17/18 naar 18/19.
+- `testen/f3-6-camera-only.cjs`: `S.home`-vergelijking bijgewerkt naar `readSecret`.
+- `testen/f3-7b-briefje.cjs`: controleert expliciet dat bij een oudere afspraak `0` bevestigingsdialogen verschijnen, dat toestand en opslag ongewijzigd blijven, en dat exact de `alreadyNewer`-melding verschijnt.
+- **Zelfstandige testrun:** `testen/f3-9-deelmenu.cjs`, `testen/f3-7b-briefje.cjs`, `testen/f3-6-camera-only.cjs`, `testen/f3-3-telefoon.cjs` en `testen/f3-8-boodschap.cjs` zijn uitgevoerd tegen commit `632e502` en slaagden alle vijf (exitcode 0). `git diff --check 632e502~1 632e502` meldt geen witruimtefouten.
 
 ---
 
 ## Kleine, niet-blokkerende opmerkingen
 
-1. **Verwoording in `HANDOFF.md`:** Daar staat *"Thuis heet nu Lees iets geheims."* Bedoeld is dat de *knop op Thuis* nu "Lees iets geheims" heet (de schermtitel van Thuis is ongewijzigd).
-2. **Defensieve foutcheck in `shareText`:** `e?.name !== 'AbortError'` is marginaal robuuster dan `e.name !== 'AbortError'` voor niet-standaard foutobjecten, al verwerpt `navigator.share` in browsers altijd met een `DOMException`.
-3. **Visuele hiërarchie op `S.message`:** Zodra `#messageResult` zichtbaar wordt bij beschikbare `navigator.share`, staan er twee knoppen met klasse `pri` op het scherm (`Versleutel` erboven en `Verstuur via…` eronder). Dit volgt de opdracht ("Hoofdknop Verstuur via…") en is functioneel helder.
-4. **Dekking `S.paste`-kop:** `testen/f3-9-deelmenu.cjs` controleert de thuisknop `[data-a=pasteNote]`, niet apart de `<h1>` op het plakscherm; het risico is verwaarloosbaar omdat beide dezelfde sleutel `t('readSecret')` gebruiken.
+1. In `shareText` (`index.html`) is `e?.name !== 'AbortError'` iets defensiever dan `e.name !== 'AbortError'` voor het theoretische geval van een niet-standaard foutwaarde; in browsers verwerpt `navigator.share` echter met een `DOMException`.
+2. In `S.message` zijn na versleutelen met beschikbare `navigator.share` twee knoppen met klasse `pri` zichtbaar (`Versleutel` en `Verstuur via…`). Dit sluit direct aan bij de opdracht ("Hoofdknop Verstuur via…") en levert functioneel geen probleem op.
 
 ---
 
-## Conclusie
+## Eindoordeel
 
-De wijzigingen zijn minimaal, consistent en voldoen volledig aan de functionele en UX-eisen in `opdrachten/f3-9-deelmenu.md`. **GOEDGEKEURD**.
+**GOEDGEKEURD** — Commit `632e502` voldoet op alle zes controlepunten en aan de overige eisen uit `opdrachten/f3-9-deelmenu.md`.
