@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const puppeteer=require(process.env.SYSTEMPLOT_PUPPETEER||'puppeteer');
 const source=fs.readFileSync('index.html','utf8');
+assert(!source.includes('navigator.clipboard.readText('));
 // Alleen het testdocument krijgt toegang tot de bestaande functies, nooit de app op schijf.
 const html=source.replace('}</script></body>', ';window.testRun=code=>eval(code);}</script></body>');
 const run=(p,code)=>p.evaluate(code=>window.testRun(code),code);
@@ -37,7 +38,20 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  answer(b,true,lang==='nl'?'Overnemen?':'Accept?');const adoption=scan(b,fresh);await b.waitForSelector('dialog');await b.screenshot({path:`/tmp/f37-${lang}-${width}-members.png`});assert((await b.$eval('dialog',e=>e.textContent)).includes(lang==='nl'?'Wie hoort':'Who is'));assert(await b.$eval('dialog input[data-member="1"]',e=>e.disabled));await b.click('dialog input[data-member="2"]');await b.click('dialog button');await adoption;assert.deepEqual(await names(b),['Alpha','Bravo']);await scan(a,await qr(b));
  for(const p of [a,b]){const before=await saved(p);await scan(p,old);assert((await p.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'oude sleutel':'old key'));assert.equal(await saved(p),before)}
  // Briefjes na sleutelvernieuwing: A/B hebben de nieuwe sleutel, C niet.
- const paste=async(p,text)=>{await p.evaluate(text=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:async()=>text,writeText:async value=>{window.copiedNote=value}}}),text);await run(p,'A.pasteNote()')};
+ const openPaste=async p=>{await run(p,"ga('home')");await p.click('[data-a=pasteNote]');await p.waitForSelector('#pasteBox')};
+ const paste=async(p,text)=>{if(!await p.$('#pasteBox'))await openPaste(p);await p.$eval('#pasteBox',(e,text)=>e.value=text,text);await run(p,'(()=>{const action=A.readNote;A.readNote=()=>{A.readNote=action;return window.readCompletion=action()}})()');await p.click('[data-a=readNote]');await p.evaluate(()=>window.readCompletion)};
+ for(const p of pages)await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:()=>{throw Error('Clipboard read forbidden')},writeText:async value=>{window.copiedNote=value}}}));
+ await openPaste(b);assert((await b.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'Houd je vinger op het vak en kies Plak.':'Press and hold the box, then choose Paste.'));
+ await paste(b,'  \n ');assert.equal(await b.$eval('#toast',e=>e.textContent),lang==='nl'?'Plak eerst een briefje.':'Paste a note first.');
+ assert(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ for(const event of ['leave','visibilitychange','pagehide']){
+ await openPaste(b);await b.type('#pasteBox','Gevoelige tekst');await b.evaluate(()=>window.previousPasteBox=document.querySelector('#pasteBox'));
+ if(event==='leave')await b.click('[data-a=ga][data-v=home]');
+ else if(event==='visibilitychange')await b.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))});
+ else await b.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+ assert.equal(await b.evaluate(()=>window.previousPasteBox.value),'');await openPaste(b);assert.equal(await b.$eval('#pasteBox',e=>e.value),'');
+ }
+ await b.screenshot({path:`/tmp/f37d-${lang}-${width}-paste.png`,fullPage:true});
  const update=async(p,place)=>run(p,`(async()=>{const gid=st.cur,g=kringGegevens.get(gid),updated={...g,afspraak:{...g.afspraak,versie:g.afspraak.versie+1,plek:${JSON.stringify(place)}}};st.k[gid].kring=await kringPak(updated,st.k[gid].kring.sleutel);kringGegevens.set(gid,updated);await save()})()`);
  const xss='<img src=x onerror=alert(1)>';
  await run(a,"Object.assign(kringGegevens.get(st.cur).afspraak,{datum:'2027-01-02',tijd:'19:30',terugval:true})");
@@ -46,12 +60,12 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  await a.screenshot({path:`/tmp/f37b-${lang}-${width}-note.png`,fullPage:true});assert(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert((await a.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'ziet wel naar wie':'sees who gets it'));
  await a.click('#noteText');assert(await a.$eval('#noteText',e=>e.selectionEnd===e.value.length));
  let duplicateConfirms=0;const countDuplicate=()=>duplicateConfirms++;a.on('dialog',countDuplicate);await paste(a,note);a.off('dialog',countDuplicate);assert.equal(duplicateConfirms,0);assert.equal(await a.$eval('#toast',e=>e.textContent),lang==='nl'?'Deze afspraak heb je al.':'You already have this plan.');await run(a,'A.makeNote()');await a.click('[data-a=copyNote]');assert.equal(await a.evaluate(()=>window.copiedNote),await a.$eval('#noteText',e=>e.value));
- const beforePaste=await saved(b),beforeState=await snap(b);
+ await openPaste(b);const beforePaste=await saved(b),beforeState=await snap(b);
  answer(b,false,lang==='nl'?'Overnemen?':'Accept?');await paste(b,note);assert.equal(await saved(b),beforePaste);assert.equal(await snap(b),beforeState);
  const expected=await run(a,"(()=>{const g=kringGegevens.get(st.cur),a=g.afspraak;return [g.naam,a.plek,a.datum,a.tijd,a.terugval?t('fallback'):'']})()");
  b.once('dialog',async d=>{for(const field of expected)assert(d.message().includes(field),d.message());await d.accept()});
  await paste(b,'Hier is het briefje:\n'+note+'\nTot dan!');assert.equal(await run(b,'kringGegevens.get(st.cur).afspraak.plek'),xss);assert.equal(await b.$eval('#place',e=>e.value),xss);assert.equal(await b.$('img'),null);
- const cBefore=await snap(c);await paste(c,note);assert.equal(await snap(c),cBefore);assert((await c.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'niet voor jouw groepen':'not for your groups'));
+ await openPaste(c);const cBefore=await snap(c);await paste(c,note);assert.equal(await snap(c),cBefore);assert((await c.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'niet voor jouw groepen':'not for your groups'));
  for(const damaged of [note+'\n'+'A'.repeat(note.length+1),'bad!',note.slice(0,-5),note.slice(0,20)+(note[20]==='A'?'B':'A')+note.slice(21)]){await paste(b,damaged);assert((await b.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'niet voor jouw groepen':'not for your groups'))}
  await update(b,'Terug');answer(b,true,lang==='nl'?'Overnemen?':'Accept?');await paste(b,note);assert((await b.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'nieuwere afspraak':'newer plan'));
  const back=await run(b,'makeNote(st.cur)');answer(a,true,lang==='nl'?'Overnemen?':'Accept?');await paste(a,back);assert.equal(await run(a,'kringGegevens.get(st.cur).afspraak.plek'),'Terug');
