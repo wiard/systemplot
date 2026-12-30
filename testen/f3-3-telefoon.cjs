@@ -10,7 +10,7 @@ const server=http.createServer((req,res)=>{
   const name=new URL(req.url,'http://localhost').pathname;
   const file=path.join(root,name==='/'?'index.html':name);
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
-  try{let data=fs.readFileSync(file);if(name==='/sw.js'&&old)data=Buffer.from(data.toString().replace("VERSION = '15'","VERSION = '14'"));
+  try{let data=fs.readFileSync(file);if(name==='/sw.js'&&old)data=Buffer.from(data.toString().replace("VERSION = '16'","VERSION = '15'"));
     const mime={'.html':'text/html','.js':'application/javascript','.json':'application/manifest+json','.png':'image/png','.woff2':'font/woff2'};
     res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'text/plain','Cache-Control':'no-store'});res.end(data);
   }catch{res.writeHead(404).end()}
@@ -44,16 +44,16 @@ for(const lang of ['nl','en'])for(const width of [390,1280])for(const mode of ['
  await ctx.close();console.log(`PASS ${lang} ${width} ${mode}: route, fragment weg, onboarding, offline, console`);
 }
 const ctx=await browser.createBrowserContext(),p=await ctx.newPage();await p.goto(url);await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();
-const before=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {script:r.active.scriptURL,caches:await caches.keys()}});assert(before.caches.includes('tafel-offline-14'));
+const before=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {script:r.active.scriptURL,caches:await caches.keys()}});assert(before.caches.includes('tafel-offline-15'));
 old=false;await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
 await p.waitForSelector('#update:not([hidden])');
 assert(await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return r.waiting?.state==='installed'&&!!r.active}));
 await p.evaluate(()=>window.stillHere=true);await new Promise(r=>setTimeout(r,1000));assert(await p.evaluate(()=>window.stillHere));
-assert((await p.evaluate(()=>caches.keys())).includes('tafel-offline-14'));
+assert((await p.evaluate(()=>caches.keys())).includes('tafel-offline-15'));
 await Promise.all([p.waitForNavigation(),p.click('#update-button')]);
 assert.equal(await p.evaluate(()=>window.stillHere),undefined);
-assert.deepEqual(await p.evaluate(()=>caches.keys()),['tafel-offline-15']);
-const cached=await p.evaluate(async()=>{const c=await caches.open('tafel-offline-15');return (await c.keys()).map(r=>new URL(r.url).pathname)});
+assert.deepEqual(await p.evaluate(()=>caches.keys()),['tafel-offline-16']);
+const cached=await p.evaluate(async()=>{const c=await caches.open('tafel-offline-16');return (await c.keys()).map(r=>new URL(r.url).pathname)});
 for(const file of ['/', '/index.html','/manifest.json','/lib/jsQR.js','/lib/qrcode.js','/fonts/Inter-latin.woff2','/icons/icon-192.png','/icons/icon-512.png'])assert(cached.includes(file),file);
 await p.setOfflineMode(true);await p.reload();await p.waitForSelector('[data-v="you"]');
 console.log('PASS update: wacht tijdens gebruik, knop activeert en herlaadt, oude cache weg, offline herladen');await ctx.close();

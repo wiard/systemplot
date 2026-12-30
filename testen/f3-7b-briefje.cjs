@@ -1,4 +1,4 @@
-// python3 -m http.server 8000; SYSTEMPLOT_PUPPETEER=/pad/naar/puppeteer node testen/f3-7a-verwijderen.cjs
+// python3 -m http.server 8000; SYSTEMPLOT_PUPPETEER=/pad/naar/puppeteer node testen/f3-7b-briefje.cjs
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const puppeteer=require(process.env.SYSTEMPLOT_PUPPETEER||'puppeteer');
 const source=fs.readFileSync('index.html','utf8');
@@ -40,22 +40,27 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  const paste=async(p,text)=>{await p.evaluate(text=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:async()=>text,writeText:async value=>{window.copiedNote=value}}}),text);await run(p,'A.pasteNote()')};
  const update=async(p,place)=>run(p,`(async()=>{const gid=st.cur,g=kringGegevens.get(gid),updated={...g,afspraak:{...g.afspraak,versie:g.afspraak.versie+1,plek:${JSON.stringify(place)}}};st.k[gid].kring=await kringPak(updated,st.k[gid].kring.sleutel);kringGegevens.set(gid,updated);await save()})()`);
  const xss='<img src=x onerror=alert(1)>';
+ await run(a,"Object.assign(kringGegevens.get(st.cur).afspraak,{datum:'2027-01-02',tijd:'19:30',terugval:true})");
  await update(a,xss);await run(a,'A.makeNote()');await a.waitForSelector('#noteText');
  const note=await a.$eval('#noteText',e=>e.value);assert(/^[A-Za-z0-9_-]+$/.test(note));assert.equal((Buffer.from(note,'base64url').length-28)%256,0);
  await a.screenshot({path:`/tmp/f37b-${lang}-${width}-note.png`,fullPage:true});assert(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert((await a.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'ziet wel naar wie':'sees who gets it'));
  await a.click('#noteText');assert(await a.$eval('#noteText',e=>e.selectionEnd===e.value.length));
- await paste(a,note);await run(a,'A.makeNote()');await a.click('[data-a=copyNote]');assert.equal(await a.evaluate(()=>window.copiedNote),await a.$eval('#noteText',e=>e.value));
- await paste(b,note);assert.equal(await run(b,'kringGegevens.get(st.cur).afspraak.plek'),xss);assert.equal(await b.$eval('#place',e=>e.value),xss);assert.equal(await b.$('img'),null);
+ let duplicateConfirms=0;const countDuplicate=()=>duplicateConfirms++;a.on('dialog',countDuplicate);await paste(a,note);a.off('dialog',countDuplicate);assert.equal(duplicateConfirms,0);assert.equal(await a.$eval('#toast',e=>e.textContent),lang==='nl'?'Deze afspraak heb je al.':'You already have this plan.');await run(a,'A.makeNote()');await a.click('[data-a=copyNote]');assert.equal(await a.evaluate(()=>window.copiedNote),await a.$eval('#noteText',e=>e.value));
+ const beforePaste=await saved(b),beforeState=await snap(b);
+ answer(b,false,lang==='nl'?'Overnemen?':'Accept?');await paste(b,note);assert.equal(await saved(b),beforePaste);assert.equal(await snap(b),beforeState);
+ const expected=await run(a,"(()=>{const g=kringGegevens.get(st.cur),a=g.afspraak;return [g.naam,a.plek,a.datum,a.tijd,a.terugval?t('fallback'):'']})()");
+ b.once('dialog',async d=>{for(const field of expected)assert(d.message().includes(field),d.message());await d.accept()});
+ await paste(b,'Hier is het briefje:\n'+note+'\nTot dan!');assert.equal(await run(b,'kringGegevens.get(st.cur).afspraak.plek'),xss);assert.equal(await b.$eval('#place',e=>e.value),xss);assert.equal(await b.$('img'),null);
  const cBefore=await snap(c);await paste(c,note);assert.equal(await snap(c),cBefore);assert((await c.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'niet voor jouw groepen':'not for your groups'));
- for(const damaged of ['bad!',note.slice(0,-5),note.slice(0,20)+(note[20]==='A'?'B':'A')+note.slice(21)]){await paste(b,damaged);assert((await b.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'niet voor jouw groepen':'not for your groups'))}
- await update(b,'Terug');await paste(b,note);assert((await b.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'nieuwere afspraak':'newer plan'));
- const back=await run(b,'makeNote(st.cur)');await paste(a,back);assert.equal(await run(a,'kringGegevens.get(st.cur).afspraak.plek'),'Terug');
+ for(const damaged of [note+'\n'+'A'.repeat(note.length+1),'bad!',note.slice(0,-5),note.slice(0,20)+(note[20]==='A'?'B':'A')+note.slice(21)]){await paste(b,damaged);assert((await b.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'niet voor jouw groepen':'not for your groups'))}
+ await update(b,'Terug');answer(b,true,lang==='nl'?'Overnemen?':'Accept?');await paste(b,note);assert((await b.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'nieuwere afspraak':'newer plan'));
+ const back=await run(b,'makeNote(st.cur)');answer(a,true,lang==='nl'?'Overnemen?':'Accept?');await paste(a,back);assert.equal(await run(a,'kringGegevens.get(st.cur).afspraak.plek'),'Terug');
  // Gelijke versies met verschillende inhoud: weigeren en vervolgens overnemen.
  await run(a,"kringGegevens.get(st.cur).afspraak.plek='Conflict'");const tieNote=await run(a,'makeNote(st.cur)');
- answer(b,false,lang==='nl'?'Twee afspraken':'Two appointments');await paste(b,tieNote);assert.equal(await run(b,'kringGegevens.get(st.cur).afspraak.plek'),'Terug');
- answer(b,true,lang==='nl'?'Twee afspraken':'Two appointments');await paste(b,tieNote);assert.equal(await run(b,'kringGegevens.get(st.cur).afspraak.plek'),'Conflict');
+ answer(b,false,lang==='nl'?'Overnemen?':'Accept?');await paste(b,tieNote);assert.equal(await run(b,'kringGegevens.get(st.cur).afspraak.plek'),'Terug');
+ answer(b,true,lang==='nl'?'Overnemen?':'Accept?');await paste(b,tieNote);assert.equal(await run(b,'kringGegevens.get(st.cur).afspraak.plek'),'Conflict');
  const mainId=await run(b,'st.cur');await run(b,"ga('make')");await b.type('#groupName','Andere groep');await b.click('#make button');await b.waitForSelector('#appointment');const otherId=await run(b,'st.cur');
- await update(a,'Juiste groep');await update(a,'Juiste groep');await paste(b,await run(a,'makeNote(st.cur)'));assert.equal(await run(b,'st.cur'),mainId);assert.equal(await run(b,`kringGegevens.get(${JSON.stringify(otherId)}).afspraak.plek`),'');
+ await update(a,'Juiste groep');await update(a,'Juiste groep');answer(b,true,lang==='nl'?'Overnemen?':'Accept?');await paste(b,await run(a,'makeNote(st.cur)'));assert.equal(await run(b,'st.cur'),mainId);assert.equal(await run(b,`kringGegevens.get(${JSON.stringify(otherId)}).afspraak.plek`),'');
  // HKDF-fallback en doelscheiding gebruiken dezelfde bestaande WebCrypto-route.
  assert(await run(a,`(async()=>{const original=crypto.subtle.importKey.bind(crypto.subtle);crypto.subtle.importKey=(...args)=>args[2]==='HKDF'?Promise.reject(Error('unsupported')):original(...args);try{const note=await makeNote(st.cur);return (await readNote(note)).gid===st.cur}finally{crypto.subtle.importKey=original}})()`));
  await run(a,"ga('group')");await run(b,"ga('home')");assert(await b.$('[data-a=pasteNote]'));
@@ -65,6 +70,18 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  for(const p of [a,b]){answer(p,true,C);await p.click('[data-a=removeMember]:last-child');await p.waitForSelector('.qr')}
  const other=await qr(a),unchanged=await saved(b);answer(b,false,lang==='nl'?'twee sleutels':'two keys');await scan(b,other);assert.equal(await saved(b),unchanged);
  answer(b,true,lang==='nl'?'twee sleutels':'two keys');const tie=scan(b,other);await b.waitForSelector('dialog');await b.click('dialog button');await tie;assert.equal(await run(a,'st.k[st.cur].kring.sleutel'),await run(b,'st.k[st.cur].kring.sleutel'));
+ // Sleutelovername: beide seq-routes en alle afspraakversies, inclusief beide conflictkeuzes.
+ const renewed=await snap(a);
+ for(const equalSeq of [false,true])for(const delta of [-1,0,1])for(const incoming of delta===0?[false,true]:[true]){
+ await restore(a,renewed);await restore(b,original[1]);
+ await run(a,"(async()=>{const g=kringGegevens.get(st.cur);g.afspraak={versie:5,plek:'Binnen',datum:'2027-01-02',tijd:'19:30',terugval:true};st.k[st.cur].kring=await kringPak(g,st.k[st.cur].kring.sleutel);await A.invite()})()");
+ await run(b,`(async()=>{const g=kringGegevens.get(st.cur);g.seq=${equalSeq?1:0};g.afspraak={versie:${5+delta},plek:'Eigen',datum:'2027-01-03',tijd:'20:00',terugval:false};st.k[st.cur].kring=await kringPak(g,st.k[st.cur].kring.sleutel);await save()})()`);
+ const url=await qr(a);answer(b,true,lang==='nl'?(equalSeq?'twee sleutels':'Overnemen?'):(equalSeq?'two keys':'Accept?'));const adopt=scan(b,url);await b.waitForSelector('dialog');
+ if(delta===0)answer(b,incoming,lang==='nl'?'Twee afspraken':'Two appointments');
+ await b.click('dialog button');await adopt;
+ assert.deepEqual(await run(b,'kringGegevens.get(st.cur).afspraak'),delta>0?{versie:6,plek:'Eigen',datum:'2027-01-03',tijd:'20:00',terugval:false}:delta<0?{versie:5,plek:'Binnen',datum:'2027-01-02',tijd:'19:30',terugval:true}:{versie:6,plek:incoming?'Binnen':'Eigen',datum:incoming?'2027-01-02':'2027-01-03',tijd:incoming?'19:30':'20:00',terugval:incoming});
+ assert.equal(await run(a,'st.k[st.cur].kring.sleutel'),await run(b,'st.k[st.cur].kring.sleutel'));
+ }
  // Een echte oude payload zonder seq, versleuteld met de bestaande WebCrypto-route.
  assert.equal(await run(c,`(async()=>{const x=JSON.parse(${JSON.stringify(original[2])}).st;for(const k of Object.values(x.k)){const g=await kringLees(k.kring);delete g.seq;const key=await crypto.subtle.importKey('raw',from64(k.kring.sleutel),'AES-GCM',false,['encrypt']);k.kring.data=bytes64(await crypto.subtle.encrypt({name:'AES-GCM',iv:from64(k.kring.iv)},key,new TextEncoder().encode(JSON.stringify(g))))}const read=await leesToestand(x);return [...read.gegevens.values()][0].seq})()`),0);
  for(const bad of [-1,1.5,null,'1'])assert(await run(c,`kringPak({naam:'test',sym:'x',seq:${JSON.stringify(bad)}}).then(()=>false,()=>true)`));

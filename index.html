@@ -91,7 +91,7 @@ to{transform:scaleX(1)}
 const L={
   "nl": {
 "removeQuestion":"{naam} uit de groep halen?\n\nEr komt een nieuwe sleutel. Iedereen die blijft, moet jouw code opnieuw scannen. {naam} houdt wat al op zijn telefoon staat, maar krijgt niets nieuws meer.","rescanNotice":"Laat iedereen die blijft dit scannen.","renewKey":"{naam} heeft de sleutel van {groep} vernieuwd. Overnemen?","stillIn":"Wie hoort er nog bij?","oldKey":"Deze code heeft een oude sleutel. Laat {naam} jouw code scannen als die er nog bij hoort.","twoKeys":"Deze groep heeft twee sleutels. Die van {naam} overnemen?","restoreWarning":"Een oude reservekopie zet ook de oude sleutels terug. Scan daarna de nieuwste code van een groepslid.",
-"makeNote":"Maak geheim briefje","copyNote":"Kopieer","noteExplain":"Alleen je groep kan dit lezen. De app waarmee je het stuurt, ziet wel naar wie.","copied":"Gekopieerd","pasteNote":"Plak geheim briefje","noteWrong":"Dit briefje is niet voor jouw groepen.","noteOlder":"Je hebt al een nieuwere afspraak.",
+"makeNote":"Maak geheim briefje","copyNote":"Kopieer","noteExplain":"Alleen je groep kan dit lezen. De app waarmee je het stuurt, ziet wel naar wie.","copied":"Gekopieerd","pasteNote":"Plak geheim briefje","noteWrong":"Dit briefje is niet voor jouw groepen.","noteOlder":"Je hebt al een nieuwere afspraak.","noteAlready":"Deze afspraak heb je al.","noteConfirm":"{groep}\n\nPlek: {plek}\nDatum: {datum}\nTijd: {tijd}\n{terugval}\n\nOvernemen?",
 "appointment":"Wanneer zien jullie elkaar weer?","place":"Plek","date":"Datum","time":"Tijd","fallback":"Niemand er? Dan een week later, zelfde plek en tijd.","safety":"Ken je iemand nog niet? Spreek af op een drukke, openbare plek.","saveAppointment":"Bewaar afspraak","conflict":"Twee afspraken hebben hetzelfde versienummer. Kies OK voor de gescande afspraak, Annuleren voor je eigen afspraak.","own":"Eigen afspraak","incoming":"Gescande afspraak",
 "step1":"Stap 1 van 2: laat de ander scannen","step2":"Stap 2 van 2: laat {naam} jou terugscannen","scanThem":"Scan nu de ander","warning":"Wie deze code ziet, kan erin. Deel er geen foto van.","showTo":"Laat dit aan {naam} zien","joined":"Je bent binnen!","connected":"De draad zit vast!","expired":"Deze code is verlopen.","qrInvalid":"Deze code is ongeldig.","otherGroup":"Deze code hoort niet bij deze groep.","unrecognized":"Deze code is niet herkend.","validUntil":"Geldig tot {tijd}","full":"Deze groep heeft al 12 leden.","scanTip":"Houd wat afstand en zorg dat de hele code scherp in beeld is.","cameraHelp":"Camera niet beschikbaar. Geef toestemming in je browserinstellingen.","installTitle":"Zet Systemplot op je beginscherm","installHelp":"Zet Systemplot op je beginscherm en scan opnieuw vanuit de app.","installStep1":"Tik op het deelicoon onderaan","installStep2":"Kies 'Zet op beginscherm'","installStep3":"Open Systemplot en scan de code opnieuw","installWarning":"In de browser kan je groep verdwijnen.","tryHere":"Toch hier proberen",
     "brand": "Systemplot",
@@ -150,7 +150,7 @@ const L={
   },
   "en": {
 "removeQuestion":"Remove {naam} from the group?\n\nThe group gets a new key. Everyone who stays must scan your code again. {naam} keeps what is already on their phone, but gets nothing new.","rescanNotice":"Let everyone who stays scan this.","renewKey":"{naam} renewed the key of {groep}. Accept?","stillIn":"Who is still in?","oldKey":"This code has an old key. Let {naam} scan yours if they still belong.","twoKeys":"This group has two keys. Switch to {naam}'s?","restoreWarning":"An old backup also restores old keys. After restoring, scan the newest code from a group member.",
-"makeNote":"Make a secret note","copyNote":"Copy","noteExplain":"Only your group can read this. The app you send it with still sees who gets it.","copied":"Copied","pasteNote":"Paste a secret note","noteWrong":"This note is not for your groups.","noteOlder":"You already have a newer plan.",
+"makeNote":"Make a secret note","copyNote":"Copy","noteExplain":"Only your group can read this. The app you send it with still sees who gets it.","copied":"Copied","pasteNote":"Paste a secret note","noteWrong":"This note is not for your groups.","noteOlder":"You already have a newer plan.","noteAlready":"You already have this plan.","noteConfirm":"{groep}\n\nPlace: {plek}\nDate: {datum}\nTime: {tijd}\n{terugval}\n\nAccept?",
 "appointment":"When do you meet again?","place":"Place","date":"Date","time":"Time","fallback":"Nobody there? Same place and time, one week later.","safety":"Don't know someone yet? Meet in a busy, public place.","saveAppointment":"Save appointment","conflict":"Two appointments have the same version. Choose OK for the scanned appointment, Cancel for your own appointment.","own":"Your appointment","incoming":"Scanned appointment",
 "step1":"Step 1 of 2: let them scan you","step2":"Step 2 of 2: let {naam} scan you back","scanThem":"Now scan them","warning":"Anyone who sees this code can get in. Don't share a photo of it.","showTo":"Show this to {naam}","joined":"You're in!","connected":"You're connected!","expired":"This code has expired.","qrInvalid":"This code is invalid.","otherGroup":"This code doesn't belong to this group.","unrecognized":"This code was not recognized.","validUntil":"Valid until {tijd}","full":"This group already has 12 members.","scanTip":"Keep some distance and make sure the whole code is in focus.","cameraHelp":"Camera unavailable. Allow access in your browser settings.","installTitle":"Add Systemplot to your home screen","installHelp":"Add Systemplot to your home screen and scan again from the app.","installStep1":"Tap the share icon below","installStep2":"Choose 'Add to Home Screen'","installStep3":"Open Systemplot and scan the code again","installWarning":"In the browser your group may disappear.","tryHere":"Try here anyway",
     "brand": "Systemplot",
@@ -452,15 +452,14 @@ A.makeNote=async()=>{const gid=st.cur,generation=opslagGeneratie,value=await mak
 A.copyNote=async()=>{await navigator.clipboard.writeText(noteText);toast(t('copied'))};
 A.pasteNote=async()=>{
 const generation=opslagGeneratie;let result;
-try{result=await readNote((await navigator.clipboard.readText()).trim())}catch(e){toast(t(e.message==='noteWrong'?'noteWrong':'error'));return}
+try{const text=await navigator.clipboard.readText(),pieces=text.match(/[A-Za-z0-9_-]{379,}/g)||[];let longest='';for(const piece of pieces)if(piece.length>longest.length)longest=piece;result=await readNote(longest)}catch(e){toast(t(e.message==='noteWrong'?'noteWrong':'error'));return}
 if(!opslagKey||generation!==opslagGeneratie||document.hidden)return;
 const {gid,afspraak:b}=result,g=kringGegevens.get(gid),a=g.afspraak;
+if(a.versie===b.versie&&a.plek===b.plek&&a.datum===b.datum&&a.tijd===b.tijd&&a.terugval===b.terugval){toast(t('noteAlready'));return}
+const fields={groep:g.naam,plek:b.plek,datum:b.datum,tijd:b.tijd,terugval:b.terugval?t('fallback'):''};
+if(!confirm(t('noteConfirm').replace(/\{(groep|plek|datum|tijd|terugval)\}/g,(_,key)=>fields[key])))return;
 if(a.versie>b.versie){toast(t('noteOlder'));return}
-if(a.versie===b.versie&&JSON.stringify(a)!==JSON.stringify(b)){
-const describe=x=>[x.plek,x.datum,x.tijd,x.terugval?t('fallback'):''].filter(Boolean).join(' · ');
-if(!confirm(t('conflict')+'\n\n'+t('own')+': '+describe(a)+'\n'+t('incoming')+': '+describe(b)))return;
-b.versie=a.versie+1;
-}
+if(a.versie===b.versie)b.versie=a.versie+1;
 busy=true;
 try{
 const updated={...g,afspraak:b},kring=await kringPak(updated,st.k[gid].kring.sleutel);
@@ -493,7 +492,7 @@ if(!confirm(t(g.seq>local.seq?'renewKey':'twoKeys').replaceAll('{naam}',()=>p.ho
 selected=await chooseMembers(selected,p.host);
 if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
 }
-if(local&&!changed){
+if(local){
 const a=local.afspraak,b=g.afspraak;
 if(a.versie>b.versie)g.afspraak=a;
 else if(a.versie===b.versie&&JSON.stringify(a)!==JSON.stringify(b)){
