@@ -1,5 +1,5 @@
 // Verhoog VERSION bij elke release, ook bij wijzigingen in fonts of lib.
-const VERSION = '12';
+const VERSION = '13';
 const PREFIX = 'tafel-offline-';
 const CACHE = PREFIX + VERSION;
 const ASSETS = [
@@ -10,7 +10,7 @@ const ASSETS = [
   './fonts/OFL-Inter.txt', './fonts/OFL-SpaceGrotesk.txt',
   './lib/jsQR.js', './lib/jsQR-LICENSE',
   './lib/qrcode.js', './lib/qrcode-generator-LICENSE',
-  './icons/tafel-192.png', './icons/tafel-512.png'
+  './icons/icon-192.png', './icons/icon-512.png'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(asset => new Request(asset, {cache: 'reload'})))));

@@ -138,3 +138,8 @@ Geen nieuwe voorstellen.
 ## Fase 2, taak 5: uitwisseling aan tafel
 
 Gebouwd op `codex/f2-uitwisseling`; review en samenvoegen staan open. Leesbare proeflinks vervangen door een twee minuten geldige AES-GCM-QR met een apart mondeling te delen wachtwoord. Ontvangst via lokale camera- of afbeeldingsscanner behoudt de kringsleutel en versleutelde kringgegevens. Geen overdrachtsrelaties of netwerkfunctie toegevoegd. Chrome-controles in twee profielen slagen, inclusief verkeerde wachtwoorden, verlopen codes, herladen, synthetisch camerabeeld en NL/EN op mobiel-/desktopformaat; geen overdrachtsverzoeken of JavaScript-fouten. Safari en fysieke telefooncamera’s blijven te toetsen. Grote kringteksten passen niet in één QR en geven een melding. Verlooptijd gebruikt de lokale toestelklok; geen eenmaligheidsregistratie of intrekking na ontvangst. Zie `verslagen/f2-5-uitwisseling.md`. Niet gepusht.
+
+
+## Fase 3, taak 6: alleen camera en QR-verversing
+
+Gebouwd op `codex/f3-camera-only`; review en samenvoegen staan open. Alleen de camera scant nog. Uitnodigingen verversen elke 90 seconden; de vorige terugcode blijft geldig tot de oorspronkelijke twee minuten voorbij zijn. Blauw en druif onderscheiden de twee stappen. De uitnodigknop staat boven de afspraak, de vingerafdruk is verborgen en de nieuwe iconen tonen de spin op roze. Opslagsleutel en -formaat zijn behouden; appversie 0.1.1 en offline-cache 13. Zie `verslagen/f3-6-camera-only.md` voor tests en lokale verificatie. Niet gepusht.

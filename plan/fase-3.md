@@ -85,3 +85,4 @@ Wacht op de eigenaar:
 | 3b | klaar | main | verslagen/f3-3b-afspraak.md |
 | 4 | klaar | main | verslagen/f3-4-feest.md |
 | 5 | gebouwd, ter beoordeling | codex/f3-qr | Compacte QR; verslagen/f3-5-qr-compact.md |
+| 6 | gebouwd, ter beoordeling | codex/f3-camera-only | Alleen camera, QR-verversing en twee stappen; verslagen/f3-6-camera-only.md |

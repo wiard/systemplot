@@ -1,0 +1,53 @@
+// Start een lokale server; Puppeteer blijft buiten de app.
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {execFileSync}=require('node:child_process');
+const puppeteer=require(process.env.SYSTEMPLOT_PUPPETEER||'puppeteer');
+const url=process.env.SYSTEMPLOT_URL||'http://localhost:8000';
+const baseline=execFileSync('git',['show','1a3af40:index.html'],{encoding:'utf8'});
+const current=fs.readFileSync('index.html','utf8');
+// Alle overige schermen, mascotteposes en feestvormgeving blijven exact behouden.
+const css=html=>html.match(/<style>([\s\S]*?)<\/style>/)[1];
+assert.equal(css(current),css(baseline).replace('body[data-screen=scan],body[data-screen=invite],body[data-screen=return]','body[data-screen=scan],body[data-screen=invite]').replace('body[data-screen=settings],','body[data-screen=return],body[data-screen=settings],'));
+for(const name of ['start','you','home','make','backup','restore','lock']){
+ const screen=html=>html.split('\n').find(line=>line.startsWith(name+':'));
+ assert.equal(screen(current),screen(baseline),name);
+}
+assert.equal(current.slice(current.indexOf('const mascot='),current.indexOf('const S={')),baseline.slice(baseline.indexOf('const mascot='),baseline.indexOf('const S={')));
+console.log('PASS ongewijzigde schermtemplates, CSS, vier poses, confetti en fotostrip');
+(async()=>{const browser=await puppeteer.launch({headless:true,args:['--no-sandbox']});try{
+for(const lang of ['nl','en'])for(const width of [390,1280]){
+ const context=await browser.createBrowserContext(),p=await context.newPage(),errors=[];
+ p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ await p.setViewport({width,height:width===390?844:900});await p.setBypassServiceWorker(true);
+ await p.evaluateOnNewDocument(l=>{Object.defineProperty(navigator,'language',{get:()=>l});
+ const interval=window.setInterval,clear=window.clearInterval;window.inviteIntervals=new Set();window.inviteCalls=0;
+ window.setInterval=(fn,ms,...args)=>{const id=interval(fn,ms,...args);if(ms===90000){window.inviteIntervals.add(id);window.inviteTick=()=>{window.inviteCalls++;fn()}}return id};
+ window.clearInterval=id=>{window.inviteIntervals.delete(id);clear(id)};
+ },lang);
+ let old=true;await p.setRequestInterception(true);p.on('request',r=>{if(old&&r.isNavigationRequest())r.respond({status:200,contentType:'text/html',body:baseline.replaceAll('icons/tafel-','icons/icon-')});else r.continue()});
+ await p.goto(url);await p.click('[data-v=you]');await p.type('#alias','Upgrade');await p.type('#pass','twaalf-tekens-123');await p.click('#you button');await p.waitForSelector('[data-v=make]');await p.click('[data-v=make]');await p.type('#groupName','Groep uit versie 12');await p.click('#make button');await p.waitForSelector('#appointment');
+ const saved=await p.evaluate(()=>localStorage.getItem('tafel-opslag-2'));
+ await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`/tmp/f36-v12-${lang}-${width}-group.png`,fullPage:true});
+ old=false;await p.reload();await p.waitForSelector('#unlock');assert.equal(await p.evaluate(()=>localStorage.getItem('tafel-opslag-2')),saved);
+ await p.type('#pass','twaalf-tekens-123');await p.click('#unlock button');await p.waitForSelector('[data-a=open]');assert((await p.$eval('#app',e=>e.textContent)).includes('Groep uit versie 12'));
+ await p.click('[data-a=open]');assert(await p.$eval('.members',e=>e.nextElementSibling.dataset.a==='invite'));
+ await p.screenshot({path:`/tmp/f36-v13-${lang}-${width}-group.png`,fullPage:true});
+ await p.click('[data-a=invite]');assert.equal(await p.$eval('body',e=>getComputedStyle(e).backgroundColor),'rgb(59, 77, 255)');
+ assert((await p.$eval('h1',e=>e.textContent)).includes(lang==='nl'?'Stap 1 van 2':'Step 1 of 2'));
+ assert.equal(await p.$eval('[data-a=scan]',e=>e.textContent),lang==='nl'?'Scan nu de ander':'Now scan them');
+ const qr=await p.$eval('.qr',e=>e.innerHTML);assert.equal(await p.evaluate(()=>inviteIntervals.size),1);
+ await p.evaluate(()=>window.inviteTick());assert.notEqual(await p.$eval('.qr',e=>e.innerHTML),qr);assert.equal(await p.evaluate(()=>inviteIntervals.size),1);
+ await p.screenshot({path:`/tmp/f36-v13-${lang}-${width}-invite.png`,fullPage:true});
+ await p.click('[data-a=scan]');assert.equal(await p.evaluate(()=>inviteIntervals.size),0);assert.equal(await p.$('input[type=file]'),null);
+ await p.waitForFunction(()=>document.querySelector('#scan-status').textContent.length>0);
+ assert.equal(await p.$eval('#scan-status',e=>e.textContent),lang==='nl'?'Camera niet beschikbaar. Geef toestemming in je browserinstellingen.':'Camera unavailable. Allow access in your browser settings.');
+ await p.click('[data-v=invite]');assert.equal(await p.evaluate(()=>inviteIntervals.size),1);
+ await p.evaluate(()=>{Object.defineProperty(document,'hidden',{get:()=>true});document.dispatchEvent(new Event('visibilitychange'))});assert.equal(await p.evaluate(()=>inviteIntervals.size),0);assert.equal(await p.$('.qr'),null);
+ await p.click('[data-v=home]');await p.click('[data-v=settings]');assert.equal(await p.$('code'),null);assert((await p.$eval('#app',e=>e.textContent)).includes('0.1.1'));
+ await p.screenshot({path:`/tmp/f36-v13-${lang}-${width}-settings.png`,fullPage:true});
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
+ console.log(`PASS ${lang} ${width}: echte v12-opslag geopend, camera-uitleg, knopvolgorde, kop/kleur, interval start/stop, instellingen, console`);await context.close();
+}
+for(const n of [192,512]){const data=fs.readFileSync(`icons/icon-${n}.png`);assert.equal(data.readUInt32BE(16),n);assert.equal(data.readUInt32BE(20),n)}
+console.log('PASS PNG-afmetingen 192 en 512');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
