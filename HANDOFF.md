@@ -4,7 +4,7 @@ Stand: 29 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
 ## F3-9 — deelmenu en teksten
 
-Gebouwd en door agy goedgekeurd op `codex/f3-deelmenu`. Alle tien testscripts slagen. Deelknop voor briefjes en boodschappen als de browser `navigator.share` heeft, met uitleg en Kopieer als terugval. De knop op Thuis heet nu Lees iets geheims. Oudere afspraakbriefjes geven direct een melding zonder overnamevraag. Cacheversie 19. Zie `verslagen/f3-9-deelmenu.md` voor tests en beoordeling. Niet gepusht.
+Samengevoegd op main. Deelknop voor briefjes en boodschappen als de browser `navigator.share` heeft, met uitleg en Kopieer als terugval. De knop op Thuis heet nu "Lees iets geheims". Oudere afspraakbriefjes geven direct een melding zonder overnamevraag. Cacheversie 19. Zie `verslagen/f3-9-deelmenu.md`. Niet gepusht.
 
 ## F3-8 — geheime boodschap
 
