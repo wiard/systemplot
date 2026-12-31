@@ -2,6 +2,16 @@
 
 Stand: 31 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
+## Versie 24 — herstel joined-scherm
+
+Samengevoegd op main en gepusht. Herstel op versie 23:
+
+1. iPhone Safari-advies vereenvoudigd: geen beginschermstappen meer, alleen de waarschuwing dat Safari de groep kan wissen en dat het beginscherm leeg start.
+2. Terug-QR niet vanzelf op joined, altijd via knop "Laat je naam zien" met "Hoeft niet" / "Optional".
+3. Bij Nodig uit de zin over systemplot.com sturen verwijderd.
+
+Versie 24, app 0.1.4. Kerntests slagen. Zie `verslagen/f3-5c-herstel.md` en review.
+
 ## Versie 23 — sneller meedoen
 
 Samengevoegd op main. Wie een uitnodigingslink opent zonder toegangscode kan direct meedoen zonder de app eerst los te installeren en opnieuw te scannen. De uitnodiging blijft in het geheugen tot de toegangscode is gekozen, nooit in opslag. De gebruiker heeft 10 minuten vanaf openen; daarna verschijnt het scherm `expired`. iPhone Safari toont het advies voor het beginscherm pas na het meedoen, niet ervoor.
@@ -12,7 +22,7 @@ Teksten aangepast:
 
 Font BagelFatOne omgezet naar woff2 (van 1.5 MB naar 441 KB). Besluit 14 aangevuld: de gewone camera aan tafel mag, niet alleen de camera in de app.
 
-Versie 23, app 0.1.3. Alle tests slagen. Zie `verslagen/f3-5-sneller-meedoen.md`, `verslagen/f3-5b-herstel.md` en de reviews. Niet gepusht.
+Versie 23, app 0.1.3.
 
 ## F3-11b — herstel
 
