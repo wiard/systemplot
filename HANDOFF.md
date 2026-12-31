@@ -1,6 +1,18 @@
 # Overdracht (HANDOFF)
 
-Stand: 30 december 2026. Dit bestand wordt na elke taak bijgewerkt.
+Stand: 31 december 2026. Dit bestand wordt na elke taak bijgewerkt.
+
+## Versie 23 — sneller meedoen
+
+Samengevoegd op main. Wie een uitnodigingslink opent zonder toegangscode kan direct meedoen zonder de app eerst los te installeren en opnieuw te scannen. De uitnodiging blijft in het geheugen tot de toegangscode is gekozen, nooit in opslag. De gebruiker heeft 10 minuten vanaf openen; daarna verschijnt het scherm `expired`. iPhone Safari toont het advies voor het beginscherm pas na het meedoen, niet ervoor.
+
+Teksten aangepast:
+- Toegangscode: "Drie losse woorden zijn makkelijk te onthouden" (NL/EN)
+- Bij uitnodiging: "Scan met de camera van je telefoon" (NL/EN)
+
+Font BagelFatOne omgezet naar woff2 (van 1.5 MB naar 441 KB). Besluit 14 aangevuld: de gewone camera aan tafel mag, niet alleen de camera in de app.
+
+Versie 23, app 0.1.3. Alle tests slagen. Zie `verslagen/f3-5-sneller-meedoen.md`, `verslagen/f3-5b-herstel.md` en de reviews. Niet gepusht.
 
 ## F3-11b — herstel
 
