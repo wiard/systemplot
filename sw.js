@@ -1,10 +1,10 @@
 // Verhoog VERSION bij elke release, ook bij wijzigingen in fonts of lib.
-const VERSION = '22';
+const VERSION = '23';
 const PREFIX = 'tafel-offline-';
 const CACHE = PREFIX + VERSION;
 const ASSETS = [
   './', './index.html', './manifest.json',
-  './fonts/BagelFatOne-Regular.ttf', './fonts/Pretendard-Regular.woff2',
+  './fonts/BagelFatOne-Regular.woff2', './fonts/Pretendard-Regular.woff2',
   './fonts/OFL-BagelFatOne.txt', './fonts/OFL-Pretendard.txt',
   './fonts/Inter-latin.woff2', './fonts/SpaceGrotesk-latin.woff2',
   './fonts/OFL-Inter.txt', './fonts/OFL-SpaceGrotesk.txt',
