@@ -3,12 +3,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const {execFileSync}=require('node:child_process');
 const puppeteer=require(process.env.SYSTEMPLOT_PUPPETEER||'puppeteer');
 const url=process.env.SYSTEMPLOT_URL||'http://localhost:8000';
-const baseline=execFileSync('git',['show','1a3af40:index.html'],{encoding:'utf8'});
+const baseline=execFileSync('git',['show','1a3af40:index.html'],{encoding:'utf8'}).replaceAll('BagelFatOne-Regular.ttf','BagelFatOne-Regular.woff2').replaceAll("format('truetype')","format('woff2')");
 const current=fs.readFileSync('index.html','utf8');
 // Alle overige schermen, mascotteposes en feestvormgeving blijven exact behouden.
 // Het plakscherm (F3-7D) en de losse sleutelactie (F3-11b) hebben eigen regels.
 const css=html=>html.match(/<style>([\s\S]*?)<\/style>/)[1];
-assert.equal(css(current).replace(/^#pasteBox\{[^\n]*\}\n/m,'').replace(/^\.group-key\{[^\n]*\}\n/m,''),css(baseline).replace('body[data-screen=scan],body[data-screen=invite],body[data-screen=return]','body[data-screen=scan],body[data-screen=invite]').replace('body[data-screen=settings],','body[data-screen=return],body[data-screen=settings],'));
+assert.equal(css(current).replace(/^select\{[^\n]*\}\n/m,'').replace(/^#pasteBox\{[^\n]*\}\n/m,'').replace(/^\.group-key\{[^\n]*\}\n/m,''),css(baseline).replace('body[data-screen=scan],body[data-screen=invite],body[data-screen=return]','body[data-screen=scan],body[data-screen=invite]').replace('body[data-screen=settings],','body[data-screen=return],body[data-screen=settings],'));
 for(const name of ['start','you','make','backup','lock']){
  const screen=html=>html.split('\n').find(line=>line.startsWith(name+':'));
  assert.equal(screen(current),name==='home'?screen(baseline).replace("${button('scan','scan')}","${button('scan','scan')}${button('readSecret','pasteNote')}"):screen(baseline),name);
@@ -46,7 +46,7 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  assert.equal(await p.$$eval('#scan-status ol li',e=>e.length),3);assert(await p.$('[data-a=retryCamera]'));
  await p.click('[data-v=invite]');assert.equal(await p.evaluate(()=>inviteIntervals.size),1);
  await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))});assert.equal(await p.evaluate(()=>inviteIntervals.size),0);assert(await p.$('.qr'));await p.evaluate(()=>{Object.defineProperty(document,'hidden',{get:()=>false});document.dispatchEvent(new Event('visibilitychange'))});await p.click('[data-v=group]');
- await p.click('[data-v=home]');await p.click('[data-v=settings]');assert.equal(await p.$('code'),null);assert((await p.$eval('#app',e=>e.textContent)).includes('0.1.2'));
+ await p.click('[data-v=home]');await p.click('[data-v=settings]');assert.equal(await p.$('code'),null);assert((await p.$eval('#app',e=>e.textContent)).includes('0.1.4'));
  await p.screenshot({path:`/tmp/f36-v13-${lang}-${width}-settings.png`,fullPage:true});
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
  console.log(`PASS ${lang} ${width}: echte v12-opslag geopend, camera-uitleg, knopvolgorde, kop/kleur, interval start/stop, instellingen, console`);await context.close();

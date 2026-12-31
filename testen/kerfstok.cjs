@@ -55,8 +55,43 @@ r.sig=await bookSign(bookBody(r));for(const {id,key} of privateKeys)r.confirmati
 })()`);
 await run(b,`saveBookGroup(st.cur,{...kringGegevens.get(st.cur),boekSleutels:${JSON.stringify(large.keys)}})`);
 await run(a,`A.shareBook(${JSON.stringify(large.id)})`);const parts=await run(a,'bookExports');assert(parts.length>1);await run(b,"ga('scan')");const scanEpoch=await run(b,'scanEpoch');const reversedParts=[...parts].reverse();await scan(b,reversedParts[0]);await scan(b,reversedParts[0]);assert.equal(await run(b,'scanEpoch'),scanEpoch);assert.equal(await run(b,'st.s'),'scan');for(const part of reversedParts.slice(1)){assert.equal(part.length,note.length);await scan(b,part)}assert.equal(await run(b,`Object.keys(kringGegevens.get(st.cur).boek.find(r=>r.id===${JSON.stringify(large.id)}).confirmations).length`),11);
+// Maker never confirms: debt entered by debtor, own counter-entry, and another payer.
+const cases=await run(a,`(async()=>{
+const base=bookBody(kringGegevens.get(st.cur).boek[0]),out=[];
+for(const spec of [{payer:${JSON.stringify(ids[1])},parts:[{id:st.memberId,amount:1000}],total:1000,type:'debt'}, {direction:-1,reverse:base.id}, {payer:${JSON.stringify(ids[1])}}]){
+await appendBook({...base,...spec,id:random64(16).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,''),maker:st.memberId,pub:publicKey(st.key)});
+const r=kringGegevens.get(st.cur).boek.at(-1);await A.confirmBook(r.id);if(Object.keys(kringGegevens.get(st.cur).boek.at(-1).confirmations).length)throw Error('self confirmation');out.push(r);
+}return out})()`);
+for(const r of cases){
+ assert(!await run(a,`recipients(${JSON.stringify(r)}).includes(st.memberId)`));
+ assert(!await a.$(`article:last-child [data-a=confirmBook]`));
+ await scan(b,await run(a,`envelope(st.cur,{boek:[${JSON.stringify(r)}]})`));
+ assert(await b.$('article:last-child [data-a=confirmBook]'));
+ await run(b,`A.confirmBook(${JSON.stringify(r.id)})`);
+ await scan(a,await run(b,`envelope(st.cur,{boek:[kringGegevens.get(st.cur).boek.find(r=>r.id===${JSON.stringify(r.id)})]})`));
+ if(r.parts.length>1){
+  const lines=await a.$eval(`[data-a=shareBook][data-v="${r.id}"]`,e=>e.closest('article').textContent);
+  if(r.direction<0)assert(lines.includes(lang==='nl'?'bevestigd':'confirmed'));assert(lines.includes('open'));
+ }
+}
+// Invitation excludes historical/nonmember keys, and malformed key maps are refused.
+await run(a,'A.invite()');const inviteSnapshot=await run(a,`(async()=>{const p=decode(qrURL.split('#i=')[1],'i');return kringLees({sleutel:p.k.s,iv:p.k.i,data:p.k.d})})()`);
+assert.deepEqual(Object.keys(inviteSnapshot.boekSleutels).sort(),ids.slice().sort());
+assert.equal(await run(a,`(async()=>{for(const value of [null,[],{bad:{x:'bad',y:'bad'}},Object.fromEntries(Array.from({length:2001},(_,i)=>[i,{}]))]){try{await readBookKeys({boekSleutels:value});return false}catch{}}return true})()`),true);
+// An unshared old entry is delivered inside a current-key envelope after rotation.
+const historical=cases[0];
+await run(b,`saveBookGroup(st.cur,{...kringGegevens.get(st.cur),boek:kringGegevens.get(st.cur).boek.filter(r=>r.id!==${JSON.stringify(historical.id)})})`);
 // Removing a member rotates the existing group key. Only fresh-key holders can read new entries.
-a.once('dialog',d=>d.accept());await run(a,`A.removeMember(${JSON.stringify(ids[2])})`);await submit(a,'expense','8');const fresh=await run(a,'envelope(st.cur,{boek:[kringGegevens.get(st.cur).boek.at(-1)]})');assert.equal(await run(c,`readNote(${JSON.stringify(fresh)}).then(()=>false,()=>true)`),true);
+a.once('dialog',d=>d.accept());await run(a,`A.removeMember(${JSON.stringify(ids[2])})`);b.once('dialog',d=>d.accept());await run(a,'A.invite()');
+const rotating=scan(b,await run(a,'qrURL'));await b.waitForSelector('dialog');
+await b.$eval('dialog input[data-member="2"]',e=>e.checked=false);await b.click('dialog button');await rotating;
+await scan(a,await run(b,'qrURL'));await run(a,'dismissParty()');
+await run(a,`A.shareBook(${JSON.stringify(historical.id)})`);const oldEnvelope=await a.$eval('#noteText',e=>e.value);
+await scan(b,oldEnvelope);assert(await run(b,`kringGegevens.get(st.cur).boek.some(r=>r.id===${JSON.stringify(historical.id)}&&r.seq===0)`));
+assert.equal(await run(c,`readNote(${JSON.stringify(oldEnvelope)}).then(()=>false,()=>true)`),true);
+assert.equal(await run(a,`(async()=>{const r=kringGegevens.get(st.cur).boek[0];for(const patch of [{group:'g-'+'ff'.repeat(16)},{seq:kringGegevens.get(st.cur).seq+1}]){try{await importBook(st.cur,[{...r,...patch}]);return false}catch(e){if(e.message!=='bookInvalid')return false}}return true})()`),true);
+await run(a,'A.invite()');assert(!await run(a,`(async()=>{const p=decode(qrURL.split('#i=')[1],'i'),g=await kringLees({sleutel:p.k.s,iv:p.k.i,data:p.k.d});return Object.hasOwn(g.boekSleutels,${JSON.stringify(ids[2])})})()`));
+await submit(a,'expense','8');const fresh=await run(a,'envelope(st.cur,{boek:[kringGegevens.get(st.cur).boek.at(-1)]})');assert.equal(await run(c,`readNote(${JSON.stringify(fresh)}).then(()=>false,()=>true)`),true);
 for(const p of pages)for(const screen of ['group','house','ledger','bookShare']){if(screen==='bookShare')await run(p,'A.shareBook(kringGegevens.get(st.cur).boek[0]?.id)').catch(()=>{});else await run(p,`ga(${JSON.stringify(screen)})`);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${lang} ${width} ${screen}`)}
 await run(a,"ga('ledger')");await a.screenshot({path:`/tmp/kerfstok-${lang}-${width}.png`,fullPage:true});
 const backupData=await run(a,"backup('reserve-proef-123',JSON.stringify(st))"),backupFile=path.join(require('node:os').tmpdir(),`kerfstok-backup-${process.pid}.json`);fs.writeFileSync(backupFile,backupData);

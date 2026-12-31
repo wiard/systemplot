@@ -15,6 +15,7 @@ const bytes64=()=>'',from64=()=>new Uint8Array(16),TextEncoder=class{encode(x){r
 const wire={g:'g-'+'12'.repeat(16),e:2000,n:'nonce',h:{i:'id',a:'Host',s:'H'},k:{s:'key',i:'iv',d:'data'}};
 const decode=()=>wire,validMember=()=>true,QR_TTL=300000,MAX_MEMBERS=12;
 const kringLees=async()=>{if(stage==='read')await gate;return {naam:'Group',afspraak:{}}},kringPak=async()=>({sleutel:'key'}),returnKey=async()=>({});
+const publicKey=k=>k,mergeBook=async(a,b)=>[...a,...b];
 const member=()=>({id:'me'}),cleanMember=x=>x,sameAppointment=()=>true;
 const $=()=>null,L={en:{},nl:{}},t=x=>x,toast=()=>{},draw=()=>{},celebrate=()=>{};
 const ga=s=>{scanEpoch++;st.s=s},stopCamera=()=>{scanEpoch++},urlFor=()=>'';

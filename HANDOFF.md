@@ -2,6 +2,10 @@
 
 Stand: 31 december 2026. Dit bestand wordt na elke taak bijgewerkt.
 
+## Kerfstok — herstel na review
+
+Op `codex/kerfstok`: maker uitgesloten van bevestigingen, status per wederpartij, historische regels via actuele envelop toegestaan, uitnodigingssleutels beperkt tot actieve leden en gevalideerd. Compacte velden houden de afspraak-QR op 458 tekens. Cache 26. Alle 13 `testen/*.cjs` uitgevoerd en geslaagd, inclusief uitgebreide Kerfstokregressies in NL/EN op mobiel en desktop; verouderde testfixtures bijgewerkt. Zie `verslagen/kerfstok.md` voor wijzigingen en lokale verificatie. Niet gepusht.
+
 ## Versie 24 — herstel joined-scherm
 
 Samengevoegd op main en gepusht. Herstel op versie 23:

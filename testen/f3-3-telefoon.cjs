@@ -6,12 +6,12 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 let old=true;
-const previous=require('node:child_process').execFileSync('git',['show','5e5ab8971a0d3164a68a144acef68c66465d6866:index.html'],{encoding:'utf8'});
+const previous=require('node:child_process').execFileSync('git',['show','5e5ab8971a0d3164a68a144acef68c66465d6866:index.html'],{encoding:'utf8'}).replaceAll('BagelFatOne-Regular.ttf','BagelFatOne-Regular.woff2').replaceAll("format('truetype')","format('woff2')");
 const server=http.createServer((req,res)=>{
   const name=new URL(req.url,'http://localhost').pathname;
   const file=path.join(root,name==='/'?'index.html':name);
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
-  try{let data=name==='/index.html'||name==='/'?Buffer.from(old?previous:fs.readFileSync(file,'utf8')):fs.readFileSync(file);if(name==='/sw.js'&&old)data=Buffer.from(data.toString().replace("VERSION = '22'","VERSION = '20'"));
+  try{let data=name==='/index.html'||name==='/'?Buffer.from(old?previous:fs.readFileSync(file,'utf8')):fs.readFileSync(file);if(name==='/sw.js'&&old)data=Buffer.from(data.toString().replace(/VERSION = '\d+'/,"VERSION = '20'"));
     const mime={'.html':'text/html','.js':'application/javascript','.json':'application/manifest+json','.png':'image/png','.woff2':'font/woff2'};
     res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'text/plain','Cache-Control':'no-store'});res.end(data);
   }catch{res.writeHead(404).end()}
@@ -54,8 +54,8 @@ await p.evaluate(()=>window.stillHere=true);await new Promise(r=>setTimeout(r,10
 assert((await p.evaluate(()=>caches.keys())).includes('tafel-offline-20'));
 await Promise.all([p.waitForNavigation(),p.click('#update-button')]);
 assert.equal(await p.evaluate(()=>window.stillHere),undefined);
-assert.deepEqual(await p.evaluate(()=>caches.keys()),['tafel-offline-22']);
-const cached=await p.evaluate(async()=>{const c=await caches.open('tafel-offline-22');return (await c.keys()).map(r=>new URL(r.url).pathname)});
+assert.deepEqual(await p.evaluate(()=>caches.keys()),['tafel-offline-'+fs.readFileSync('sw.js','utf8').match(/VERSION = '(\d+)'/)[1]]);
+const cached=await p.evaluate(async()=>{const c=await caches.open((await caches.keys())[0]);return (await c.keys()).map(r=>new URL(r.url).pathname)});
 for(const file of ['/', '/index.html','/manifest.json','/lib/jsQR.js','/lib/qrcode.js','/fonts/Inter-latin.woff2','/icons/icon-192.png','/icons/icon-512.png'])assert(cached.includes(file),file);
 assert.equal(await p.evaluate(()=>localStorage.getItem('tafel-opslag-2')),stored);await p.waitForSelector('#unlock');await p.type('#pass','twaalf-tekens-123');await p.click('#unlock button');await p.waitForSelector('[data-a=open]');assert((await p.$eval('#app',e=>e.textContent)).includes('Groep uit cache 20'));await p.setOfflineMode(true);await p.reload();await p.waitForSelector('#unlock');
 console.log('PASS update: wacht tijdens gebruik, knop activeert en herlaadt, oude cache weg, offline herladen');await ctx.close();

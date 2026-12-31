@@ -44,9 +44,9 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  await a.click('[data-a=copyMessage]');assert.equal(await a.evaluate(()=>window.copied),message);
  await a.click('#messageOutput');assert(await a.$eval('#messageOutput',e=>e.selectionEnd===e.value.length));
  assert.notEqual(await run(a,`makeMessage(st.cur,${JSON.stringify(text)})`),message);
- // Decodeer het eigen pakket: alleen UTF-8-tekst na de lengteprefix, geen metadata of JSON.
- assert.equal(await run(a,`(async()=>{const p=from64(${JSON.stringify(message)}.replace(/-/g,'+').replace(/_/g,'/')),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:p.slice(0,12)},await messageKey(st.k[st.cur].kring.sleutel),p.slice(12));return new TextDecoder().decode(new Uint8Array(plain,2,new DataView(plain).getUint16(0)))})()`),text);
- assert(await run(a,`readNote(${JSON.stringify(message)}).then(()=>false,()=>true)`));
+ // Besluit 20: boodschappen gebruiken dezelfde vaste envelop als briefjes.
+ assert.equal(await run(a,`(async()=>{const p=from64(${JSON.stringify(message)}.replace(/-/g,'+').replace(/_/g,'/')),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:p.slice(0,12)},await noteKey(st.k[st.cur].kring.sleutel),p.slice(12));return JSON.parse(new TextDecoder().decode(new Uint8Array(plain,2,new DataView(plain).getUint16(0)))).message})()`),text);
+ assert.equal(await run(a,`readNote(${JSON.stringify(message)}).then(r=>r.message)`),text);
  await a.screenshot({path:`/tmp/f38-${lang}-${width}-write.png`,fullPage:true});
  await paste(b,'Hier is de boodschap:\n'+message+'\nTot dan');
  assert.equal(await b.$eval('#messageBody',e=>e.textContent),text);

@@ -49,3 +49,29 @@ node testen/f3-11-compact.cjs
 ```
 
 De app blijft zonder bouwstap en zonder nieuwe afhankelijkheden werken. Bedragen hebben maximaal twee decimalen en zijn begrensd op 10.000.000 eenheden per invoer; een groep bewaart maximaal 2000 boekregels. Synchronisatie blijft een bewuste handeling van de gebruiker.
+
+## Herstel na review — 31 december 2026
+
+De drie blokkerende punten uit `verslagen/kerfstok-review.md` zijn hersteld:
+
+- `recipients()` gebruikt alle partijen bij een schuld behalve de maker. De bevestigingsknop, actie en importvalidatie volgen dezelfde selectie. De geschiedenis controleert per schuldregel de handtekeningen van de betrokken wederpartijen, ook bij tegenboekingen en een andere betaler.
+- `importBook()` accepteert historische regels (`seq <= g.seq`) via de actuele envelop met een bekende makerssleutel. Een verkeerde groep of toekomstige generatie geeft `bookInvalid`.
+- Uitnodigingen bevatten uitsluitend sleutels van actieve leden. Historische sleutels blijven lokaal beschikbaar. `kringLees()` valideert sleutelcontainers, unieke lid-id's, coördinaten en P-256-import; lokaal geldt maximaal 2000 sleutels, bij uitnodigingen maximaal 12. Compacte afspraak- en sleutelvelden plus het weglaten van lege boekgegevens houden de QR klein; bestaande groepspakketten blijven leesbaar. De afspraaktest meet 458 tekens.
+
+UX: de maker kan niet zijn eigen schuld bevestigen; iedere wederpartij heeft de juiste knop en status. Oude regels blijven deelbaar na een sleutelwissel, terwijl het verwijderde lid de nieuwe envelop niet kan lezen. Uitnodigingen groeien niet meer mee met verwijderde leden.
+
+Gewijzigd: `index.html`, `sw.js` (cache 26), `testen/kerfstok.cjs`, `testen/f3-3-telefoon.cjs`, `testen/f3-5b-herstel.cjs`, `testen/f3-6-camera-only.cjs`, `testen/f3-8-boodschap.cjs`, dit verslag en `HANDOFF.md`. Bestaande tests zijn bijgewerkt voor de huidige cache-/appversie, het beschikbare woff2-lettertype, de VM-afhankelijkheden en besluit 20 over gedeelde enveloppen.
+
+Verificatie: alle 13 scripts in `testen/*.cjs` uitgevoerd en geslaagd. De aanvankelijk falende camerafixture en Kerfstoktest zijn na correctie afzonderlijk opnieuw uitgevoerd en geslaagd. Kerfstok draait in Nederlands en Engels op 390×844 en 1280×900, met echte handtekeningen, QR, reservekopieherstel, sleutelwissel, nul app-netwerkverzoeken en geen consolefouten. `git diff --check` is schoon. Geen fysieke telefoons getest; niet gepusht.
+
+Lokaal herhalen (Puppeteer buiten de app installeren; pas het pad aan):
+
+```sh
+python3 -m http.server 8765
+# In een tweede terminal vanuit de repository:
+for test in testen/*.cjs; do
+  SYSTEMPLOT_URL=http://localhost:8765 \
+  SYSTEMPLOT_PUPPETEER=/Users/wiardvasen/tafel/node_modules/puppeteer \
+  node "$test" || exit 1
+done
+```
