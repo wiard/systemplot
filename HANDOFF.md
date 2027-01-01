@@ -211,3 +211,21 @@ Gebouwd op `codex/f3-camera-only`; review en samenvoegen staan open. Alleen de c
 ## Fase 3, taak 10: afspraakkeuze
 
 Gebouwd op `codex/f3-afspraakkeuze`. Briefjes en scans met afwijkende afspraken bieden dezelfde expliciete keuze, ongeacht afspraakversie. Overnemen geeft max(beide versies)+1; identieke inhoud en ongewijzigd bewaren verhogen niets. Cache 20; tests aangepast en uitgebreid. Zie `verslagen/f3-10-afspraakkeuze.md` voor verificatie. agy-review blijft open: automatische goedkeuringscontrole blokkeert onbeperkte rechten en codeoverdracht naar de onvoldoende geverifieerde bestemming; expliciete toestemming nodig. Niet gepusht of samengevoegd.
+
+## Zes aan tafel
+
+Gebouwd op `codex/zes-aan-tafel` (`3756391`): zes stoelposities, limiet zes, volle-tafelactie, confetti en lokaal stickerboek met totalen zonder herkomstrelaties. Verwijderen maakt uitnodigen weer mogelijk en behoudt de markering tegen dubbel tellen. Alle 14 Node-testbestanden slagen. Zie `verslagen/zes-aan-tafel.md` en `verslagen/zes-aan-tafel-review.md`.
+
+Na review door agy zijn twee fixes toegevoegd:
+- sw.js VERSION verhoogd naar 28
+- Migratie voor bestaande opslag met 7-12 leden: leesToestand accepteert groepen met tot 12 leden
+
+Niet gepusht.
+
+### Besluit 23: fullCounted aanvaard
+
+De `fullCounted`-vlag per groep voorkomt dat een tafel na verwijderen en opnieuw aanvullen dubbel telt in `tablesFull`. De eigenaar heeft bevestigd dat de vlag in de versleutelde opslag staat en aanvaardt dat lokaal zichtbaar is welke groep ooit vol was. De vlag gaat niet naar andere telefoons. Vastgelegd in BESLUITEN.md.
+
+### Migratie 7-12 leden
+
+Bij groepen uit versie 27 met 7-12 leden worden alle leden getoond en behouden. Uitnodigen is geblokkeerd bij 6+. Geen lid verdwijnt stil.

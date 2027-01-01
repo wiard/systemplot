@@ -5,10 +5,10 @@ const puppeteer=require(process.env.SYSTEMPLOT_PUPPETEER||'puppeteer');
 const url=process.env.SYSTEMPLOT_URL||'http://localhost:8000';
 const baseline=execFileSync('git',['show','1a3af40:index.html'],{encoding:'utf8'}).replaceAll('BagelFatOne-Regular.ttf','BagelFatOne-Regular.woff2').replaceAll("format('truetype')","format('woff2')");
 const current=fs.readFileSync('index.html','utf8');
-// Alle overige schermen, mascotteposes en feestvormgeving blijven exact behouden.
+// De zes stoelen en stickerbadge hebben eigen regressies. Overige schermen, mascotteposes en feestvormgeving blijven exact behouden.
 // Het plakscherm (F3-7D) en de losse sleutelactie (F3-11b) hebben eigen regels.
 const css=html=>html.match(/<style>([\s\S]*?)<\/style>/)[1];
-assert.equal(css(current).replace(/^select\{[^\n]*\}\n/m,'').replace(/^#pasteBox\{[^\n]*\}\n/m,'').replace(/^\.group-key\{[^\n]*\}\n/m,''),css(baseline).replace('body[data-screen=scan],body[data-screen=invite],body[data-screen=return]','body[data-screen=scan],body[data-screen=invite]').replace('body[data-screen=settings],','body[data-screen=return],body[data-screen=settings],'));
+assert.equal(css(current).replace(/^\.members \.card\{[^\n]*\}/m,'.members .card{position:relative;margin:0}').replace(/^\.members \.empty-seat\{[^\n]*\}\n/m,'').replace(/^\.seed-badge\{[^\n]*\}\n/m,'').replace(/^select\{[^\n]*\}\n/m,'').replace(/^#pasteBox\{[^\n]*\}\n/m,'').replace(/^\.group-key\{[^\n]*\}\n/m,''),css(baseline).replace('body[data-screen=scan],body[data-screen=invite],body[data-screen=return]','body[data-screen=scan],body[data-screen=invite]').replace('body[data-screen=settings],','body[data-screen=return],body[data-screen=settings],'));
 for(const name of ['start','you','make','backup','lock']){
  const screen=html=>html.split('\n').find(line=>line.startsWith(name+':'));
  assert.equal(screen(current),name==='home'?screen(baseline).replace("${button('scan','scan')}","${button('scan','scan')}${button('readSecret','pasteNote')}"):screen(baseline),name);
@@ -33,7 +33,8 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`/tmp/f36-v12-${lang}-${width}-group.png`,fullPage:true});
  old=false;await p.reload();await p.waitForSelector('#unlock');assert.equal(await p.evaluate(()=>localStorage.getItem('tafel-opslag-2')),saved);
  await p.type('#pass','twaalf-tekens-123');await p.click('#unlock button');await p.waitForSelector('[data-a=open]');assert((await p.$eval('#app',e=>e.textContent)).includes('Groep uit versie 12'));
- await p.click('[data-a=open]');assert(await p.$eval('.members',e=>e.nextElementSibling.dataset.a==='invite'));
+ await p.click('[data-a=open]');assert(await p.$eval('.members',e=>e.nextElementSibling.textContent.includes('enough')||e.nextElementSibling.textContent.includes('genoeg')));
+ assert(await p.$('[data-a=invite]'));assert(await p.$eval('[data-a=invite]',e=>!!(e.compareDocumentPosition(document.querySelector('#appointment'))&Node.DOCUMENT_POSITION_FOLLOWING)));
  await p.screenshot({path:`/tmp/f36-v13-${lang}-${width}-group.png`,fullPage:true});
  await p.click('[data-a=invite]');assert.equal(await p.$eval('body',e=>getComputedStyle(e).backgroundColor),'rgb(59, 77, 255)');
  assert((await p.$eval('h1',e=>e.textContent)).includes(lang==='nl'?'Laat iedereen dit scannen':'Let everyone scan this'));
