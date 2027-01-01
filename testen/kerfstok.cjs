@@ -135,6 +135,55 @@ await run(a,'A.invite()');assert(!await run(a,`(async()=>{const p=decode(qrURL.s
 await submit(a,'expense','8');const fresh=await run(a,'envelope(st.cur,{boek:[kringGegevens.get(st.cur).boek.at(-1)]})');assert.equal(await run(c,`readNote(${JSON.stringify(fresh)}).then(()=>false,()=>true)`),true);
 for(const p of pages)for(const screen of ['group','house','ledger','bookShare']){if(screen==='bookShare')await run(p,'A.shareBook(kringGegevens.get(st.cur).boek[0]?.id)').catch(()=>{});else await run(p,`ga(${JSON.stringify(screen)})`);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${lang} ${width} ${screen}`)}
 await run(a,"ga('ledger')");await a.screenshot({path:`/tmp/kerfstok-${lang}-${width}.png`,fullPage:true});
+// Deposit tests - use member b who has no debt
+log('Stap: borg boeken');
+await run(b,"ga('ledger')");await b.$eval('#depositAmount',e=>e.value='50');await b.$eval('#depositUnit',e=>e.value='EUR');await b.$eval('#depositMemo',e=>e.value='contant bij Nachtlezer');await b.click('#deposit button');await b.waitForSelector('#debt');
+const depositEntry=await run(b,'kringGegevens.get(st.cur).boek.find(r=>r.type==="deposit")');assert(depositEntry,'deposit entry created');assert.equal(depositEntry.total,5000);
+const roomB=await run(b,`memberRoom(depositBalances(kringGegevens.get(st.cur).boek),bookBalances(kringGegevens.get(st.cur).boek),st.memberId,'EUR')`);assert.equal(roomB.deposit,5000,'deposit €50');assert.equal(roomB.room,5000-roomB.debt,'room = deposit - existing debt');
+log('Stap: borg bevestigen');
+await scan(a,await run(b,`envelope(st.cur,{boek:[kringGegevens.get(st.cur).boek.find(r=>r.type==='deposit')]})`));assert(await run(a,`kringGegevens.get(st.cur).boek.find(r=>r.type==='deposit')`));
+await run(a,`A.confirmBook(${JSON.stringify(depositEntry.id)})`);assert(await run(a,`Object.keys(kringGegevens.get(st.cur).boek.find(r=>r.id===${JSON.stringify(depositEntry.id)}).confirmations).length>0`));
+log('Stap: uitgave met borg');
+const bMemberIdInGroup=await run(b,'st.memberId');
+const balanceBefore=await run(b,`bookBalances(kringGegevens.get(st.cur).boek)['EUR']?.[st.memberId]||0`);
+// Create an expense where a is payer and b is one of the shared members, so b's balance decreases
+const aMemberId=await run(a,'st.memberId');
+await run(a,"ga('house')");await a.$eval('#payer',e=>e.value=e.querySelector('option').value);// Select first option (should be a)
+assert.equal(await a.$eval('#payer',e=>e.value),aMemberId,'payer should be a');
+await a.$eval('#amount',e=>e.value='60');await a.$eval('#unit',e=>e.value='EUR');await a.click('#expense button');await a.waitForSelector('#debt');
+const lastEntry=await run(a,'kringGegevens.get(st.cur).boek.at(-1)');
+assert.equal(lastEntry.type,'expense');assert.equal(lastEntry.unit,'EUR');assert.equal(lastEntry.payer,aMemberId,'payer is a');
+// b's part in the expense
+const bPart=lastEntry.parts.find(p=>p.id===bMemberIdInGroup);
+assert(bPart,`b (${bMemberIdInGroup}) should be in parts: ${JSON.stringify(lastEntry.parts.map(p=>p.id))}`);
+assert.equal(bPart.amount,3000,'b owes €30 of €60 expense');
+await scan(b,await run(a,`envelope(st.cur,{boek:[kringGegevens.get(st.cur).boek.at(-1)]})`));
+const balanceAfter=await run(b,`bookBalances(kringGegevens.get(st.cur).boek)['EUR']?.[st.memberId]||0`);
+assert(balanceAfter<balanceBefore,`b's balance decreased: ${balanceBefore} -> ${balanceAfter}`);
+// Check room calculation
+const roomAfterDebt=await run(b,`memberRoom(depositBalances(kringGegevens.get(st.cur).boek),bookBalances(kringGegevens.get(st.cur).boek),st.memberId,'EUR')`);
+assert.equal(roomAfterDebt.deposit,5000,'deposit still €50');
+// Room = deposit - debt. If balance is negative, debt = abs(balance), room < deposit.
+// If balance is positive or zero, debt = 0, room = deposit.
+if(balanceAfter<0){assert(roomAfterDebt.debt>0,'debt when balance negative');assert(roomAfterDebt.room<5000,'room < deposit when in debt')}
+else{assert.equal(roomAfterDebt.debt,0,'no debt when balance >= 0')}
+log('Stap: waarschuwing bij overschrijding');
+const overCheck=await run(b,`checkOverDeposit(kringGegevens.get(st.cur).boek,${roomAfterDebt.room+1000},st.memberId,'EUR')`);assert(overCheck<0,'over deposit warning needed');
+log('Stap: eindafrekening');
+const settlementRefund=await run(b,`settlementHtml(kringGegevens.get(st.cur).boek,st.memberId)`);assert(settlementRefund.length>0,'settlement shows something');
+log('Stap: tegenboeking borg');
+await run(b,`A.reverseBook(${JSON.stringify(depositEntry.id)})`);const reversedDeposit=await run(b,`kringGegevens.get(st.cur).boek.find(r=>r.reverse===${JSON.stringify(depositEntry.id)})`);assert(reversedDeposit,'deposit reversal exists');assert.equal(reversedDeposit.direction,-1);
+const roomAfterReverse=await run(b,`memberRoom(depositBalances(kringGegevens.get(st.cur).boek),bookBalances(kringGegevens.get(st.cur).boek),st.memberId,'EUR')`);assert.equal(roomAfterReverse.deposit,0,'deposit reversed');
+log('Stap: borg in andere eenheid');
+await run(b,"ga('ledger')");await b.$eval('#depositAmount',e=>e.value='5');await b.$eval('#depositUnit',e=>e.value='liter water');await b.click('#deposit button');await b.waitForSelector('#debt');
+const waterDeposit=await run(b,`depositBalances(kringGegevens.get(st.cur).boek)['liter water']?.[st.memberId]`);assert.equal(waterDeposit,500,'water deposit separate');
+const eurRoom=await run(b,`memberRoom(depositBalances(kringGegevens.get(st.cur).boek),bookBalances(kringGegevens.get(st.cur).boek),st.memberId,'EUR')`);assert.equal(eurRoom.deposit,0,'EUR deposit still zero after water deposit');
+log('Stap: export even lang als briefje');
+const depositForExport=await run(b,'kringGegevens.get(st.cur).boek.find(r=>r.type==="deposit")');await run(b,`A.shareBook(${JSON.stringify(depositForExport.id)})`);const exportedDeposit=await b.$eval('#noteText',e=>e.value);const noteLength=await run(b,'makeNote(st.cur).then(x=>x.length)');assert.equal(exportedDeposit.length,noteLength,'deposit export same length as note');
+// Sync deposit entries one by one to a so backup contains them (envelope has size limit)
+for(const entry of await run(b,'kringGegevens.get(st.cur).boek.filter(r=>r.type==="deposit"||r.reverse)')){
+await scan(a,await run(b,`envelope(st.cur,{boek:[kringGegevens.get(st.cur).boek.find(r=>r.id===${JSON.stringify(entry.id)})]})`));
+}
 const backupData=await run(a,"backup('reserve-proef-123',JSON.stringify(st))"),backupFile=path.join(require('node:os').tmpdir(),`kerfstok-backup-${process.pid}.json`);fs.writeFileSync(backupFile,backupData);
 try{
  log('Stap: wis alles');

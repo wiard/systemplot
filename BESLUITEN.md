@@ -27,6 +27,7 @@ Stand: 1 januari 2027. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
 23. **fullCounted-vlag per groep is aanvaardbaar** (1 januari 2027). De lokale vlag `fullCounted` voorkomt dat een tafel na verwijderen en opnieuw aanvullen dubbel telt in het stickerboek. De vlag staat uitsluitend in de versleutelde opslag, gaat niet naar andere telefoons en geeft geen rechten. Dat lokaal zichtbaar is welke groep ooit vol was, is aanvaard.
 24. **Alleen leden ondertekenen kerfstokhandelingen** (1 januari 2027). Een handeling is geldig als de handtekening klopt tegen de ondertekeningssleutel van een lid uit de bekende ledenlijst. Sleutelwisseling gebeurt eenmalig bij toetreden, wederzijds via QR. De sleutels staan in de versleutelde opslag en blijven bewaard. Sleutels gaan niet mee in de exportenvelop.
 25. **Kerfstokregels alleen via plakken** (1 januari 2027). De envelop van 2048 bytes is te groot voor een leesbare QR. QR blijft alleen voor aansluiten en voor de eenmalige uitwisseling van ondertekeningssleutels.
+26. **Borg in de kerfstok** (1 januari 2027). Een groep kan per lid een borg bijhouden als garantie. Systemplot bewaart nooit geld: de borg ligt buiten de app, bijvoorbeeld contant bij een penningmeester. De app houdt alleen bij hoeveel ieder inlegde en waarschuwt bij te veel schuld. Er is geen partij die borgen van meerdere groepen bewaart.
 
 ## Nog open (niet zelf invullen, voorleggen)
 

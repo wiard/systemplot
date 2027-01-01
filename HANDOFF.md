@@ -2,6 +2,22 @@
 
 Stand: 1 januari 2027. Dit bestand wordt na elke taak bijgewerkt.
 
+## Versie 30 — borg in de kerfstok
+
+Besluit 26 vastgelegd in BESLUITEN.md.
+
+Wijzigingen:
+- Nieuw regeltype `deposit` voor borgen, ondertekend door inlegger, bevestigd door ander lid
+- Per lid op Kerfstok-tabblad: borg, schuld en ruimte per eenheid
+- Waarschuwing vóór opslaan als nieuwe schuld de borg overschrijdt
+- Eindafrekening per lid: krijgt terug of tekort
+- Tegenboeking via `A.reverseBook()`, geen verwijdering
+- Nieuwe functies: `depositBalances`, `memberRoom`, `checkOverDeposit`, `memberStatusHtml`, `settlementHtml`
+
+Tests: kerfstok.cjs geslaagd (nl/en × 390/1280). Borg boeken, bevestigen, ruimte berekenen, overschrijdingswaarschuwing, eindafrekening, tegenboeking, aparte eenheden, export 2048 bytes.
+
+Cache 30, app 0.1.6. Zie `verslagen/besluit-26-borg-kerfstok.md`. Niet gepusht.
+
 ## Versie 29 — kerfstokregels via plakken
 
 Besluit 24 en 25 vastgelegd in BESLUITEN.md.
