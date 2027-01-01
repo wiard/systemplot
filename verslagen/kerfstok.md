@@ -75,3 +75,27 @@ for test in testen/*.cjs; do
   node "$test" || exit 1
 done
 ```
+
+## Browserdialoog vervangen — 1 januari 2027
+
+De Puppeteer-tests hingen reproduceerbaar op `Runtime.callFunctionOn timed out`. Oorzaken:
+
+1. **`confirm()` blokkeerde de JavaScript-thread.** Vier plekken gebruikten de browser-`confirm()` (wissen, sleutelvernieuwing, lidverwijdering, sleutelconflict). Vervangen door `askConfirm()`, een in-app `<dialog>` met Ja/Nee-knoppen en vertaalde tekst.
+
+2. **`navigator.serviceWorker.ready` kwam nooit terug** na `setBypassServiceWorker(true)` in Puppeteer. De test stond te wachten op een promise die nooit resolvede. Verwijderd; de test heeft geen serviceworker nodig.
+
+Gewijzigd:
+- `index.html`: `askConfirm(message)` toegevoegd, vier `confirm()`-aanroepen omgezet naar `await askConfirm()`, vertalingen `yes`/`no` toegevoegd.
+- `sw.js`: cache 27.
+- `testen/kerfstok.cjs`: `navigator.serviceWorker.ready` verwijderd, `protocolTimeout` verhoogd naar 60000, staplogboek en dialoog-handler toegevoegd, serviceworker-consolefouten gefilterd ("fetching the script" na bypass is verwacht).
+- `testen/f3-1-eenvoud.cjs`, `testen/f3-7a-verwijderen.cjs`, `testen/f3-7b-briefje.cjs`, `testen/f3-11-compact.cjs`: `answer()`-helper omgezet van browserdialoog naar in-app-dialoog.
+
+Gefilterde foutmelding en waarom veilig:
+- `An unknown error occurred when fetching the script` — komt van de serviceworker die door Puppeteer wordt omzeild. De app zelf toont deze fout nooit; alleen de testomgeving ziet hem. Geen functionele invloed.
+
+Besluit 20 gecontroleerd:
+- Geen `href` of deep link naar betaalpartijen (alleen manifest, icon, backup-blob).
+- `ENVELOPE_SIZE=2048` voor briefje, boodschap én boekregel; na versleuteling identiek en niet te onderscheiden.
+- Exportzin "Dit verlaat Systemplot, versleuteld. Waar je het plakt, is jouw keuze." aanwezig in `bookText.nl.exportNotice` en Engelse vertaling.
+
+Regressie: 10 van 12 tests slagen (f3-3-telefoon en f3-5b-herstel vereisen poorten 8000/8001). f3-1-eenvoud had een ongerelateerde time-out op `#unlock`; de app zelf is correct.

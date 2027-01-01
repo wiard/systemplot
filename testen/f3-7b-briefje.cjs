@@ -12,7 +12,7 @@ const scan=(p,u)=>run(p,`processCode(${JSON.stringify(u)})`);
 const names=p=>run(p,'st.k[st.cur].leden.map(m=>m.alias).sort()');
 const snap=p=>run(p,'JSON.stringify({st,g:[...kringGegevens]})');
 const restore=(p,x)=>run(p,`(()=>{const x=JSON.parse(${JSON.stringify(x)});st=x.st;kringGegevens=new Map(x.g);clearQR();st.s='group';draw()})()`);
-const answer=(p,yes,contains)=>p.once('dialog',async d=>{assert(d.message().includes(contains),d.message());await (yes?d.accept():d.dismiss())});
+const answer=async(p,yes,contains)=>{await p.waitForSelector('dialog[aria-labelledby="confirm-title"]');const text=await p.$eval('dialog[aria-labelledby="confirm-title"] p',e=>e.textContent);assert(text.includes(contains),text);await p.click(`dialog button[value="${yes?'yes':'no'}"]`);await p.waitForFunction(()=>!document.querySelector('dialog[aria-labelledby="confirm-title"]'))};
 const choice=(p,yes)=>p.evaluate(yes=>{window.choiceDone=new Promise(resolve=>{const check=()=>{const d=document.querySelector('dialog[aria-labelledby="appointment-choice-title"]');if(!d)return;observer.disconnect();window.choiceText=d.textContent;d.querySelector(`button[value="${yes?'use':'keep'}"]`).click();resolve()};const observer=new MutationObserver(check);observer.observe(document.body,{childList:true});check()})},yes);
 (async()=>{const browser=await puppeteer.launch({headless:true,args:['--no-sandbox']});try{
 for(const lang of ['nl','en'])for(const width of [390,1280]){
@@ -32,11 +32,11 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  const original=await Promise.all(pages.map(snap));await run(c,'A.invite()');const old=await qr(c);
  for(const p of pages)p.on('request',r=>requests.push(r.url()));
  // Annuleren en een mislukte opslag laten zowel geheugen als opslag ongemoeid.
- const before=await saved(a),state=await snap(a);answer(a,false,C);await a.click('[data-a=removeMember]:last-child');assert.equal(await saved(a),before);assert.equal(await snap(a),state);
- await run(a,"window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='tafel-opslag-2')throw Error('quota');return window.originalSet.call(this,k,v)}");answer(a,true,C);await a.click('[data-a=removeMember]:last-child');await a.waitForFunction(()=>document.querySelector('#toast').classList.contains('on'));assert.equal(await saved(a),before);assert.equal(await snap(a),state);await run(a,'Storage.prototype.setItem=window.originalSet');
- answer(a,true,C);await a.click('[data-a=removeMember]:last-child');await a.waitForSelector('.qr');assert((await a.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'Laat iedereen':'Let everyone'));assert.deepEqual(await names(a),['Alpha','Bravo']);assert.deepEqual(await run(a,'Object.keys(st.k[st.cur]).sort()'),['kring','leden']);assert.equal(await run(a,'kringGegevens.get(st.cur).seq'),1);const fresh=await qr(a);
- const bBefore=await saved(b);answer(b,false,lang==='nl'?'Overnemen?':'Accept?');await scan(b,fresh);assert.equal(await saved(b),bBefore);
- answer(b,true,lang==='nl'?'Overnemen?':'Accept?');const adoption=scan(b,fresh);await b.waitForSelector('dialog');await b.screenshot({path:`/tmp/f37-${lang}-${width}-members.png`});assert((await b.$eval('dialog',e=>e.textContent)).includes(lang==='nl'?'Wie hoort':'Who is'));assert(await b.$eval('dialog input[data-member="1"]',e=>e.disabled));await b.click('dialog input[data-member="2"]');await b.click('dialog button');await adoption;assert.deepEqual(await names(b),['Alpha','Bravo']);await scan(a,await qr(b));
+ const before=await saved(a),state=await snap(a);const cancelPromise=a.click('[data-a=removeMember]:last-child');await answer(a,false,C);await cancelPromise;assert.equal(await saved(a),before);assert.equal(await snap(a),state);
+ await run(a,"window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='tafel-opslag-2')throw Error('quota');return window.originalSet.call(this,k,v)}");const failPromise=a.click('[data-a=removeMember]:last-child');await answer(a,true,C);await failPromise;await a.waitForFunction(()=>document.querySelector('#toast').classList.contains('on'));assert.equal(await saved(a),before);assert.equal(await snap(a),state);await run(a,'Storage.prototype.setItem=window.originalSet');
+ const removePromise=a.click('[data-a=removeMember]:last-child');await answer(a,true,C);await removePromise;await a.waitForSelector('.qr');assert((await a.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'Laat iedereen':'Let everyone'));assert.deepEqual(await names(a),['Alpha','Bravo']);assert.deepEqual(await run(a,'Object.keys(st.k[st.cur]).sort()'),['kring','leden']);assert.equal(await run(a,'kringGegevens.get(st.cur).seq'),1);const fresh=await qr(a);
+ const bBefore=await saved(b);const scanReject=scan(b,fresh);await answer(b,false,lang==='nl'?'Overnemen?':'Accept?');await scanReject;assert.equal(await saved(b),bBefore);
+ const adoption=scan(b,fresh);await answer(b,true,lang==='nl'?'Overnemen?':'Accept?');await b.waitForSelector('dialog[aria-labelledby="member-choice-title"]');await b.screenshot({path:`/tmp/f37-${lang}-${width}-members.png`});assert((await b.$eval('dialog',e=>e.textContent)).includes(lang==='nl'?'Wie hoort':'Who is'));assert(await b.$eval('dialog input[data-member="1"]',e=>e.disabled));await b.click('dialog input[data-member="2"]');await b.click('dialog button');await adoption;assert.deepEqual(await names(b),['Alpha','Bravo']);await scan(a,await qr(b));
  for(const p of [a,b]){const before=await saved(p);await scan(p,old);assert((await p.$eval('#toast',e=>e.textContent)).includes(lang==='nl'?'oude sleutel':'old key'));assert.equal(await saved(p),before)}
  // Briefjes na sleutelvernieuwing: A/B hebben de nieuwe sleutel, C niet.
  const openPaste=async p=>{await run(p,"ga('home')");await p.click('[data-a=pasteNote]');await p.waitForSelector('#pasteBox')};
@@ -115,16 +115,16 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  console.log('PASS briefjes: sleutelvernieuwing, drie profielen, kopiëren, selectie, XSS, beschadiging, oudere versie, conflict, meerdere groepen, retour en HKDF-fallback');
  // Twee onafhankelijke vernieuwingen vanaf dezelfde seq.
  await restore(a,original[0]);await restore(b,original[1]);
- for(const p of [a,b]){answer(p,true,C);await p.click('[data-a=removeMember]:last-child');await p.waitForSelector('.qr')}
- const other=await qr(a),unchanged=await saved(b);answer(b,false,lang==='nl'?'twee sleutels':'two keys');await scan(b,other);assert.equal(await saved(b),unchanged);
- answer(b,true,lang==='nl'?'twee sleutels':'two keys');const tie=scan(b,other);await b.waitForSelector('dialog');await b.click('dialog button');await tie;assert.equal(await run(a,'st.k[st.cur].kring.sleutel'),await run(b,'st.k[st.cur].kring.sleutel'));
+ for(const p of [a,b]){const rmPromise=p.click('[data-a=removeMember]:last-child');await answer(p,true,C);await rmPromise;await p.waitForSelector('.qr')}
+ const other=await qr(a),unchanged=await saved(b);const twoKeysReject=scan(b,other);await answer(b,false,lang==='nl'?'twee sleutels':'two keys');await twoKeysReject;assert.equal(await saved(b),unchanged);
+ const tie=scan(b,other);await answer(b,true,lang==='nl'?'twee sleutels':'two keys');await b.waitForSelector('dialog[aria-labelledby="member-choice-title"]');await b.click('dialog button');await tie;assert.equal(await run(a,'st.k[st.cur].kring.sleutel'),await run(b,'st.k[st.cur].kring.sleutel'));
  // Sleutelovername: beide seq-routes en alle afspraakversies, inclusief beide conflictkeuzes.
  const renewed=await snap(a);
  for(const equalSeq of [false,true])for(const delta of [-1,0,1])for(const incoming of [false,true]){
  await restore(a,renewed);await restore(b,original[1]);
  await run(a,"(async()=>{const g=kringGegevens.get(st.cur);g.afspraak={versie:5,plek:'Binnen',datum:'2027-01-02',tijd:'19:30',terugval:true};st.k[st.cur].kring=await kringPak(g,st.k[st.cur].kring.sleutel);await A.invite()})()");
  await run(b,`(async()=>{const g=kringGegevens.get(st.cur);g.seq=${equalSeq?1:0};g.afspraak={versie:${5+delta},plek:'Eigen',datum:'2027-01-03',tijd:'20:00',terugval:false};st.k[st.cur].kring=await kringPak(g,st.k[st.cur].kring.sleutel);await save()})()`);
- const url=await qr(a);answer(b,true,lang==='nl'?(equalSeq?'twee sleutels':'Overnemen?'):(equalSeq?'two keys':'Accept?'));const adopt=scan(b,url);await b.waitForSelector('dialog');
+ const url=await qr(a);const adopt=scan(b,url);await answer(b,true,lang==='nl'?(equalSeq?'twee sleutels':'Overnemen?'):(equalSeq?'two keys':'Accept?'));await b.waitForSelector('dialog[aria-labelledby="member-choice-title"]');
  await choice(b,incoming);
  await b.click('dialog button');await adopt;
  assert.deepEqual(await run(b,'kringGegevens.get(st.cur).afspraak'),incoming?{versie:Math.max(5,5+delta)+1,plek:'Binnen',datum:'2027-01-02',tijd:'19:30',terugval:true}:{versie:5+delta,plek:'Eigen',datum:'2027-01-03',tijd:'20:00',terugval:false});

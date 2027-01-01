@@ -64,8 +64,13 @@ for(const lang of ['nl','en'])for(const width of [390,1280]){
  const beforeCancel=await snapshot();
  const question=lang==='nl'?'Iedereen ligt eruit en moet jouw code opnieuw scannen. Doorgaan?':'Everyone is locked out and must scan your code again. Continue?';
  for(const accept of [false,true]){
-  const dialogSeen=new Promise((resolve,reject)=>host.once('dialog',async dialog=>{try{assert.equal(dialog.type(),'confirm');assert.equal(dialog.message(),question);await (accept?dialog.accept():dialog.dismiss());resolve()}catch(e){reject(e)}}));
-  await host.click('[data-a=renewGroupKey]');await dialogSeen;
+  const clickPromise=host.click('[data-a=renewGroupKey]');
+  await host.waitForSelector('dialog[aria-labelledby="confirm-title"]');
+  const text=await host.$eval('dialog[aria-labelledby="confirm-title"] p',e=>e.textContent);
+  assert.equal(text,question);
+  await host.click(`dialog button[value="${accept?'yes':'no'}"]`);
+  await host.waitForFunction(()=>!document.querySelector('dialog[aria-labelledby="confirm-title"]'));
+  await clickPromise;
   if(!accept){assert.equal(await snapshot(),beforeCancel);assert.equal(await run(host,'st.s'),'group')}
  }
  const oldKey=JSON.parse(beforeCancel).st.k[await run(host,'st.cur')].kring.sleutel;await host.waitForSelector('.qr');assert.equal(await run(host,'kringGegevens.get(st.cur).seq'),1);assert.notEqual(await run(host,'st.k[st.cur].kring.sleutel'),oldKey);assert.equal(await run(host,'st.k[st.cur].leden.length'),1);assert((await host.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'opnieuw scannen':'scan again'));

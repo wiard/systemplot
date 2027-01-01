@@ -108,6 +108,8 @@ const L={
     "passHelp": "Drie losse woorden zijn makkelijk te onthouden. Minstens 12 tekens. Vergeten is kwijt: niemand kan hem herstellen.",
     "emoji": "Emoji",
     "done": "Klaar",
+    "yes": "Ja",
+    "no": "Nee",
     "home": "Thuis",
     "empty": "Nog geen groep. Begin er een!",
     "make": "Maak groep",
@@ -167,6 +169,8 @@ const L={
     "passHelp": "Three random words are easy to remember. At least 12 characters. Forget it and it's gone: nobody can reset it.",
     "emoji": "Emoji",
     "done": "Done",
+    "yes": "Yes",
+    "no": "No",
     "home": "Home",
     "empty": "No group yet. Start one!",
     "make": "Make a group",
@@ -333,7 +337,8 @@ const draw=()=>{clearMessage();syncInviteRefresh();dismissParty();document.body.
 let noteText='';
 app.addEventListener('input',e=>{if(e.target.id==='messageBox'){e.target.value=e.target.value.slice(0,500);$('messageRemaining').textContent=500-e.target.value.length;$('messageOutput').value='';$('messageResult').hidden=true;messageEpoch++}});
 app.addEventListener('focusin',e=>{if(['noteText','messageOutput'].includes(e.target.id))e.target.select()});
-const A={ga,taal:()=>{stopCamera();st.taal=st.taal==='nl'?'en':'nl';draw();if(st.s==='scan')startCamera();if(opslagKey)save().catch(()=>toast(t('storageError')))},open:id=>{if(!st.k[id])return;st.cur=id;ga('group')},erase:()=>{if(!confirm(t('eraseQuestion')))return;const taal=st.taal;stopCamera();clearQR();store.clear();wisReserve();bookExports=[];bookParts.clear();kringGegevens.clear();moment=null;st=leeg();st.taal=taal;oldData=false;draw();toast(t('erased'))}};
+const askConfirm=message=>new Promise(resolve=>{const dialog=document.createElement('dialog');dialog.setAttribute('aria-labelledby','confirm-title');dialog.innerHTML=`<form method="dialog"><p id="confirm-title">${esc(message)}</p><button value="no" class="sec">${t('no')}</button><button value="yes" class="pri">${t('yes')}</button></form>`;dialog.addEventListener('close',()=>{dialog.remove();resolve(dialog.returnValue==='yes')},{once:true});document.body.append(dialog);dialog.showModal()});
+const A={ga,taal:()=>{stopCamera();st.taal=st.taal==='nl'?'en':'nl';draw();if(st.s==='scan')startCamera();if(opslagKey)save().catch(()=>toast(t('storageError')))},open:id=>{if(!st.k[id])return;st.cur=id;ga('group')},erase:async()=>{if(!await askConfirm(t('eraseQuestion')))return;const taal=st.taal;stopCamera();clearQR();store.clear();wisReserve();bookExports=[];bookParts.clear();kringGegevens.clear();moment=null;st=leeg();st.taal=taal;oldData=false;draw();toast(t('erased'))}};
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||busy)return;try{await A[b.dataset.a](b.dataset.v)}catch(e){toast(t(e.message)||t('error'))}});
 app.addEventListener('submit',async e=>{
 e.preventDefault();if(busy)return;
@@ -566,7 +571,7 @@ let same=false;
 let selected=st.k[p.gid]?.leden||[];
 if(changed){
 if(g.seq<local.seq){const message=t('oldKey').replaceAll('{naam}',()=>p.host.alias);if($('scan-status'))$('scan-status').textContent=message;else toast(message);return}
-if(!confirm(t(g.seq>local.seq?'renewKey':'twoKeys').replaceAll('{naam}',()=>p.host.alias).replaceAll('{groep}',()=>g.naam)))return;
+if(!await askConfirm(t(g.seq>local.seq?'renewKey':'twoKeys').replaceAll('{naam}',()=>p.host.alias).replaceAll('{groep}',()=>g.naam)))return;
 selected=await chooseMembers(selected,p.host);
 if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
 }
@@ -628,7 +633,7 @@ dialog.addEventListener('cancel',e=>e.preventDefault());dialog.addEventListener(
 });
 A.removeMember=async lidId=>{
 const gid=st.cur,k=st.k[gid],lid=k?.leden.find(m=>m.id===lidId);if(!lid||lid.id===st.memberId)return;
-const g=kringGegevens.get(gid);if(!confirm(t('removeQuestion').replaceAll('{naam}',()=>lid.alias)))return;
+const g=kringGegevens.get(gid);if(!await askConfirm(t('removeQuestion').replaceAll('{naam}',()=>lid.alias)))return;
 busy=true;const generation=opslagGeneratie;
 try{
 const updated={...g,seq:g.seq+1},kring=await kringPak(updated);
@@ -638,7 +643,7 @@ await store.set(next);
 st=next;kringGegevens.set(gid,updated);moment=null;clearQR();showRescan=true;await A.invite();
 }finally{busy=false}
 };
-A.renewGroupKey=async()=>{const gid=st.cur,k=st.k[gid],g=kringGegevens.get(gid);if(!k||!confirm(t('renewConfirm')))return;
+A.renewGroupKey=async()=>{const gid=st.cur,k=st.k[gid],g=kringGegevens.get(gid);if(!k||!await askConfirm(t('renewConfirm')))return;
 busy=true;const generation=opslagGeneratie;
 try{
 const updated={...g,seq:g.seq+1},kring=await kringPak(updated);
