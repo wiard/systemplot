@@ -1,10 +1,16 @@
 # Overdracht (HANDOFF)
 
-Stand: 31 december 2026. Dit bestand wordt na elke taak bijgewerkt.
+Stand: 1 januari 2027. Dit bestand wordt na elke taak bijgewerkt.
 
-## Kerfstok — herstel na review
+## Kerfstok — versie 27
 
-Op `codex/kerfstok`: maker uitgesloten van bevestigingen, status per wederpartij, historische regels via actuele envelop toegestaan, uitnodigingssleutels beperkt tot actieve leden en gevalideerd. Compacte velden houden de afspraak-QR op 458 tekens. Cache 26. Alle 13 `testen/*.cjs` uitgevoerd en geslaagd, inclusief uitgebreide Kerfstokregressies in NL/EN op mobiel en desktop; verouderde testfixtures bijgewerkt. Zie `verslagen/kerfstok.md` voor wijzigingen en lokale verificatie. Niet gepusht.
+Samengevoegd op main en gepusht (`ecbf820`). Alle 13 `testen/*.cjs` geslaagd. Eerdere melding "10 van 12" kwam door een vreemd node-proces op poort 8000, niet door de code; na opruimen slaagden alle tests.
+
+Browser-`confirm()` vervangen door in-app dialoog (`askConfirm()`). Vier plekken: wissen, sleutelvernieuwing, lidverwijdering, sleutelconflict. Cache 27.
+
+agy-review ontbreekt: agy liep twee keer vast op zijn goedkeuringscontrole. De dirigent deed de review; de eigenaar gaf akkoord.
+
+Zie `verslagen/kerfstok.md` voor wijzigingen, besluit-20-controle en lokale verificatie.
 
 ## Versie 24 — herstel joined-scherm
 

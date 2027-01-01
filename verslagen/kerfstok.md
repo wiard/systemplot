@@ -98,4 +98,4 @@ Besluit 20 gecontroleerd:
 - `ENVELOPE_SIZE=2048` voor briefje, boodschap én boekregel; na versleuteling identiek en niet te onderscheiden.
 - Exportzin "Dit verlaat Systemplot, versleuteld. Waar je het plakt, is jouw keuze." aanwezig in `bookText.nl.exportNotice` en Engelse vertaling.
 
-Regressie: 10 van 12 tests slagen (f3-3-telefoon en f3-5b-herstel vereisen poorten 8000/8001). f3-1-eenvoud had een ongerelateerde time-out op `#unlock`; de app zelf is correct.
+Regressie: alle 13 tests geslaagd. Eerdere melding "10 van 12" kwam door een vreemd node-proces op poort 8000; na opruimen slaagden alle tests.

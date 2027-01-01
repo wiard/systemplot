@@ -7,8 +7,10 @@ Je bent Claude Code en in deze repo de **dirigent**. Je plant, verdeelt, control
 | Wie | Rol | Aanroep |
 |---|---|---|
 | Claude (jij) | Dirigent: opdracht schrijven, beoordelen, testen, samenvoegen | |
-| Codex | Bouwer | `codex exec --approve-for-me -C <worktree> "<opdracht>"` |
-| agy (Gemini) | Beoordelaar, of bouwer bij teksten en pagina's | `agy --dangerously-skip-permissions -p "<opdracht>"` in de worktree |
+| Codex | Bouwer | `gtimeout 1800 codex exec --approve-for-me -C <worktree> "<opdracht>" < /dev/null` |
+| agy (Gemini) | Beoordelaar, of bouwer bij teksten en pagina's | `gtimeout 900 agy --dangerously-skip-permissions -p "<opdracht>" < /dev/null` in de worktree |
+
+Vraagt agy om toestemming of loopt hij af: review zelf doen, verslag schrijven, melden dat agy uitviel. Nooit wachten.
 
 ## Werkwijze
 
@@ -22,7 +24,7 @@ Je bent Claude Code en in deze repo de **dirigent**. Je plant, verdeelt, control
 
 ## Vaste regels
 
-- **Niemand pusht.** De eigenaar doet elke `git push` zelf. Commits voorbereiden mag.
+- **Niemand pusht, tenzij de eigenaar in de opdracht expliciet akkoord geeft; dan alleen na groene tests.**
 - Geen sleutels, reservekopieën of gegevens van testers in de repo.
 - Verzin geen gebruikers, cijfers of testresultaten. Voorbeeldinhoud blijft herkenbaar als proef (oranje stippelkaders).
 - Gebruik `esc()` voor alle invoer van gebruikers die in HTML komt.
@@ -30,9 +32,14 @@ Je bent Claude Code en in deze repo de **dirigent**. Je plant, verdeelt, control
 - Beloof in teksten niets wat de code niet doet: noem berichten pas versleuteld als ze dat zijn, en de app pas anoniem als niets mensen herkenbaar maakt.
 - Wat niet in het plan staat, gebeurt niet. Nieuwe ideeën gaan als voorstel naar HANDOFF.md.
 - Open besluiten in BESLUITEN.md vul je nooit zelf in. Leg ze voor in HANDOFF.md.
+- HANDOFF.md en verslag noemen altijd dezelfde testuitslag.
+
+## Tests
+
+Controleer met `lsof -i :8000 -i :8001` dat poort 8000 en 8001 vrij zijn vóór je tests draait. Kill nooit een proces dat je niet zelf startte; meld het en wacht op instructies.
 
 ## Stijl
 
 Nederlands, direct en droog, zonder reclametaal en zonder opsommingen met pijltjes. Eerlijke kritiek gaat boven instemming.
 
-Actief plan: `plan/fase-2.md` (fase 1 is klaar).
+Actief plan: `plan/fase-3.md`.
