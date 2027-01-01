@@ -222,10 +222,10 @@ Na review door agy zijn twee fixes toegevoegd:
 
 Niet gepusht.
 
-### Open besluit: fullCounted
+### Besluit 23: fullCounted aanvaard
 
-De `fullCounted`-vlag per groep voorkomt dat een tafel na verwijderen en opnieuw aanvullen dubbel telt in `tablesFull`. De vlag onthult echter lokaal dat een specifieke groep ooit vol was (spanning met besluit 9 en 18).
+De `fullCounted`-vlag per groep voorkomt dat een tafel na verwijderen en opnieuw aanvullen dubbel telt in `tablesFull`. De eigenaar heeft bevestigd dat de vlag in de versleutelde opslag staat en aanvaardt dat lokaal zichtbaar is welke groep ooit vol was. De vlag gaat niet naar andere telefoons. Vastgelegd in BESLUITEN.md.
 
-**Opties:**
-1. **Accepteren:** De vlag blijft; lokaal is zichtbaar welke groep ooit vol was, maar dit gaat niet naar andere telefoons.
-2. **Verwijderen:** De vlag verdwijnt; een tafel die opnieuw vol raakt telt opnieuw mee in `tablesFull`.
+### Migratie 7-12 leden
+
+Bij groepen uit versie 27 met 7-12 leden worden alle leden getoond en behouden. Uitnodigen is geblokkeerd bij 6+. Geen lid verdwijnt stil.
