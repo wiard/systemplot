@@ -214,4 +214,18 @@ Gebouwd op `codex/f3-afspraakkeuze`. Briefjes en scans met afwijkende afspraken 
 
 ## Zes aan tafel
 
-Gebouwd op `codex/zes-aan-tafel`: zes stoelposities, limiet zes, volle-tafelactie, confetti en lokaal stickerboek met totalen zonder herkomstrelaties. Verwijderen maakt uitnodigen weer mogelijk en behoudt de markering tegen dubbel tellen. Alle 14 Node-testbestanden slagen; drie afgebroken Chromiumruns zijn afzonderlijk groen herhaald. Zie `verslagen/zes-aan-tafel.md` voor bestanden, controles en lokale verificatie. Niet gepusht.
+Gebouwd op `codex/zes-aan-tafel` (`3756391`): zes stoelposities, limiet zes, volle-tafelactie, confetti en lokaal stickerboek met totalen zonder herkomstrelaties. Verwijderen maakt uitnodigen weer mogelijk en behoudt de markering tegen dubbel tellen. Alle 14 Node-testbestanden slagen. Zie `verslagen/zes-aan-tafel.md` en `verslagen/zes-aan-tafel-review.md`.
+
+Na review door agy zijn twee fixes toegevoegd:
+- sw.js VERSION verhoogd naar 28
+- Migratie voor bestaande opslag met 7-12 leden: leesToestand accepteert groepen met tot 12 leden
+
+Niet gepusht.
+
+### Open besluit: fullCounted
+
+De `fullCounted`-vlag per groep voorkomt dat een tafel na verwijderen en opnieuw aanvullen dubbel telt in `tablesFull`. De vlag onthult echter lokaal dat een specifieke groep ooit vol was (spanning met besluit 9 en 18).
+
+**Opties:**
+1. **Accepteren:** De vlag blijft; lokaal is zichtbaar welke groep ooit vol was, maar dit gaat niet naar andere telefoons.
+2. **Verwijderen:** De vlag verdwijnt; een tafel die opnieuw vol raakt telt opnieuw mee in `tablesFull`.

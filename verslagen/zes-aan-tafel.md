@@ -32,3 +32,14 @@ export SYSTEMPLOT_PUPPETEER=/Users/wiardvasen/tafel/node_modules/puppeteer
 export SYSTEMPLOT_URL=http://localhost:8000
 for test in testen/*.cjs; do node "$test" || exit 1; done
 ```
+
+## Reviewfixes (1 januari 2027)
+
+Na beoordeling door agy zijn twee fixes toegevoegd:
+
+1. `sw.js` VERSION verhoogd van 27 naar 28. Bestaande offline installaties krijgen de update nu via de updatebalk.
+2. Migratie voor bestaande opslag met 7-12 leden: `leesToestand` accepteert groepen met tot 12 leden, zodat gebruikers met grotere groepen uit versie 27 niet worden buitengesloten. Nieuwe uitnodigingen blijven geblokkeerd bij 6+.
+
+## Open besluit
+
+De `fullCounted`-vlag per groep voorkomt dat een tafel na verwijderen en opnieuw aanvullen dubbel telt in `tablesFull`. Deze vlag onthult echter lokaal dat een specifieke groep ooit vol was. De eigenaar moet beslissen of dit aanvaardbaar is of dat de vlag moet verdwijnen (met als gevolg dat opnieuw vollopen opnieuw meetelt).
