@@ -2,6 +2,21 @@
 
 Stand: 1 januari 2027. Dit bestand wordt na elke taak bijgewerkt.
 
+## Versie 29 — kerfstokregels via plakken
+
+Besluit 24 en 25 vastgelegd in BESLUITEN.md.
+
+Wijzigingen:
+- QR-code voor kerfstokregels verwijderd; delen gaat via "Verstuur via…" en "Kopieer"
+- Melding bij ontbrekende ondertekeningssleutels: "Scan elkaar één keer om de kerfstok te gebruiken."
+- Tekst `bookQR` vervangen door `keysNeeded`
+
+Wat al werkte (besluit 24): ondertekeningssleutels in versleutelde opslag, uitwisseling via groeps-QR, validatie bij import, foutmelding bij onbekende sleutel.
+
+Tests: kerfstok.cjs geslaagd (nl/en × 390/1280). Enkele andere tests niet uitgevoerd; er draaide een bestaande server op poort 8000.
+
+Cache 29, app 0.1.5. Zie `verslagen/besluit-25-kerfstok-delen.md`. Niet gepusht.
+
 ## Kerfstok — versie 27
 
 Samengevoegd op main en gepusht (`ecbf820`). Alle 13 `testen/*.cjs` geslaagd. Eerdere melding "10 van 12" kwam door een vreemd node-proces op poort 8000, niet door de code; na opruimen slaagden alle tests.

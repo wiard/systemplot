@@ -38,10 +38,8 @@ const submit=async(p,type,amount,unit='EUR')=>{await run(p,`ga(${JSON.stringify(
 log('Stap: uitgave boeken');
 await submit(a,'expense','30');assert.deepEqual(await run(a,'bookBalances(kringGegevens.get(st.cur).boek)'),{EUR:{[ids[0]]:2000,[ids[1]]:-1000,[ids[2]]:-1000}});
 assert.equal(await a.$('article img'),null);
-log('Stap: export en QR');
-const entry=await run(a,'kringGegevens.get(st.cur).boek[0]'),note=await run(a,'makeNote(st.cur)');await run(a,`A.shareBook(${JSON.stringify(entry.id)})`);const exported=await a.$eval('#noteText',e=>e.value);assert.equal(note.length,exported.length);assert.equal(await run(a,"makeMessage(st.cur,'Proef') .then(x=>x.length)"),note.length);assert(/^[\w-]+$/.test(exported));assert(await a.$('.qr svg'));
-// Decode actual generated QR.
-const decoded=await a.$eval('.qr svg',async svg=>{const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));const image=new Image();image.src=url;await image.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=1800;canvas.getContext('2d').drawImage(image,0,0,1800,1800);URL.revokeObjectURL(url);const d=canvas.getContext('2d').getImageData(0,0,1800,1800);return jsQR(d.data,1800,1800)?.data});assert.equal(decoded,exported);
+log('Stap: export via plakken');
+const entry=await run(a,'kringGegevens.get(st.cur).boek[0]'),note=await run(a,'makeNote(st.cur)');await run(a,`A.shareBook(${JSON.stringify(entry.id)})`);const exported=await a.$eval('#noteText',e=>e.value);assert.equal(note.length,exported.length);assert.equal(await run(a,"makeMessage(st.cur,'Proef') .then(x=>x.length)"),note.length);assert(/^[\w-]+$/.test(exported));assert.equal(await a.$('.qr svg'),null,'QR verwijderd voor kerfstokregels');
 log('Stap: samenvoegen');
 await scan(b,exported);assert.deepEqual(await run(b,'bookBalances(kringGegevens.get(st.cur).boek)'),await run(a,'bookBalances(kringGegevens.get(st.cur).boek)'));
 await scan(b,exported);assert.equal(await run(b,'kringGegevens.get(st.cur).boek.length'),1);
