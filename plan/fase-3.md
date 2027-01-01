@@ -84,13 +84,14 @@ Wacht op de eigenaar:
 | 3 | klaar | main | verslagen/f3-3-telefoon.md |
 | 3b | klaar | main | verslagen/f3-3b-afspraak.md |
 | 4 | klaar | main | verslagen/f3-4-feest.md |
-| 5 | gebouwd, ter beoordeling | codex/f3-qr | Compacte QR; verslagen/f3-5-qr-compact.md |
-| 6 | gebouwd, ter beoordeling | codex/f3-camera-only | Alleen camera, QR-verversing en twee stappen; verslagen/f3-6-camera-only.md |
-| 7B | gebouwd, ter beoordeling | codex/f3-verwijderen | Geheim briefje; verslagen/f3-7b-briefje.md |
-| 7C | gebouwd, ter beoordeling | codex/f3-verwijderen | Briefje herstel; verslagen/f3-7c-briefje-herstel.md |
+| 5 | klaar | main | verslagen/f3-5-qr-compact.md |
+| 6 | klaar | main | verslagen/f3-6-camera-only.md |
+| 7B | klaar | main | verslagen/f3-7b-briefje.md |
+| 7C | klaar | main | verslagen/f3-7c-briefje-herstel.md |
 | 7D | klaar | main | verslagen/f3-7d-plak-scherm.md |
 | 8 | klaar | main | verslagen/f3-8-boodschap.md |
 | 9 | klaar | main | verslagen/f3-9-deelmenu.md |
 | 10 | klaar | main | verslagen/f3-10-afspraakkeuze.md |
-| 11 | gebouwd, agy-review geblokkeerd | codex/f3-compact | Compacte groepstoegang; alle tests slagen; verslagen/f3-11-compact.md |
-| 11b | gebouwd, agy-review open | codex/f3-herstel | Bevestiging sleutelvernieuwing, knop onderaan, iPhone-uitleg, cache 22; verslagen/f3-11b-herstel.md |
+| 11 | klaar | main | verslagen/f3-11-compact.md |
+| 11b | klaar | main | verslagen/f3-11b-herstel.md |
+| Kerfstok | klaar | main | versie 27; verslagen/kerfstok.md |
