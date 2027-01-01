@@ -95,3 +95,9 @@ Wacht op de eigenaar:
 | 11 | klaar | main | verslagen/f3-11-compact.md |
 | 11b | klaar | main | verslagen/f3-11b-herstel.md |
 | Kerfstok | klaar | main | versie 27; verslagen/kerfstok.md |
+
+## Vervolg: zes aan tafel
+
+| Taak | Status | Branch | Opmerking |
+|---|---|---|---|
+| Zes aan tafel | gebouwd en lokaal getest | codex/zes-aan-tafel | Alle 14 Node-testbestanden groen; verslagen/zes-aan-tafel.md; niet gepusht |

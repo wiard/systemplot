@@ -13,7 +13,7 @@ const KEY='test',localStorage={getItem:()=>null,setItem:()=>{writes++},removeIte
 const crypto={getRandomValues:x=>x,subtle:{encrypt:async()=>{if(stage==='encrypt')await gate;if(fail)throw Error('quota');return new Uint8Array()}}};
 const bytes64=()=>'',from64=()=>new Uint8Array(16),TextEncoder=class{encode(x){return x}};
 const wire={g:'g-'+'12'.repeat(16),e:2000,n:'nonce',h:{i:'id',a:'Host',s:'H'},k:{s:'key',i:'iv',d:'data'}};
-const decode=()=>wire,validMember=()=>true,QR_TTL=300000,MAX_MEMBERS=12;
+const decode=()=>wire,validMember=()=>true,QR_TTL=300000,MAX_MEMBERS=6;
 const kringLees=async()=>{if(stage==='read')await gate;return {naam:'Group',afspraak:{}}},kringPak=async()=>({sleutel:'key'}),returnKey=async()=>({});
 const publicKey=k=>k,mergeBook=async(a,b)=>[...a,...b];
 const member=()=>({id:'me'}),cleanMember=x=>x,sameAppointment=()=>true;
@@ -21,7 +21,7 @@ const $=()=>null,L={en:{},nl:{}},t=x=>x,toast=()=>{},draw=()=>{},celebrate=()=>{
 const ga=s=>{scanEpoch++;st.s=s},stopCamera=()=>{scanEpoch++},urlFor=()=>'';
 let qrURL='',returnName='',moment=null;
 `;
-function context(){const ctx=vm.createContext({URL,Uint8Array});vm.runInContext(setup+storage+admission+`;opslagKey={};zout={};pendingAdmission={value:'https://systemplot.com/#i=abc',deadline:2000};`,ctx);return code=>vm.runInContext(code,ctx)}
+function context(){const ctx=vm.createContext({URL,Uint8Array});vm.runInContext(setup+html.slice(html.indexOf('const markFull='),html.indexOf('const bytes64='))+storage+admission+`;opslagKey={};zout={};pendingAdmission={value:'https://systemplot.com/#i=abc',deadline:2000};`,ctx);return code=>vm.runInContext(code,ctx)}
 (async()=>{
  let run=context();assert.equal(run('expireAdmission()'),false);assert.equal(run('scheduled.at(-1).ms'),1000);
  run('now=2000;expireAdmission()');assert.equal(run("st.s==='expired'&&st.taal==='en'&&!st.key&&!opslagKey&&!zout&&!pendingAdmission&&admissionTimer===null"),true);

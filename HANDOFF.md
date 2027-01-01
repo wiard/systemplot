@@ -211,3 +211,7 @@ Gebouwd op `codex/f3-camera-only`; review en samenvoegen staan open. Alleen de c
 ## Fase 3, taak 10: afspraakkeuze
 
 Gebouwd op `codex/f3-afspraakkeuze`. Briefjes en scans met afwijkende afspraken bieden dezelfde expliciete keuze, ongeacht afspraakversie. Overnemen geeft max(beide versies)+1; identieke inhoud en ongewijzigd bewaren verhogen niets. Cache 20; tests aangepast en uitgebreid. Zie `verslagen/f3-10-afspraakkeuze.md` voor verificatie. agy-review blijft open: automatische goedkeuringscontrole blokkeert onbeperkte rechten en codeoverdracht naar de onvoldoende geverifieerde bestemming; expliciete toestemming nodig. Niet gepusht of samengevoegd.
+
+## Zes aan tafel
+
+Gebouwd op `codex/zes-aan-tafel`: zes stoelposities, limiet zes, volle-tafelactie, confetti en lokaal stickerboek met totalen zonder herkomstrelaties. Verwijderen maakt uitnodigen weer mogelijk en behoudt de markering tegen dubbel tellen. Alle 14 Node-testbestanden slagen; drie afgebroken Chromiumruns zijn afzonderlijk groen herhaald. Zie `verslagen/zes-aan-tafel.md` voor bestanden, controles en lokale verificatie. Niet gepusht.
