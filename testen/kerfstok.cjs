@@ -55,6 +55,8 @@ const wrongSignature=await run(a,`(async()=>{const r=JSON.parse(JSON.stringify(k
 await run(a,`ga('ledger');A.reverseBook(${JSON.stringify(entry.id)})`);assert(Object.values((await run(a,'bookBalances(kringGegevens.get(st.cur).boek)')).EUR).every(n=>n===0));assert.equal(await run(a,'kringGegevens.get(st.cur).boek.length'),2);
 let counter=await run(a,'kringGegevens.get(st.cur).boek.at(-1).id');await run(a,`A.reverseBook(${JSON.stringify(counter)})`);assert.equal((await run(a,'bookBalances(kringGegevens.get(st.cur).boek)')).EUR[ids[0]],2000);counter=await run(a,'kringGegevens.get(st.cur).boek.at(-1).id');await run(a,`A.reverseBook(${JSON.stringify(counter)})`);assert.equal((await run(a,'bookBalances(kringGegevens.get(st.cur).boek)')).EUR[ids[0]],0);
 await submit(a,'expense','9','liter water');const balance=await run(a,'bookBalances(kringGegevens.get(st.cur).boek)');assert.equal(balance['liter water'][ids[0]],600);assert.equal(balance.EUR[ids[0]],0);
+// Alternative units like XMR are tracked separately from EUR.
+await submit(a,'expense','0.05','XMR');const balanceXmr=await run(a,'bookBalances(kringGegevens.get(st.cur).boek)');assert(balanceXmr.XMR[ids[0]]>0,'XMR balance for payer');assert.equal(balanceXmr.EUR[ids[0]],0,'EUR unchanged');assert.equal(balanceXmr['liter water'][ids[0]],600,'liter water unchanged');
 // Non-divisible cents remain exact and deterministic.
 await submit(a,'expense','0.04');assert.deepEqual(await run(a,'kringGegevens.get(st.cur).boek.at(-1).parts.map(p=>p.amount)'),[2,1,1]);
 // Backup uses real encrypt/decrypt and the normal state validator.
