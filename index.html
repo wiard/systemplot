@@ -311,7 +311,8 @@ if(x?.versie!==5||typeof x.alias!=='string'||!x.alias.trim()||x.alias.length>100
 await crypto.subtle.importKey('jwk',x.key,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
 if(x.memberId&&from64(x.memberId).length!==8)throw Error('member');
 const clean={...leeg(),tablesStarted:Number.isSafeInteger(x.tablesStarted)&&x.tablesStarted>=0?x.tablesStarted:0,tablesFull:Number.isSafeInteger(x.tablesFull)&&x.tablesFull>=0?x.tablesFull:0,seed:x.seed===true,memberId:x.memberId||random64(8),alias:x.alias,sym:x.sym,key:x.key,vp:x.vp,taal:['nl','en'].includes(x.taal)?x.taal:initTaal(),s:'home'},gegevens=new Map();
-for(const [id,k] of Object.entries(x.k)){if(!/^g-[a-f0-9]{32}$/.test(id))throw Error('group');const g=await kringLees(k.kring);gegevens.set(id,g);const leden=k.leden?.length?k.leden:[{id:clean.memberId,alias:clean.alias,sym:clean.sym}];if(!Array.isArray(leden)||leden.length>MAX_MEMBERS||!leden.every(validMember))throw Error('members');clean.k[id]={kring:{sleutel:k.kring.sleutel,iv:k.kring.iv,data:k.kring.data},leden,fullCounted:k.fullCounted===true};clean.kies.push(id)}
+// Lees bestaande groepen met tot 12 leden (migratie van versie 27); nieuwe uitnodigingen blijven geblokkeerd bij 6+.
+for(const [id,k] of Object.entries(x.k)){if(!/^g-[a-f0-9]{32}$/.test(id))throw Error('group');const g=await kringLees(k.kring);gegevens.set(id,g);const leden=k.leden?.length?k.leden:[{id:clean.memberId,alias:clean.alias,sym:clean.sym}];if(!Array.isArray(leden)||leden.length>12||!leden.every(validMember))throw Error('members');clean.k[id]={kring:{sleutel:k.kring.sleutel,iv:k.kring.iv,data:k.kring.data},leden,fullCounted:k.fullCounted===true};clean.kies.push(id)}
 return {toestand:clean,gegevens};
 };
 // Alle vier poses delen dezelfde zelfgetekende, ronde spin.
