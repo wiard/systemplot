@@ -260,3 +260,12 @@ De `fullCounted`-vlag per groep voorkomt dat een tafel na verwijderen en opnieuw
 ### Migratie 7-12 leden
 
 Bij groepen uit versie 27 met 7-12 leden worden alle leden getoond en behouden. Uitnodigen is geblokkeerd bij 6+. Geen lid verdwijnt stil.
+
+
+## Systemplot slank — versie 31
+
+Gebouwd op `codex/systemplot-slank`; appcommit `30671ac`. Scanner als ingang, één scan om mee te doen, compacte boeking-QR’s, automatische bijwerkreeks en geheim bericht met bericht/afspraak/code rood. Opslagformaat 5, bestaande regels, reservekopieën en offline blijven behouden. App- en cacheversie 31.
+
+Alle 15 `.cjs`-ingangspunten zijn geslaagd: 60 taal-/schermmaatcombinaties (NL/EN, 390×844 en 1280×900) en vijf offlinecontroles. De volledige suite is na de laatste correctie aan de sleutelbinding opnieuw groen. Geen app-JavaScript-fouten of horizontale overflow in de geteste schermen.
+
+Restpunten: verversen kan offline geen nieuwe leden ophalen; bijwerken herhaalt alle regels omdat een ontvangstinventaris ontbreekt; uitzonderlijk grote regels passen niet in één QR onder 600 tekens. Ze blijven leesbaar, maar uitvoer via de compacte QR-route wordt met uitleg geweigerd. Geen afkappen of stil gegevensverlies. Fysieke telefoons en onafhankelijke review staan open. Zie `verslagen/systemplot-slank.md` en `testen/README.md`. Niet gepusht of samengevoegd.

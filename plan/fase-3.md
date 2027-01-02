@@ -101,3 +101,10 @@ Wacht op de eigenaar:
 | Taak | Status | Branch | Opmerking |
 |---|---|---|---|
 | Zes aan tafel | gebouwd en lokaal getest | codex/zes-aan-tafel | Alle 14 Node-testbestanden groen; verslagen/zes-aan-tafel.md; niet gepusht |
+
+
+## Vervolg: Systemplot slank
+
+| Taak | Status | Branch | Opmerking |
+|---|---|---|---|
+| Systemplot slank | gebouwd en lokaal getest; grenzen expliciet vastgelegd | codex/systemplot-slank | Versie 31; 15 `.cjs`-ingangspunten groen (60 taal-/schermmaatcombinaties, vijf offlinecontroles); volledige suite na laatste sleutelbindingcorrectie opnieuw groen. Zie verslagen/systemplot-slank.md voor de QR-groottegrens, offline ledenontdekking en herhalen van regels. Fysieke telefoons en onafhankelijke review open; niet gepusht. |
