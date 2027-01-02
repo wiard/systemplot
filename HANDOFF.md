@@ -298,3 +298,14 @@ Agy-goedkeuring staat open: de headless review kon geen leescommando toestaan. D
 De twee fixes uit `opdrachten/slank-herstel-2.md` zijn uitgevoerd op `codex/systemplot-slank`: P-256-decompressie naar 65 bytes vóór raw import en borgcontrole vanuit het getekende saldo, met overslaan van de uitgavenbetaler. App en cache staan op 33.
 
 De volledige `testen/systemplot-slank.cjs`-suite slaagt: NL/EN op 390×844 en 1280×900, plus offline installatie, expliciete update 32→33 en offline herladen. Nieuwe regressies controleren beide sleutelpariteiten, 65-byte import met nagebootste Safari-beperking, en aflossing bij borg voor schuldenaar én schuldeiser zonder bevestiging. Syntaxcontrole en `git diff --check` slagen. Geen andere testingangspunten uitgevoerd. Native Safari en fysieke telefoons blijven te toetsen; onafhankelijke review staat open. Zie `verslagen/slank-herstel-2.md`. Niet gepusht of samengevoegd.
+
+
+## Slank 2 — versie 34
+
+Gebouwd op `codex/slank-2`, vanaf de samengevoegde versie 33 en het al vastgelegde besluit 29. Alle zes punten zijn uitgevoerd: UTC-verzendminuut binnen de vaste berichtenvelop, ouderdomsmelding en geen alarm bij oude code rood, stille dubbele boekingen en afspraakvolgnummers, eindafrekening vóór sleutelwisseling, voorstel voor de tweede bijwerkbeurt en code-roodinstelling met volgnummer in uitnodiging en bijwerkreeks. App en cache staan op 34.
+
+De eindafrekening gebruikt normale boeking-QR’s voor `Verrekend` en `Borg verrekend`. Een daadwerkelijk vertrokken id met open tekort krijgt een minimale versleutelde markering die met de groepscode meegaat; een onbekend actief boekingslid krijgt geen vertreklabel. Ontbrekende boekingen wissen de markering niet: na later bijwerken wordt een werkelijk tekort zichtbaar. Bij herintreden verdwijnt de markering. Er staat geen verwijderaar of vertrekmoment bij.
+
+De volledige `systemplot-slank.cjs`-suite is na reviewcorrecties groen: NL/EN op 390×844 en 1280×900, plus offline installatie, expliciete update 33→34 en offline herladen. Syntax en `git diff --check` zijn groen. De afsluitende herhaling van alle 15 `.cjs`-ingangspunten is na alle reviewcorrecties geheel groen: 60 taal-/schermmaatcombinaties en vijf offlinecontroles. Geen app-JavaScript-fouten, onverwachte appnetwerkverzoeken of horizontale overflow in de geteste schermen. Implementatiecommit `4f86cae`; zie `verslagen/slank-2.md`.
+
+De automatische goedkeuringscontrole blokkeerde de externe agy-review wegens mogelijke overdracht van lokale broncode. De afzonderlijke interne dirigent-beoordelaar heeft de functionele diff na herstel goedgekeurd; diens verslag staat in `verslagen/slank-2-review.md`. Native Safari en fysieke telefoons blijven buiten deze ronde. Niet gepusht of samengevoegd.

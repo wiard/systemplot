@@ -122,3 +122,10 @@ Wacht op de eigenaar:
 | Taak | Status | Branch | Opmerking |
 |---|---|---|---|
 | Slank herstel 2 | gebouwd en lokaal getest | codex/systemplot-slank | Versie 33; volledige systemplot-slank-suite groen (NL/EN, mobiel/desktop, offline/update). Regressies voor 65-byte P-256-import en aflossing met borg bij beide leden. Native Safari en onafhankelijke review open. Zie verslagen/slank-herstel-2.md. Niet gepusht of samengevoegd. |
+
+
+## Slank 2: de vier open vragen
+
+| Taak | Status | Branch | Opmerking |
+|---|---|---|---|
+| Slank 2 | gebouwd, lokaal getest en intern goedgekeurd | codex/slank-2 | Versie 34; alle zes punten en tien scenario’s. Alle 15 testingangen na reviewcorrecties groen: 60 NL/EN-schermmaatcombinaties op 390/1280 px en vijf offlinecontroles, inclusief update 33→34. Commit 4f86cae. Agy extern geblokkeerd door automatische goedkeuringscontrole; interne dirigent-review goedgekeurd na herstel. Zie verslagen/slank-2.md en verslagen/slank-2-review.md. Geen push of merge. |
