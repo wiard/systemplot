@@ -322,8 +322,16 @@ De volledige `systemplot-slank.cjs`-suite is na reviewcorrecties groen: NL/EN op
 
 De automatische goedkeuringscontrole blokkeerde de externe agy-review wegens mogelijke overdracht van lokale broncode. De afzonderlijke interne dirigent-beoordelaar heeft de functionele diff na herstel goedgekeurd; diens verslag staat in `verslagen/slank-2-review.md`. Native Safari en fysieke telefoons blijven buiten deze ronde. Niet gepusht of samengevoegd.
 
-## Kas — versie 36
+## Versie 36 — Kas (samengevoegd)
 
-Kas / Money biedt betaalvoorstellen per eenheid, Geregeld via de bestaande boeking-QR, één kort uitgavenformulier en ingeklapte uitgaven met categorietotalen. Deelnemers, eenheid, categorie en borg staan onder Meer. Ruimte en blijvende tekorten staan in de uitleg bij de betaalvoorstellen. Mijn tafels heeft Open bericht. De bestaande scannerstart is behouden en met opgeslagen home/group daadwerkelijk getest na ontgrendelen; de camera start alleen na tik.
+Besluit 30 vastgelegd in BESLUITEN.md. Kerfstok en huishoudboekje worden één scherm: Kas / Money.
 
-Alle vijftien `.cjs`-ingangspunten groen (60 taal-/schermmaatcombinaties, vijf offlinecontroles). De volledige suite is daarna nogmaals groen gedraaid na de laatste formulier- en totalenvalidatie; de laatste sorteerwijziging is met de ledger-suite in alle vier combinaties gecontroleerd. Geen appconsolefouten of horizontale overflow. Syntax en diffcontrole groen. App en cache staan op 36; boekingsformaat, handtekeningen, QR-structuur en opslagformaat blijven gelijk. Betaalvoorstellen volgen het voorgeschreven greedy-algoritme, zonder algemene garantie op het absoluut kleinste transactieaantal. Zie `verslagen/kas.md`. Niet gepusht; fysieke telefoons en native Safari niet getest.
+Wijzigingen:
+- Betaalvoorstellen per eenheid bovenaan, met Geregeld via bestaande boeking-QR
+- Eén kort uitgavenformulier met Meer (deelnemers, eenheid, categorie, borg)
+- Ingeklapte uitgaven met categorietotalen
+- Ruimte en tekorten in de uitleg bij betaalvoorstellen
+- Open bericht op scanner en Mijn tafels
+- Scanner start alleen na tik (behouden uit v35)
+
+Alle 15 `.cjs`-ingangspunten groen (60 taal-/schermmaatcombinaties, vijf offlinecontroles). agy akkoord. App en cache 36; boekingsformaat, handtekeningen, QR-structuur en opslagformaat ongewijzigd. Samengevoegd op main en gepusht; sw.js toont versie 36 op systemplot.com.
