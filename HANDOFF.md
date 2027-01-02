@@ -260,3 +260,28 @@ De `fullCounted`-vlag per groep voorkomt dat een tafel na verwijderen en opnieuw
 ### Migratie 7-12 leden
 
 Bij groepen uit versie 27 met 7-12 leden worden alle leden getoond en behouden. Uitnodigen is geblokkeerd bij 6+. Geen lid verdwijnt stil.
+
+
+## Systemplot slank — versie 31
+
+Gebouwd op `codex/systemplot-slank`; appcommit `30671ac`. Scanner als ingang, één scan om mee te doen, compacte boeking-QR’s, automatische bijwerkreeks en geheim bericht met bericht/afspraak/code rood. Opslagformaat 5, bestaande regels, reservekopieën en offline blijven behouden. App- en cacheversie 31.
+
+Alle 15 `.cjs`-ingangspunten zijn geslaagd: 60 taal-/schermmaatcombinaties (NL/EN, 390×844 en 1280×900) en vijf offlinecontroles. De volledige suite is na de laatste correctie aan de sleutelbinding opnieuw groen. Geen app-JavaScript-fouten of horizontale overflow in de geteste schermen.
+
+Restpunten: verversen kan offline geen nieuwe leden ophalen; bijwerken herhaalt alle regels omdat een ontvangstinventaris ontbreekt; uitzonderlijk grote regels passen niet in één QR onder 600 tekens. Ze blijven leesbaar, maar uitvoer via de compacte QR-route wordt met uitleg geweigerd. Geen afkappen of stil gegevensverlies. Fysieke telefoons en onafhankelijke review staan open. Zie `verslagen/systemplot-slank.md` en `testen/README.md`. Niet gepusht of samengevoegd.
+
+
+## Slank herstel — versie 32
+
+Uitgevoerd op `codex/systemplot-slank`, naar `opdrachten/slank-herstel.md`. Nieuwe boekingen gebruiken korte lidnummers en maximaal 40 tekens notitie. De 33-byte gecomprimeerde publieke sleutel, handtekening en reeksinformatie zitten binnen AES-GCM; buiten blijven uitsluitend versie, groeps-id en IV. Grote oude regels gaan als wisselende reeks. `importBook` wijzigt geen leden, Verrekend wisselt de richting vóór borgcontrole en camerascans hebben een debounce van één seconde.
+
+Alle 15 `.cjs`-ingangspunten slagen: 60 taal-/schermmaatcombinaties en vijf offlinecontroles; de zes herstelregressies zijn groen. `node --check` en `git diff --check` slagen. Verslag: `verslagen/slank-herstel.md`.
+
+Agy-goedkeuring staat open: de headless review kon geen leescommando toestaan. De automatische goedkeuringscontrole blokkeerde zowel alle toolrechten uitschakelen als het delen van de volledige broncode met de externe agy-dienst zonder expliciete toestemming. Nog geen onafhankelijke goedkeuring. Niet gepusht of samengevoegd.
+
+
+## Slank herstel 2 — versie 33
+
+De twee fixes uit `opdrachten/slank-herstel-2.md` zijn uitgevoerd op `codex/systemplot-slank`: P-256-decompressie naar 65 bytes vóór raw import en borgcontrole vanuit het getekende saldo, met overslaan van de uitgavenbetaler. App en cache staan op 33.
+
+De volledige `testen/systemplot-slank.cjs`-suite slaagt: NL/EN op 390×844 en 1280×900, plus offline installatie, expliciete update 32→33 en offline herladen. Nieuwe regressies controleren beide sleutelpariteiten, 65-byte import met nagebootste Safari-beperking, en aflossing bij borg voor schuldenaar én schuldeiser zonder bevestiging. Syntaxcontrole en `git diff --check` slagen. Geen andere testingangspunten uitgevoerd. Native Safari en fysieke telefoons blijven te toetsen; onafhankelijke review staat open. Zie `verslagen/slank-herstel-2.md`. Niet gepusht of samengevoegd.
