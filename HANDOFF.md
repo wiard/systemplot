@@ -355,10 +355,10 @@ Afzonderlijk ECDH P-256-paar per identiteit, automatisch toegevoegd bij oude ops
 
 Alle 15 `.cjs`-ingangspunten zijn groen: 60 taal-/schermmaatcombinaties (NL/EN, 390×844 en 1280×900), vijf offlinecontroles inclusief 37→38. De gezamenlijke volledige suite is ook na de laatste codewijziging groen. Geen app-JavaScript-fouten, onverwachte appnetwerkverzoeken of horizontale overflow in de geteste schermen. Syntax en `git diff --check` slagen. Nieuwe routes zijn visueel gecontroleerd op beide maten; screenshots uitsluitend buiten de repository. Zie `verslagen/geheim-bericht-voor-wie.md` voor bestanden en lokaal herhalen.
 
-Native Safari en fysieke telefoons blijven te toetsen; de geautomatiseerde Safari-nabootsing controleert ook ECDH-importen. Geen onafhankelijke review, merge of push uitgevoerd. Het vooraf aanwezige ongetrackte opdrachtbestand is niet gewijzigd of aan de commit toegevoegd.
+Native Safari en fysieke telefoons blijven te toetsen; de geautomatiseerde Safari-nabootsing controleert ook ECDH-importen.
 
 ## Versie 38 — herstel Code rood
 
-Blokkerende bevinding uit `verslagen/geheim-bericht-review.md` hersteld volgens `opdrachten/v38-fix-codered.md`. Tafelberichten versturen bij Code rood uitsluitend `red`; de ontvanger gebruikt de lokale betekenis van de gematchte tafel. Persoonlijke berichten behouden de betekenis van de gedeelde tafel. Regressies voor twee verschillende tafelbetekenissen, één tafel, lokale terugvaltekst en persoonlijke Code rood toegevoegd in `testen/systemplot-slank.cjs`.
+Blokkerende bevinding uit `verslagen/geheim-bericht-review.md` hersteld volgens `opdrachten/v38-fix-codered.md`. Tafelberichten versturen bij Code rood uitsluitend `red`; de ontvanger gebruikt de lokale betekenis van de gematchte tafel. Persoonlijke berichten behouden de betekenis van de gedeelde tafel. Regressies voor twee verschillende tafelbetekenissen, één tafel, lokale terugvaltekst en persoonlijke Code rood toegevoegd.
 
-Alle 15 `.cjs`-ingangspunten groen: 60 taal-/schermmaatcombinaties en vijf offlinecontroles, inclusief update 37→38. Gerichte berichttests, syntaxcontrole en `git diff --check` groen. Geen appconsolefouten, onverwachte appnetwerkverzoeken of horizontale overflow in deze tests. Native Safari en fysieke toestellen niet getest. VERSION blijft 38. Op verzoek als amendement op de vorige commit; geen push. Zie `verslagen/v38-fix-codered.md` voor lokaal herhalen. Vooraf aanwezige ongetrackte opdrachten en review blijven buiten de commit.
+Alle 15 `.cjs`-ingangspunten groen. agy akkoord. Samengevoegd op main en gepusht.

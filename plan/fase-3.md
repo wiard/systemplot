@@ -114,4 +114,4 @@ Wacht op de eigenaar:
 | Camera niet automatisch v35 | klaar | main | Camera start pas na tik, niet automatisch. Test erbij. |
 | Kas v36 | samengevoegd | main | Kas, kort uitgavenformulier, Meer, scannerstart en Open bericht; alle 15 testingangspunten groen; verslagen/kas.md |
 | Fixes v37 | samengevoegd | main | busy-wrapper, vertreknotitie; verslagen/v37-fixes.md |
-| Geheim bericht: voor wie? v38 | gebouwd en lokaal getest | codex/geheim-bericht-voor-wie | Alle zes ontvangerkeuzes, ECDH-paar en vaste envelopmaten; alle 15 testingangspunten groen; verslagen/geheim-bericht-voor-wie.md; niet gepusht |
+| Geheim bericht: voor wie? v38 | samengevoegd | main | Alle zes ontvangerkeuzes, ECDH-paar en vaste envelopmaten; alle 15 testingangspunten groen; verslagen/geheim-bericht-voor-wie.md |
