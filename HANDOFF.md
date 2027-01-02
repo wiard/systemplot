@@ -346,3 +346,19 @@ Wijzigingen:
 - Scanner start alleen na tik (behouden uit v35)
 
 Alle 15 `.cjs`-ingangspunten groen (60 taal-/schermmaatcombinaties, vijf offlinecontroles). agy akkoord. App en cache 36; boekingsformaat, handtekeningen, QR-structuur en opslagformaat ongewijzigd. Samengevoegd op main en gepusht; sw.js toont versie 36 op systemplot.com.
+
+## Versie 38 — geheim bericht: voor wie?
+
+Gebouwd op `codex/geheim-bericht-voor-wie` volgens besluit 31 en `opdrachten/geheim-bericht-voor-wie.md`. Geheim bericht vraagt eerst Voor wie?: één persoon, één tafel, meer tafels met Al mijn tafels, met een woord of openbaar. Blauw/oranje onderscheid, precieze lezerszin, extra openbare bevestiging en drie losse woorden zijn aanwezig. Afspraak alleen naar één tafel; code rood alleen besloten. De lezer probeert persoonlijk, tafels en openbaar, en vraagt daarna naar het woord. Labels, verzendmoment en ouderdom blijven zichtbaar zonder berichten op te slaan.
+
+Afzonderlijk ECDH P-256-paar per identiteit, automatisch toegevoegd bij oude opslag. Publieke sleutels gaan als 33 bytes mee binnen uitnodiging, ondertekende boeking en bijwerkcode; vóór import volgt de bestaande 65-byte decompressie. Inhoud één keer AES-GCM, sleutel per ontvanger verpakt met ECDH/HKDF, groepssleutel, PBKDF2 of vaste openbare appsleutel. Drie ongetagde envelopmaten: 4124/4636/8220 bytes voor één, maximaal zes en maximaal 24 ontvangers. Een meertafelbericht deelt geen namen of identifiers van andere tafels. Oude berichten uit versie 35–37 blijven leesbaar; oude boekingformaten blijven inleesbaar. App/cache staan op 38; opslagformaat blijft 5.
+
+Alle 15 `.cjs`-ingangspunten zijn groen: 60 taal-/schermmaatcombinaties (NL/EN, 390×844 en 1280×900), vijf offlinecontroles inclusief 37→38. De gezamenlijke volledige suite is ook na de laatste codewijziging groen. Geen app-JavaScript-fouten, onverwachte appnetwerkverzoeken of horizontale overflow in de geteste schermen. Syntax en `git diff --check` slagen. Nieuwe routes zijn visueel gecontroleerd op beide maten; screenshots uitsluitend buiten de repository. Zie `verslagen/geheim-bericht-voor-wie.md` voor bestanden en lokaal herhalen.
+
+Native Safari en fysieke telefoons blijven te toetsen; de geautomatiseerde Safari-nabootsing controleert ook ECDH-importen. Geen onafhankelijke review, merge of push uitgevoerd. Het vooraf aanwezige ongetrackte opdrachtbestand is niet gewijzigd of aan de commit toegevoegd.
+
+## Versie 38 — herstel Code rood
+
+Blokkerende bevinding uit `verslagen/geheim-bericht-review.md` hersteld volgens `opdrachten/v38-fix-codered.md`. Tafelberichten versturen bij Code rood uitsluitend `red`; de ontvanger gebruikt de lokale betekenis van de gematchte tafel. Persoonlijke berichten behouden de betekenis van de gedeelde tafel. Regressies voor twee verschillende tafelbetekenissen, één tafel, lokale terugvaltekst en persoonlijke Code rood toegevoegd in `testen/systemplot-slank.cjs`.
+
+Alle 15 `.cjs`-ingangspunten groen: 60 taal-/schermmaatcombinaties en vijf offlinecontroles, inclusief update 37→38. Gerichte berichttests, syntaxcontrole en `git diff --check` groen. Geen appconsolefouten, onverwachte appnetwerkverzoeken of horizontale overflow in deze tests. Native Safari en fysieke toestellen niet getest. VERSION blijft 38. Op verzoek als amendement op de vorige commit; geen push. Zie `verslagen/v38-fix-codered.md` voor lokaal herhalen. Vooraf aanwezige ongetrackte opdrachten en review blijven buiten de commit.

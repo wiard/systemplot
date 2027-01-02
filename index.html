@@ -97,8 +97,8 @@ to{transform:scaleX(1)}
 }
 select{width:100%;padding:12px;border:2px solid var(--ink);border-radius:12px;font:inherit;background:var(--paper);color:var(--ink)}.book-entry,body[data-screen=ledger] p,body[data-screen=book] p{overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:8px}nav button{flex:1;width:auto;padding:10px 8px;font-size:14px;margin:6px 0}fieldset{border:2px dashed var(--grape);border-radius:16px;margin:16px 0}fieldset input{width:auto}textarea{font:inherit;width:100%;max-width:100%;min-height:5em;padding:14px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink)}
 details{margin:16px 0}summary{cursor:pointer;padding:12px 0;font-weight:700}summary:focus-visible{outline:3px solid var(--grape);outline-offset:3px}
-</style></head><body><aside id="update" hidden role="status"><span id="update-text"></span><button id="update-button"></button></aside><main id="app"></main><div id="toast" role="status"></div><script src="lib/qrcode.js"></script><script src="lib/jsQR.js"></script><script>{
-const VERSION=37;
+.audience{padding:1rem;border-radius:12px;overflow-wrap:anywhere}.closed{background:#e8f0ff;color:#123e7a;border:2px solid #3475ce}.open{background:#fff0dd;color:#7a3900;border:2px solid #cf720e}.audience+ .audience{margin-top:16px}.audience button{width:100%;margin:.3rem 0}.audience label{display:block}input[type=checkbox]{width:auto;margin-right:.5rem}</style></head><body><aside id="update" hidden role="status"><span id="update-text"></span><button id="update-button"></button></aside><main id="app"></main><div id="toast" role="status"></div><script src="lib/qrcode.js"></script><script src="lib/jsQR.js"></script><script>{
+const VERSION=38;
 const L={
   "nl": {
 "removeQuestion":"{naam} uit de groep halen?\n\nEr komt een nieuwe sleutel. Iedereen die blijft, moet jouw code opnieuw scannen. {naam} houdt wat al op zijn telefoon staat, maar krijgt niets nieuws meer.","rescanNotice":"Laat iedereen die blijft dit scannen.","renewKey":"{naam} heeft de sleutel van {groep} vernieuwd. Overnemen?","stillIn":"Wie hoort er nog bij?","oldKey":"Deze code heeft een oude sleutel. Laat {naam} jouw code scannen als die er nog bij hoort.","twoKeys":"Deze groep heeft twee sleutels. Die van {naam} overnemen?","restoreWarning":"Een oude reservekopie zet ook de oude sleutels terug. Scan daarna de nieuwste code van een groepslid.",
@@ -229,7 +229,7 @@ let initialHash=location.hash;
 if(initialHash)history.replaceState(null,'',location.pathname+location.search);
 const KEY='tafel-opslag-2';
 const initTaal=()=>(navigator.language||'').toLowerCase().startsWith('nl')?'nl':'en';
-const leeg=()=>({versie:5,s:'scan',taal:initTaal(),alias:'',sym:'🌱',key:null,vp:'',k:{},kies:[],cur:null,tablesStarted:0,tablesFull:0,seed:false});
+const leeg=()=>({versie:5,s:'scan',taal:initTaal(),alias:'',sym:'🌱',key:null,encKey:null,vp:'',k:{},kies:[],cur:null,tablesStarted:0,tablesFull:0,seed:false});
 const tableText={nl:{tableLimit:'Zes is genoeg. Iedereen heeft iedereen gezien.',tableFull:'Deze tafel is vol. Begin een nieuwe.',newTable:'Begin een nieuwe tafel',seed:'Zaadje',stickers:'Stickers',tablesStarted:'Tafels begonnen',tablesFull:'Tafels vol'},en:{tableLimit:'Six is enough. Everyone has seen everyone.',tableFull:'This table is full. Start a new one.',newTable:'Start a new table',seed:'Seed',stickers:'Stickers',tablesStarted:'Tables started',tablesFull:'Tables full'}};
 for(const lang of ['nl','en'])Object.assign(L[lang],tableText[lang]);
 // Alleen lokale totalen en een vlag per tafel; geen herkomst of tijdstippen.
@@ -278,7 +278,7 @@ const raw=from64(sleutel);if(raw.length!==32)throw Error('kringsleutel');
 const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
 const iv=crypto.getRandomValues(new Uint8Array(12));
 const a=readAppointment(g.afspraak);
-const gegevens={naam:g.naam,sym:g.sym,seq:readSeq(g),codeRedText:readCodeRed(g.codeRedText),codeRedSeq:readSeq({seq:g.codeRedSeq}),departed:readDeparted(g.departed),a:[a.versie,a.plek,a.datum,a.tijd,a.terugval],...((g.boek||[]).length?{boek:await checkBook(g.boek)}:{}),b:Object.entries(g.boekSleutels||{}).map(([id,k])=>[id,k.x,k.y])};
+const gegevens={naam:g.naam,sym:g.sym,seq:readSeq(g),codeRedText:readCodeRed(g.codeRedText),codeRedSeq:readSeq({seq:g.codeRedSeq}),departed:readDeparted(g.departed),a:[a.versie,a.plek,a.datum,a.tijd,a.terugval],...((g.boek||[]).length?{boek:await checkBook(g.boek)}:{}),b:Object.entries(g.boekSleutels||{}).map(([id,k])=>[id,k.x,k.y]),e:Object.entries(g.encKeys||{})};
 const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(gegevens)));
 return {sleutel,iv:bytes64(iv),data:bytes64(data)};
 };
@@ -287,9 +287,9 @@ const raw=from64(p.sleutel),iv=from64(p.iv);if(raw.length!==32||iv.length!==12)t
 const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
 const g=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,from64(p.data))));
 if(typeof g.naam!=='string'||!g.naam.trim()||g.naam.length>100||typeof g.sym!=='string'||!g.sym||g.sym.length>32)throw Error('kring');
-return {naam:g.naam,sym:g.sym,seq:readSeq(g),codeRedText:readCodeRed(g.codeRedText),codeRedSeq:readSeq({seq:g.codeRedSeq}),departed:readDeparted(g.departed),afspraak:readAppointment(g.a===undefined?g.afspraak:{versie:g.a[0],plek:g.a[1],datum:g.a[2],tijd:g.a[3],terugval:g.a[4]}),boek:await checkBook(g.boek||[]),boekSleutels:await readBookKeys(g)};
+return {naam:g.naam,sym:g.sym,seq:readSeq(g),codeRedText:readCodeRed(g.codeRedText),codeRedSeq:readSeq({seq:g.codeRedSeq}),departed:readDeparted(g.departed),afspraak:readAppointment(g.a===undefined?g.afspraak:{versie:g.a[0],plek:g.a[1],datum:g.a[2],tijd:g.a[3],terugval:g.a[4]}),boek:await checkBook(g.boek||[]),boekSleutels:await readBookKeys(g),encKeys:await readEncryptionKeys(g.e||[])};
 };
-const maakKey=async(doel=st)=>{const p=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);doel.key=await crypto.subtle.exportKey('jwk',p.privateKey);const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(doel.key.x+doel.key.y)));doel.vp=[...h.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/(.{4})(?=.)/g,'$1 ')};
+const maakKey=async(doel=st)=>{const p=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);doel.key=await crypto.subtle.exportKey('jwk',p.privateKey);await maakEncryptionKey(doel);const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(doel.key.x+doel.key.y)));doel.vp=[...h.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/(.{4})(?=.)/g,'$1 ')};
 // Reservekopieën gebruiken een eigen zout en sleutel, los van de lokale opslag.
 const reserveKey=async(wachtzin,salt)=>{
 const basis=await crypto.subtle.importKey('raw',new TextEncoder().encode(wachtzin),'PBKDF2',false,['deriveKey']);
@@ -314,8 +314,8 @@ const status='<p id="status" role="alert"></p>';
 const wisReserve=()=>{if(bk)URL.revokeObjectURL(bk);bk=''};
 const save=()=>store.set(st);
 let messageEpoch=0;
-const clearMessage=()=>{messageEpoch++;for(const id of ['messageBox','messageOutput','messageBody','messageHeading','messageAge']){const el=$(id);if(el){if('value' in el)el.value='';el.textContent=''}}};
-const ga=s=>{if(s==='start')s='scan';clearMessage();if($('pasteBox'))$('pasteBox').value='';stopCamera();if(s!=='invited'&&pendingAdmission)resetAdmission();if(!(pendingList.length&&s==='invite'))clearQR();if(!['departure','book','showQRs'].includes(s))departing=null;wisReserve();st.s=s;draw();scrollTo(0,0)};
+const clearMessage=()=>{messageEpoch++;for(const id of ['messageBox','messageOutput','messageBody','messageHeading','messageAge','messageTime','messageLabel','sendWord','readWord']){const el=$(id);if(el){if('value' in el)el.value='';el.textContent=''}}};
+const ga=s=>{if(s==='start')s='scan';clearTimeout(timer);$('toast').classList.remove('on');clearMessage();if(!['message','recipients'].includes(s))recipient={mode:'table',gids:st.cur?[st.cur]:[]};if($('pasteBox'))$('pasteBox').value='';stopCamera();if(s!=='invited'&&pendingAdmission)resetAdmission();if(!(pendingList.length&&s==='invite'))clearQR();if(!['departure','book','showQRs'].includes(s))departing=null;wisReserve();st.s=s;draw();scrollTo(0,0)};
 const leesToestand=async x=>{
 if(x?.versie!==5||typeof x.alias!=='string'||!x.alias.trim()||x.alias.length>100||typeof x.sym!=='string'||x.sym.length>32||!x.key||typeof x.vp!=='string'||!x.k||Array.isArray(x.k)||typeof x.k!=='object')throw Error('state');
 await crypto.subtle.importKey('jwk',x.key,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
@@ -323,6 +323,7 @@ if(x.memberId&&from64(x.memberId).length!==8)throw Error('member');
 const clean={...leeg(),tablesStarted:Number.isSafeInteger(x.tablesStarted)&&x.tablesStarted>=0?x.tablesStarted:0,tablesFull:Number.isSafeInteger(x.tablesFull)&&x.tablesFull>=0?x.tablesFull:0,seed:x.seed===true,memberId:x.memberId||random64(8),alias:x.alias,sym:x.sym,key:x.key,vp:x.vp,taal:['nl','en'].includes(x.taal)?x.taal:initTaal(),s:'scan'},gegevens=new Map();
 // Lees bestaande groepen met tot 12 leden (migratie van versie 27); nieuwe uitnodigingen blijven geblokkeerd bij 6+.
 for(const [id,k] of Object.entries(x.k)){if(!/^g-[a-f0-9]{32}$/.test(id))throw Error('group');const g=await kringLees(k.kring);gegevens.set(id,g);const leden=k.leden?.length?k.leden:[{id:clean.memberId,alias:clean.alias,sym:clean.sym}];if(!Array.isArray(leden)||leden.length>12||!leden.every(validMember))throw Error('members');clean.k[id]={kring:{sleutel:k.kring.sleutel,iv:k.kring.iv,data:k.kring.data},leden,fullCounted:k.fullCounted===true};clean.kies.push(id)}
+if(x.encKey){await crypto.subtle.importKey('jwk',x.encKey,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);clean.encKey=x.encKey}else await maakEncryptionKey(clean);
 return {toestand:clean,gegevens};
 };
 // Alle vier poses delen dezelfde zelfgetekende, ronde spin.
@@ -338,13 +339,13 @@ const photostrip=()=>{if(!moment||moment.gid!==st.cur)return '';return `<section
 const S={
 start:()=>`<div class="top"><b>${t('brand')}</b>${lang()}</div>${mascot('wave')}<h1>${t('welcome')}</h1><p>${t('intro')}</p>${button('start','ga','you','pri')}`,
 you:()=>`${top('start')}<h1>${t('you')}</h1><form id="you">${field('alias','alias')}<small>${t('aliasHelp')}</small>${field('sym','emoji','text','🌱',32)}${field('pass','pass','password','',1024)}<small>${t('passHelp')}</small>${status}<button class="pri">${t('done')}</button></form>`,
-home:()=>`<div class="top">${button('scan','scan')}${button('openMessage','openMessage')}${button('settings','ga','settings')}</div><h1>${t('myTables')}</h1>${st.kies.map(id=>{const g=kringGegevens.get(id);return `<button class="card sticker" data-a="open" data-v="${id}"><span class="emoji">${esc(g.sym)}</span><br>${esc(g.naam)}</button>`}).join('')}${button(st.key?'make':'start','ga',st.key?'make':'you','pri')}`,
+home:()=>`<div class="top">${button('scan','scan')}${button('openMessage','openMessage')}${button('settings','ga','settings')}</div><h1>${t('myTables')}</h1>${st.kies.map(id=>{const g=kringGegevens.get(id);return `<button class="card sticker" data-a="open" data-v="${id}"><span class="emoji">${esc(g.sym)}</span><br>${esc(g.naam)}</button>`}).join('')}${st.key?button('secret','secretFor'):''}${button(st.key?'make':'start','ga',st.key?'make':'you','pri')}`,
 
-paste:()=>`${top('scan')}<h1>${t('openMessage')}</h1><label for="pasteBox">${t('pasteHelp')}</label><textarea id="pasteBox" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>${button('openMessage','readNote','','pri')}`,
+paste:()=>`${top('scan')}<h1>${t('openMessage')}</h1><label for="pasteBox">${t('pasteHelp')}</label><textarea id="pasteBox" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>${button('openMessage','readNote','','pri')}<section id="wordPrompt" hidden><label for="readWord">${t('gotWord')}</label><input id="readWord" type="password" autocomplete="off" maxlength="300">${button('openMessage','readWithWord','','pri')}</section>`,
 make:()=>`${top()}<h1>${t('make')}</h1><form id="make">${field('groupEmoji','emoji','text','🌱',32)}${field('groupName','groupName')}${status}<button class="pri">${t('done')}</button></form>`,
-group:()=>{const g=kringGegevens.get(st.cur),leden=st.k[st.cur].leden||[member()];return `${top()}<div class="group-symbol">${esc(g.sym)}</div><h1>${esc(g.naam)}</h1><div class="members">${leden.map(m=>`<${m.id===st.memberId?'div':'button'} class="card sticker" ${m.id===st.memberId?'':`data-a="removeMember" data-v="${esc(m.id)}"`}><span class="emoji">${esc(m.sym)}</span><br>${esc(m.alias)}</${m.id===st.memberId?'div':'button'}>`).join('')}${Array.from({length:Math.max(0,MAX_MEMBERS-leden.length)},()=>'<div class="card empty-seat" aria-hidden="true"></div>').join('')}</div><p>${t('tableLimit')}</p>${leden.length>=MAX_MEMBERS?`<p>${t('tableFull')}</p>${button('newTable','ga','make','pri')}`:button('invite','invite','', 'pri')}${bookTabs()}${photostrip()}${button('sync','showCurrent')}${button('secret','ga','message')}<form id="codeRed"><label for="codeRedText">${t('redMeaning')}</label><textarea id="codeRedText" maxlength="500">${esc(g.codeRedText||'')}</textarea>${status}<button class="sec">${t('done')}</button></form><p>${t('safety')}</p>${button('scan','scan')}<div class="group-key">${button('renewGroupKey','renewGroupKey')}</div>`},
-message:()=>`${top('group')}<h1>${t('secret')}</h1><label for="secretKind">${t('kind')}</label><select id="secretKind"><option value="message">${t('message')}</option><option value="meeting">${t('meeting')}</option><option value="red">${t('red')}</option></select><section id="textSecret"><label for="messageBox">${t('message')}</label><textarea id="messageBox" maxlength="500" spellcheck="false" autocomplete="off" style="width:100%;min-height:8em"></textarea><output id="messageRemaining" for="messageBox">500</output></section><section id="meetingSecret" hidden>${field('secretPlace','place','text','',200)}${field('secretDate','date','date',new Date().toISOString().slice(0,10))}${field('secretTime','time','time','12:00')}</section>${button('encrypt','encryptMessage','','pri')}<section id="messageResult" hidden><p>${t('onlyTable')}</p><textarea id="messageOutput" readonly aria-label="${t('encrypt')}" style="width:100%;min-height:8em"></textarea>${shareControls('shareMessage')}${button('copyNote','copyMessage')}</section>`,
-messageRead:()=>`${top('scan')}<h1 id="messageHeading"></h1><p id="messageAge" role="status"></p><p id="messageBody" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>`,
+group:()=>{const g=kringGegevens.get(st.cur),leden=st.k[st.cur].leden||[member()];return `${top()}<div class="group-symbol">${esc(g.sym)}</div><h1>${esc(g.naam)}</h1><div class="members">${leden.map(m=>`<${m.id===st.memberId?'div':'button'} class="card sticker" ${m.id===st.memberId?'':`data-a="removeMember" data-v="${esc(m.id)}"`}><span class="emoji">${esc(m.sym)}</span><br>${esc(m.alias)}</${m.id===st.memberId?'div':'button'}>`).join('')}${Array.from({length:Math.max(0,MAX_MEMBERS-leden.length)},()=>'<div class="card empty-seat" aria-hidden="true"></div>').join('')}</div><p>${t('tableLimit')}</p>${leden.length>=MAX_MEMBERS?`<p>${t('tableFull')}</p>${button('newTable','ga','make','pri')}`:button('invite','invite','', 'pri')}${bookTabs()}${photostrip()}${button('sync','showCurrent')}${button('secret','secretFor')}<form id="codeRed"><label for="codeRedText">${t('redMeaning')}</label><textarea id="codeRedText" maxlength="500">${esc(g.codeRedText||'')}</textarea>${status}<button class="sec">${t('done')}</button></form><p>${t('safety')}</p>${button('scan','scan')}<div class="group-key">${button('renewGroupKey','renewGroupKey')}</div>`},
+message:()=>`${top('recipients')}<h1>${t('secret')}</h1><p class="audience ${openRecipient()?'open':'closed'}">${esc(recipientSummary())}</p>${recipient.mode==='word'?`<label for="sendWord">${t('withWord')}</label><input id="sendWord" type="password" autocomplete="off" maxlength="300"><p>${t('wordTip')}</p>`:''}<label for="secretKind">${t('kind')}</label><select id="secretKind"><option value="message">${t('message')}</option>${recipient.mode==='table'?`<option value="meeting">${t('meeting')}</option>`:''}${['person','table','tables'].includes(recipient.mode)?`<option value="red">${t('red')}</option>`:''}</select><section id="textSecret"><label for="messageBox">${t('message')}</label><textarea id="messageBox" maxlength="500" spellcheck="false" autocomplete="off" style="width:100%;min-height:8em"></textarea><output id="messageRemaining" for="messageBox">500</output></section><section id="meetingSecret" hidden>${field('secretPlace','place','text','',200)}${field('secretDate','date','date',new Date().toISOString().slice(0,10))}${field('secretTime','time','time','12:00')}</section>${button('encrypt','encryptMessage','','pri')}<section id="messageResult" hidden><p>${t('exportNotice')}</p><textarea id="messageOutput" readonly aria-label="${t('encrypt')}" style="width:100%;min-height:8em"></textarea>${shareControls('shareMessage')}${button('copyNote','copyMessage')}</section>`,
+messageRead:()=>`${top('scan')}<p id="messageLabel" class="audience closed"></p><h1 id="messageHeading"></h1><time id="messageTime"></time><p id="messageAge" role="status"></p><p id="messageBody" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>`,
 
 settings:()=>`${top()}<h1>${t('settings')}</h1><h2>${t('stickers')}</h2><p>${t('tablesStarted')}: ${st.tablesStarted||0}<br>${t('tablesFull')}: ${st.tablesFull||0}</p>${st.seed?`<div class="card seed-badge">🌱 ${t('seed')}</div>`:''}<h2>${t('language')}</h2>${lang()}${button('backup','ga','backup')}${button('restore','ga','restore')}<h2>${t('how')}</h2><ol>${t('points').map(p=>`<li>${esc(p)}</li>`).join('')}</ol><p>${t('limits')}</p><p>${t('version')} ${VERSION}</p>${button('erase','erase')}`,
 backup:()=>`${top('settings')}<h1>${t('backup')}</h1><form id="backup">${field('backupPass','backupPass','password','',1024)}<small>${t('passHelp')}</small>${status}<button class="pri">${t('backup')}</button></form>${bk?`<a class="sec" href="${bk}" download="systemplot-backup.json">${t('download')}</a>`:''}`,
@@ -353,6 +354,7 @@ lock:()=>`<div class="top"><b>${t('brand')}</b>${lang()}</div>${mascot('sleep')}
 };
 const draw=()=>{clearMessage();syncInviteRefresh();dismissParty();document.body.dataset.screen=st.s;document.querySelector('meta[name=theme-color]').content=['group','home','make'].includes(st.s)?'#CCFF33':['scan','invite'].includes(st.s)?'#3B4DFF':['return','settings','backup','restore'].includes(st.s)?'#7A2BFF':'#FF4F9A';document.documentElement.lang=st.taal;app.innerHTML=S[st.s]();$('update-text').textContent=t('update');$('update-button').textContent=t('reload')};
 app.addEventListener('input',e=>{if(e.target.id==='messageBox'){e.target.value=e.target.value.slice(0,500);$('messageRemaining').textContent=500-e.target.value.length;$('messageOutput').value='';$('messageResult').hidden=true;messageEpoch++}});
+app.addEventListener('input',e=>{if(['pasteBox','readWord'].includes(e.target.id)){messageEpoch++;if(e.target.id==='pasteBox'){$('wordPrompt').hidden=true;$('readWord').value=''}}});
 app.addEventListener('focusin',e=>{if(['messageOutput'].includes(e.target.id))e.target.select()});
 const askConfirm=message=>new Promise(resolve=>{const dialog=document.createElement('dialog');dialog.setAttribute('aria-labelledby','confirm-title');dialog.innerHTML=`<form method="dialog"><p id="confirm-title">${esc(message)}</p><button value="no" class="sec">${t('no')}</button><button value="yes" class="pri">${t('yes')}</button></form>`;dialog.addEventListener('close',()=>{dialog.remove();resolve(dialog.returnValue==='yes')},{once:true});document.body.append(dialog);dialog.showModal()});
 const A={ga,taal:()=>{stopCamera();st.taal=st.taal==='nl'?'en':'nl';draw();if(opslagKey)save().catch(()=>toast(t('storageError')))},open:id=>{if(!st.k[id])return;st.cur=id;ga('group')},erase:async()=>{if(!await askConfirm(t('eraseQuestion')))return;const taal=st.taal;stopCamera();clearQR();store.clear();wisReserve();bookExports=[];kringGegevens.clear();moment=null;st=leeg();st.taal=taal;oldData=false;draw();toast(t('erased'))}};
@@ -375,7 +377,7 @@ st.alias=alias;st.sym=sym;st.memberId=random64(8);await maakKey(doel);
 if(admission){if(afgebroken()){resetAdmission();if(st.s==='invited')ga('you');return}await processCode(admission.value,admission)}else{st.s='scan';await save();draw();}
 }else if(id==='unlock'){
 const x=await store.get(pass);if(x.versie!==5){opslagKey=null;zout=null;oldData=true;draw();return}
-const read=await leesToestand(x);st=read.toestand;kringGegevens=read.gegevens;draw();if(queuedHash){const h=queuedHash;queuedHash='';await processCode('https://systemplot.com/'+h)};
+const read=await leesToestand(x);st=read.toestand;kringGegevens=read.gegevens;await save();draw();if(queuedHash){const h=queuedHash;queuedHash='';await processCode('https://systemplot.com/'+h)};
 }else if(id==='make'){
 const naam=$('groupName').value.trim(),sym=$('groupEmoji').value.trim();if(!naam||!sym)throw Error('input');
 const g={naam,sym,seq:0,afspraak:readAppointment()},kring=await kringPak(g),gid='g-'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -491,8 +493,9 @@ return {gid,afspraak:{versie:o.v,plek:o.p,datum:o.d,tijd:o.t,terugval:o.f}};
 throw Error('noteWrong');
 };
 const messageKey=sleutel=>purposeKey(sleutel,'systemplot-message-v1');
-const makeMessage=async(gid,text,kind='message')=>{if(!['message','meeting','red'].includes(kind))throw Error('messageEmpty');if(kind==='red')text='red';if(typeof text!=='string'||!text.trim()||text.length>500)throw Error('messageEmpty');return envelope(gid,{secret:1,kind,sender:st.alias,text})};
-const readMessage=async text=>{
+const makeMessage=async(gid,text,kind='message')=>{if(!['message','meeting','red'].includes(kind))throw Error('messageEmpty');if(kind==='red')text='red';if(typeof text!=='string'||!text.trim()||text.length>500)throw Error('messageEmpty');return makeRecipientMessage({mode:'table',gids:[gid]},text,kind)};
+const readMessage=async(text,word=null)=>{
+try{return await readRecipientMessage(text,word)}catch{}
 try{const result=await readNote(text);if('message' in result)return result}catch{}
 if(typeof text!=='string'||! /^[A-Za-z0-9_-]+$/.test(text)||text.length>2770)throw Error('noteWrong');
 let packet;try{packet=from64(text.replace(/-/g,'+').replace(/_/g,'/'))}catch{throw Error('noteWrong')}
@@ -509,19 +512,28 @@ throw Error('noteWrong');
 A.encryptMessage=async()=>{
 const kind=$('secretKind').value,text=kind==='meeting'?[$('secretDate').value,$('secretTime').value,$('secretPlace').value.trim()].join(' · '):$('messageBox').value;
 if(kind==='meeting'&&!$('secretPlace').value.trim()){toast(t('messageEmpty'));return}
-const epoch=messageEpoch,generation=opslagGeneratie,gid=st.cur,value=await makeMessage(gid,text,kind);
+const epoch=messageEpoch,generation=opslagGeneratie;
+if(recipient.mode==='public'&&!await askConfirm(t('publicConfirm')))return;
+if(epoch!==messageEpoch||generation!==opslagGeneratie||document.hidden||st.s!=='message')return;
+const value=await makeRecipientMessage(recipient,text,kind,$('sendWord')?.value||'');
 if(!opslagKey||generation!==opslagGeneratie||epoch!==messageEpoch||document.hidden||st.s!=='message')return;
-$('messageOutput').value=value;$('messageResult').hidden=false;
+clearTimeout(timer);$('toast').classList.remove('on');$('messageOutput').value=value;$('messageResult').hidden=false;
 };
-app.addEventListener('change',async e=>{if(e.target.id!=='secretKind')return;messageEpoch++;$('messageOutput').value='';$('messageResult').hidden=true;$('textSecret').hidden=e.target.value!=='message';$('meetingSecret').hidden=e.target.value!=='meeting';if(e.target.value==='red')try{await A.encryptMessage()}catch(e){toast(t(e.message)||t('error'))}});
-app.addEventListener('input',e=>{if(['secretPlace','secretDate','secretTime'].includes(e.target.id)){messageEpoch++;$('messageOutput').value='';$('messageResult').hidden=true}});
+app.addEventListener('change',async e=>{if(e.target.id!=='secretKind')return;messageEpoch++;$('messageOutput').value='';$('messageResult').hidden=true;$('textSecret').hidden=e.target.value!=='message';$('meetingSecret').hidden=e.target.value!=='meeting';});
+app.addEventListener('input',e=>{if(['secretPlace','secretDate','secretTime','sendWord'].includes(e.target.id)){messageEpoch++;$('messageOutput').value='';$('messageResult').hidden=true}});
 const shareText=async text=>{if(!text||typeof navigator.share!=='function')return;try{await navigator.share({text})}catch(e){if(e.name!=='AbortError')toast(t('error'))}};
 A.shareMessage=()=>shareText($('messageOutput')?.value);
 A.copyMessage=async()=>{await navigator.clipboard.writeText($('messageOutput').value);toast(t('copied'))};
-A.readNote=async()=>{
+A.readNote=async(word=null)=>{
 const text=$('pasteBox').value.trim(),generation=opslagGeneratie,epoch=messageEpoch;if(!text){toast(t('pasteEmpty'));return}
-try{const result=await readMessage(text);if(!opslagKey||generation!==opslagGeneratie||epoch!==messageEpoch||document.hidden||st.s!=='paste')return;const group=kringGegevens.get(result.gid).naam;ga('messageRead');$('messageHeading').textContent=group+(result.sender?' · '+t('sender').replace('{naam}',()=>result.sender):'');const age=result.sent===null||result.sent===undefined?0:Math.floor(Date.now()/60000)-result.sent;const old=age>1440;$('messageAge').textContent=old?t('oldMessage').replace('{n}',Math.floor(age/1440)):'';$('messageBody').textContent=old&&result.kind==='red'?'':result.message}catch(e){if(epoch===messageEpoch)toast(t(e.message)||t('noteWrong'))}
+try{const result=await readMessage(text,word);if(!opslagKey||generation!==opslagGeneratie||epoch!==messageEpoch||document.hidden||st.s!=='paste')return;
+ga('messageRead');$('messageHeading').textContent=t(result.kind||'message');
+if(Number.isSafeInteger(result.sent)){const date=new Date(result.sent*60000);if(!isNaN(date)){ $('messageTime').dateTime=date.toISOString();$('messageTime').textContent=date.toLocaleString(st.taal==='nl'?'nl-NL':'en-GB',{dateStyle:'medium',timeStyle:'short'})}}
+$('messageLabel').textContent=receivedLabel(result);$('messageLabel').className='audience '+(['word','public'].includes(result.mode)?'open':'closed');
+const age=result.sent===null||result.sent===undefined?0:Math.floor(Date.now()/60000)-result.sent;const old=age>1440;$('messageAge').textContent=old?t('oldMessage').replace('{n}',Math.floor(age/1440)):'';$('messageBody').textContent=old&&result.kind==='red'?'':result.message
+}catch(e){if(epoch!==messageEpoch||generation!==opslagGeneratie||document.hidden||st.s!=='paste')return;if(word===null){$('wordPrompt').hidden=false;$('readWord').focus()}else toast(t('notForYou'))}
 };
+A.readWithWord=()=>A.readNote($('readWord').value);
 const sameAppointment=(a,b)=>['plek','datum','tijd','terugval'].every(key=>a[key]===b[key]);
 let appointmentDialog=null;
 const chooseAppointment=(name,a,b,source)=>new Promise(resolve=>{
@@ -575,7 +587,7 @@ if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
 }
 if(local){
 g.departed=[...new Set([...readDeparted(local.departed),...readDeparted(g.departed)])];
-g.boek=await mergeBook(local.boek||[],g.boek||[]);g.boekSleutels={...local.boekSleutels,...g.boekSleutels};
+g.boek=await mergeBook(local.boek||[],g.boek||[]);g.boekSleutels={...local.boekSleutels,...g.boekSleutels};g.encKeys={...local.encKeys,...g.encKeys};
 const a=local.afspraak,b=g.afspraak;
 if(b.versie<=a.versie){g.afspraak=a;if(b.versie<a.versie&&(a.plek||a.datum||a.tijd))same=true}else g.afspraak=b;
 if(readSeq({seq:g.codeRedSeq})<=readSeq({seq:local.codeRedSeq})){g.codeRedSeq=local.codeRedSeq;g.codeRedText=local.codeRedText}
@@ -607,7 +619,7 @@ const needsInstall=()=>/iPhone/.test(navigator.userAgent)&&/Safari/.test(navigat
 
 A.scan=()=>{if(st.s!=='invite')clearQR();departing=null;wisReserve();stopCamera();st.s='scan';draw()};
 A.startScan=()=>{if($('start-scan'))$('start-scan').hidden=true;startCamera()};
-A.invite=async()=>{stopCamera();const gid=st.cur;if((st.k[gid].leden||[]).length>=MAX_MEMBERS){toast(t('full'));return}const n=random64(16),exp=Date.now()+QR_TTL;const h=member(),k=await kringPak({...kringGegevens.get(gid),boek:[],boekSleutels:{}},st.k[gid].kring.sleutel),p={g:gid,e:exp,n,h:{i:h.id,a:h.alias,s:h.sym},k:{s:k.sleutel,i:k.iv,d:k.data}};pendingList=pendingList.filter(pending=>pending.exp>Date.now());pendingList.push({gid,n,exp});qrURL=urlFor('i',p);st.s='invite';draw()};
+A.invite=async()=>{stopCamera();const gid=st.cur;if((st.k[gid].leden||[]).length>=MAX_MEMBERS){toast(t('full'));return}const n=random64(16),exp=Date.now()+QR_TTL;const h=member(),k=await kringPak({...kringGegevens.get(gid),boek:[],boekSleutels:{},encKeys:{[st.memberId]:compressedEncryptionKey(st.encKey)}},st.k[gid].kring.sleutel),p={g:gid,e:exp,n,h:{i:h.id,a:h.alias,s:h.sym},k:{s:k.sleutel,i:k.iv,d:k.data}};pendingList=pendingList.filter(pending=>pending.exp>Date.now());pendingList.push({gid,n,exp});qrURL=urlFor('i',p);st.s='invite';draw()};
 
 A.retryCamera=()=>{stopCamera();draw();startCamera()};
 const cameraInstructions=()=>{const ios=/iPhone|iPad/.test(navigator.userAgent),steps=ios?t('cameraSteps'):(st.taal==='nl'?['Tik op het slotje in de adresbalk','Tik op Sitemachtigingen (of Toestemmingen)','Zet Camera aan']:['Tap the lock in the address bar','Tap Site permissions (or Permissions)','Turn Camera on']);return `<p>${t('cameraHelp')}</p><ol>${steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>${button('tryAgain','retryCamera')}`};
@@ -658,7 +670,7 @@ const bookBytes=r=>new TextEncoder().encode(JSON.stringify(r));
 const bookSign=async value=>bytes64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},await crypto.subtle.importKey('jwk',st.key,{name:'ECDSA',namedCurve:'P-256'},false,['sign']),bookBytes(value)));
 const bookVerify=async(pub,sig,value)=>crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},await crypto.subtle.importKey('jwk',publicKey(pub),{name:'ECDSA',namedCurve:'P-256'},false,['verify']),from64(sig),bookBytes(value));
 const keyEqual=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y;
-const bookBody=r=>({id:r.id,group:r.group,seq:r.seq,maker:r.maker,pub:publicKey(r.pub),payer:r.payer,parts:r.parts,unit:r.unit,category:r.category,memo:r.memo,date:r.date,total:r.total,type:r.type,names:r.names,direction:r.direction,reverse:r.reverse});
+const bookBody=r=>({id:r.id,group:r.group,seq:r.seq,maker:r.maker,pub:publicKey(r.pub),payer:r.payer,parts:r.parts,unit:r.unit,category:r.category,memo:r.memo,date:r.date,total:r.total,type:r.type,names:r.names,direction:r.direction,reverse:r.reverse,...(r.encPub?{encPub:r.encPub}:{})});
 // Each debt edge requires its parties other than the maker, regardless of direction.
 // Deposits require confirmation from any member other than the maker.
 const edgeRecipients=(r,p)=>p.amount>0&&p.id!==r.payer?[...new Set([r.payer,p.id])].filter(id=>id!==r.maker):[];
@@ -680,6 +692,7 @@ if(!Array.isArray(list)||list.length>2000)throw Error();const seen=new Set(),out
 for(const r of list){
 if(!r||!['expense','debt','deposit'].includes(r.type)||![1,-1].includes(r.direction)||!r.names||typeof r.names!=='object'||Array.isArray(r.names)||Object.keys(r.names).length>14||!Object.entries(r.names).every(([id,name])=>bookMemberId(id)&&typeof name==='string'&&name.trim()&&name.length<=100)||!/^[-\w]{22}$/.test(r.id)||seen.has(r.id)||!/^g-[a-f0-9]{32}$/.test(r.group)||!Number.isSafeInteger(r.seq)||r.seq<0||!bookMemberId(r.maker)||!bookMemberId(r.payer)||!Array.isArray(r.parts)||!r.parts.length||r.parts.length>12||new Set(r.parts.map(p=>p.id)).size!==r.parts.length||!r.parts.every(p=>bookMemberId(p.id)&&Number.isSafeInteger(p.amount)&&p.amount>=0)||!Number.isSafeInteger(r.total)||r.total<1||r.total>1000000000||r.parts.reduce((n,p)=>n+p.amount,0)!==r.total||typeof r.unit!=='string'||!r.unit.trim()||r.unit.length>40||!['money','food','water','fuel','other'].includes(r.category)||typeof r.memo!=='string'||r.memo.length>200||(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||isNaN(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date)||!(r.reverse===null&&(r.direction===1||r.type==='deposit')||typeof r.reverse==='string'&&/^[-\w]{22}$/.test(r.reverse))||!r.confirmations||typeof r.confirmations!=='object')throw Error();
 if(![r.maker,r.payer,...r.parts.map(p=>p.id)].every(id=>Object.hasOwn(r.names,id)))throw Error();
+if(r.encPub)await importEncryptionPublic(r.encPub);
 const body=bookBody(r);if(!await bookVerify(r.pub,r.sig,body))throw Error();
 const confirmations={};for(const [id,c] of Object.entries(r.confirmations)){if(!recipients(r).includes(id)||!await bookVerify(c.pub,c.sig,confirmBody(r,id)))throw Error();confirmations[id]={pub:publicKey(c.pub),sig:c.sig}}
 out.push({...body,sig:r.sig,confirmations});seen.add(r.id);
@@ -696,8 +709,9 @@ const g=kringGegevens.get(gid);if(!g)throw Error('otherGroup');
 const checked=await checkBook(entries),keys={...g.boekSleutels,[st.memberId]:publicKey(st.key)},members=[...st.k[gid].leden];
 for(const r of checked){if(r.group!==gid||r.seq>g.seq||keys[r.maker]&&!keyEqual(keys[r.maker],r.pub))throw Error('bookInvalid');keys[r.maker]=r.pub;
 }
-if(members.length===st.k[gid].leden.length&&checked.every(r=>(g.boek||[]).some(old=>old.id===r.id&&old.sig===r.sig)&&keyEqual(g.boekSleutels?.[r.maker],r.pub)))return true;
-return saveBookGroup(gid,{...g,boekSleutels:keys,boek:await mergeBook(g.boek||[],checked)},members);
+const encKeys={...g.encKeys};for(const r of checked)if(r.encPub)encKeys[r.maker]=r.encPub;
+if(JSON.stringify(encKeys)===JSON.stringify(g.encKeys||{})&&members.length===st.k[gid].leden.length&&checked.every(r=>(g.boek||[]).some(old=>old.id===r.id&&old.sig===r.sig)&&keyEqual(g.boekSleutels?.[r.maker],r.pub)))return true;
+return saveBookGroup(gid,{...g,encKeys,boekSleutels:keys,boek:await mergeBook(g.boek||[],checked)},members);
 };
 const bookMembers=()=>st.k[st.cur].leden||[member()];
 const memberName=id=>bookMembers().find(m=>m.id===id)?.alias||(kringGegevens.get(st.cur).boek||[]).find(r=>r.names?.[id])?.names[id]||id;
@@ -724,7 +738,7 @@ S.book=()=>`${top('ledger')}<h1>${t('iPaid')}</h1><form id="book"><input id="boo
 const updateBookKind=()=>{const kind=$('bookKind').value;$('expenseFields').hidden=kind!=='expense';$('debtFields').hidden=!['debt','settled'].includes(kind);$('depositFields').hidden=!['deposit','depositSettled'].includes(kind);if(kind!=='expense')$('bookMore').open=true};
 app.addEventListener('change',e=>{if(e.target.id==='isDeposit'){$('bookKind').value=e.target.checked?'deposit':'expense';updateBookKind()}if(e.target.id==='bookKind')updateBookKind()});
 A.settlePayment=async index=>{const p=paymentPlan(kringGegevens.get(st.cur).boek||[])[Number(index)];if(!p)return;ga('book');$('bookKind').value='settled';$('from').value=p.from;$('to').value=p.to;$('amount').value=(p.amount/100).toFixed(2);$('unit').value=p.unit;$('memo').value=t('settled');await bookSubmit('settled')};
-const appendBook=async r=>{const gid=r.group,generation=opslagGeneratie;r.sig=await bookSign(bookBody(r));r.confirmations={};const encoded=await bookQRs(r);if(!opslagKey||generation!==opslagGeneratie||st.cur!==gid)return;const g=kringGegevens.get(gid);if(g.seq!==r.seq)return;if(await saveBookGroup(gid,{...g,boekSleutels:{...g.boekSleutels,[st.memberId]:publicKey(st.key)},boek:await mergeBook(g.boek||[],[r])})){await showBookURLs(encoded);toast(t('bookAdded'))}};
+const appendBook=async r=>{const gid=r.group,generation=opslagGeneratie;r.encPub=compressedEncryptionKey(st.encKey);r.sig=await bookSign(bookBody(r));r.confirmations={};const encoded=await bookQRs(r);if(!opslagKey||generation!==opslagGeneratie||st.cur!==gid)return;const g=kringGegevens.get(gid);if(g.seq!==r.seq)return;if(await saveBookGroup(gid,{...g,boekSleutels:{...g.boekSleutels,[st.memberId]:publicKey(st.key)},boek:await mergeBook(g.boek||[],[r])})){await showBookURLs(encoded);toast(t('bookAdded'))}};
 const bookSubmit=async id=>{
 if(id==='deposit'||id==='depositSettled'){const raw=$('amount').value.trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(raw))throw Error('bookInvalid');const [whole,fraction='']=raw.split('.'),total=Number(whole)*100+Number(fraction.padEnd(2,'0')),payer=$('depositMember').value;if(total<1||total>1000000000||id==='depositSettled'&&total>(depositBalances(kringGegevens.get(st.cur).boek||[])[$('unit').value.trim()]?.[payer]||0))throw Error('bookInvalid');await appendBook({id:random64(16).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),group:st.cur,seq:kringGegevens.get(st.cur).seq,maker:st.memberId,pub:publicKey(st.key),payer,parts:[{id:payer,amount:total}],unit:$('unit').value.trim(),category:'money',memo:$('memo').value.trim(),date:$('bookDate').value,total,type:'deposit',names:Object.fromEntries(bookMembers().map((m,i)=>[m.id,String(i+1)])),direction:id==='depositSettled'?-1:1,reverse:null});return}
 const raw=$('amount').value.trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(raw))throw Error('bookInvalid');const [whole,fraction='']=raw.split('.'),total=Number(whole)*100+Number(fraction.padEnd(2,'0'));let payer=$(id==='expense'?'payer':'to').value,selected=id==='expense'?[...document.querySelectorAll('[name=shared]:checked')].map(e=>e.value):[$('from').value];if(!selected.length||total<1||total>1000000000||['debt','settled'].includes(id)&&selected[0]===payer)throw Error('bookInvalid');
@@ -743,7 +757,7 @@ const expandBook=(a,group,pub,sig)=>{const [id,seq,ids,names,maker,payer,parts,u
 const bookPacket=async(gid,version,content)=>{const header=new Uint8Array(29);header[0]=version;header.set(Uint8Array.from(gid.slice(2).match(/../g),x=>parseInt(x,16)),1);crypto.getRandomValues(header.subarray(17));const key=await purposeKey(st.k[gid].kring.sleutel,'systemplot-book-v1'),cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:header.slice(17),additionalData:header},key,content)),packet=new Uint8Array(29+cipher.length);packet.set(header);packet.set(cipher,29);return 'https://systemplot.com/#b='+b64url(packet)};
 const encodeBookQR=async(regel,series=null)=>{
 const r=(await checkBook([regel]))[0],raw=new Uint8Array(await crypto.subtle.exportKey('raw',await crypto.subtle.importKey('jwk',publicKey(r.pub),{name:'ECDSA',namedCurve:'P-256'},true,['verify']))),pub=new Uint8Array(33);pub[0]=2+(raw[64]&1);pub.set(raw.slice(1,33),1);
-const zipped=await transformBytes(bookBytes(compactBook(r)),'zip'),content=new Uint8Array(107+zipped.length);content.set(pub);content.set(from64(r.sig),33);if(series){content.set(unurl(series[0]),97);const view=new DataView(content.buffer);view.setUint16(103,series[1]);view.setUint16(105,series[2])}content.set(zipped,107);return bookPacket(r.group,2,content);
+const zipped=await transformBytes(bookBytes(compactBook(r)),'zip'),content=new Uint8Array((r.encPub?140:107)+zipped.length);content.set(pub);content.set(from64(r.sig),33);if(series){content.set(unurl(series[0]),97);const view=new DataView(content.buffer);view.setUint16(103,series[1]);view.setUint16(105,series[2])}if(r.encPub)content.set(unurl(r.encPub),107);content.set(zipped,r.encPub?140:107);return bookPacket(r.group,r.encPub?5:2,content);
 };
 // Large legacy records travel as bounded, independently authenticated fragments.
 const bookQRs=async(r,series=null)=>{const url=await encodeBookQR(r,series);if(url.length<600)return [url];const bytes=unurl(url.split('=')[1]),id=b64url(crypto.getRandomValues(new Uint8Array(6))),size=210,count=Math.ceil(bytes.length/size),urls=[];for(let i=0;i<count;i++)urls.push(await bookPacket(r.group,3,bookBytes([id,i,count,b64url(bytes.slice(i*size,(i+1)*size))])));return urls};
@@ -760,12 +774,12 @@ const raw=new Uint8Array(65);raw[0]=4;raw.set(compressed.slice(1),1);for(let i=6
 };
 const decodeBookQR=async url=>{
 try{const u=new URL(url);if(u.origin!=='https://systemplot.com'||u.pathname!=='/'||u.search||!/^#b=[A-Za-z0-9_-]+$/.test(u.hash))throw Error();
-const packet=unurl(u.hash.slice(3));if(packet.length<46||![2,3,4].includes(packet[0]))throw Error();const gid='g-'+[...packet.slice(1,17)].map(x=>x.toString(16).padStart(2,'0')).join('');if(!st.k[gid])throw Error('otherGroup');
+const packet=unurl(u.hash.slice(3));if(packet.length<46||![2,3,4,5].includes(packet[0]))throw Error();const gid='g-'+[...packet.slice(1,17)].map(x=>x.toString(16).padStart(2,'0')).join('');if(!st.k[gid])throw Error('otherGroup');
 const header=packet.slice(0,29),key=await purposeKey(st.k[gid].kring.sleutel,'systemplot-book-v1'),plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:header.slice(17),additionalData:header},key,packet.slice(29)));
-if(packet[0]===4){const x=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain));if(!Array.isArray(x)||x.length!==5||typeof x[2]!=='string'||!/^[\w-]{8}$/.test(x[2])||!Number.isInteger(x[3])||!Number.isInteger(x[4])||x[4]<1||x[4]>2001||x[3]<0||x[3]>=x[4])throw Error();return {group:gid,setting:true,codeRedSeq:readSeq({seq:x[0]}),codeRedText:readCodeRed(x[1]),id:'setting',sync:x.slice(2)}}
-if(packet[0]===3){if(url.length>=600)throw Error();const [id,i,count,data]=JSON.parse(new TextDecoder().decode(plain));if(!/^[\w-]{8}$/.test(id)||!Number.isInteger(i)||!Number.isInteger(count)||count<2||count>64||i<0||i>=count||typeof data!=='string'||! /^[\w-]+$/.test(data)||unurl(data).length>210)throw Error();const name=gid+':'+id;let parts=bookFragments.get(name);if(!parts){if(bookFragments.size>=16)bookFragments.delete(bookFragments.keys().next().value);parts={count,chunks:new Map()};bookFragments.set(name,parts)}if(parts.count!==count||parts.chunks.has(i)&&parts.chunks.get(i)!==data)throw Error();parts.chunks.set(i,data);if(parts.chunks.size<count){if($('scan-status'))$('scan-status').textContent=`${parts.chunks.size} / ${count}`;return null}const chunks=Array.from({length:count},(_,n)=>unurl(parts.chunks.get(n))),full=new Uint8Array(chunks.reduce((n,c)=>n+c.length,0));let offset=0;for(const chunk of chunks){full.set(chunk,offset);offset+=chunk.length}if(![2,4].includes(full[0]))throw Error();return decodeBookQR('https://systemplot.com/#b='+b64url(full))}
-const pub=await crypto.subtle.exportKey('jwk',await crypto.subtle.importKey('raw',decompressP256(plain.slice(0,33)),{name:'ECDSA',namedCurve:'P-256'},true,['verify'])),a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await transformBytes(plain.slice(107),'unzip')));
-const r=(await checkBook([expandBook(a,gid,pub,bytes64(plain.slice(33,97)))]))[0],view=new DataView(plain.buffer),index=view.getUint16(103),count=view.getUint16(105);if(count){if(count>2001||index>=count)throw Error();r.sync=[b64url(plain.slice(97,103)),index,count]}else if(index||plain.slice(97,103).some(x=>x))throw Error();return r;
+if(packet[0]===4){const x=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain));if(!Array.isArray(x)||![5,6].includes(x.length)||typeof x[2]!=='string'||!/^[\w-]{8}$/.test(x[2])||!Number.isInteger(x[3])||!Number.isInteger(x[4])||x[4]<1||x[4]>2001||x[3]<0||x[3]>=x[4])throw Error();return {group:gid,setting:true,codeRedSeq:readSeq({seq:x[0]}),codeRedText:readCodeRed(x[1]),id:'setting',sync:x.slice(2,5),encKeys:await readEncryptionKeys(x[5]||[])}}
+if(packet[0]===3){if(url.length>=600)throw Error();const [id,i,count,data]=JSON.parse(new TextDecoder().decode(plain));if(!/^[\w-]{8}$/.test(id)||!Number.isInteger(i)||!Number.isInteger(count)||count<2||count>64||i<0||i>=count||typeof data!=='string'||! /^[\w-]+$/.test(data)||unurl(data).length>210)throw Error();const name=gid+':'+id;let parts=bookFragments.get(name);if(!parts){if(bookFragments.size>=16)bookFragments.delete(bookFragments.keys().next().value);parts={count,chunks:new Map()};bookFragments.set(name,parts)}if(parts.count!==count||parts.chunks.has(i)&&parts.chunks.get(i)!==data)throw Error();parts.chunks.set(i,data);if(parts.chunks.size<count){if($('scan-status'))$('scan-status').textContent=`${parts.chunks.size} / ${count}`;return null}const chunks=Array.from({length:count},(_,n)=>unurl(parts.chunks.get(n))),full=new Uint8Array(chunks.reduce((n,c)=>n+c.length,0));let offset=0;for(const chunk of chunks){full.set(chunk,offset);offset+=chunk.length}if(![2,4,5].includes(full[0]))throw Error();return decodeBookQR('https://systemplot.com/#b='+b64url(full))}
+const pub=await crypto.subtle.exportKey('jwk',await crypto.subtle.importKey('raw',decompressP256(plain.slice(0,33)),{name:'ECDSA',namedCurve:'P-256'},true,['verify'])),a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await transformBytes(plain.slice(packet[0]===5?140:107),'unzip')));
+const r=(await checkBook([{...expandBook(a,gid,pub,bytes64(plain.slice(33,97))),...(packet[0]===5?{encPub:b64url(plain.slice(107,140))}:{})}]))[0],view=new DataView(plain.buffer),index=view.getUint16(103),count=view.getUint16(105);if(count){if(count>2001||index>=count)throw Error();r.sync=[b64url(plain.slice(97,103)),index,count]}else if(index||plain.slice(97,103).some(x=>x))throw Error();return r;
 }catch(e){throw Error(e.message==='otherGroup'?'otherGroup':'bookInvalid')}
 };
 // A receiver's inventory is unknown offline: replay every entry, merge by signed id.
@@ -773,7 +787,7 @@ const syncQRs=async entries=>{
 const gid=entries[0]?.group||st.cur,g=kringGegevens.get(gid),series=b64url(crypto.getRandomValues(new Uint8Array(6))),count=entries.length+1;
 if(count>2001)throw Error('bookInvalid');
 // Settings have their own place in the series, including tables without bookings.
-const setting=await bookPacket(gid,4,bookBytes([readSeq({seq:g.codeRedSeq}),g.codeRedText||'',series,entries.length,count]));
+const setting=await bookPacket(gid,4,bookBytes([readSeq({seq:g.codeRedSeq}),g.codeRedText||'',series,entries.length,count,Object.entries({...g.encKeys,[st.memberId]:compressedEncryptionKey(st.encKey)})]));
 let settings=[setting];
 if(setting.length>=600){
 const bytes=unurl(setting.split('=')[1]),id=b64url(crypto.getRandomValues(new Uint8Array(6))),n=Math.ceil(bytes.length/210);settings=[];
@@ -790,7 +804,8 @@ const known=!r.setting&&(kringGegevens.get(r.group).boek||[]).some(x=>x.id===r.i
 let saved;
 if(r.setting){
 const g=kringGegevens.get(r.group);
-saved=r.codeRedSeq<=readSeq({seq:g.codeRedSeq})||await saveBookGroup(r.group,{...g,codeRedSeq:r.codeRedSeq,codeRedText:r.codeRedText});
+const newer=r.codeRedSeq>readSeq({seq:g.codeRedSeq}),encKeys={...g.encKeys,...r.encKeys};
+saved=!newer&&JSON.stringify(encKeys)===JSON.stringify(g.encKeys||{})||await saveBookGroup(r.group,{...g,encKeys,...(newer?{codeRedSeq:r.codeRedSeq,codeRedText:r.codeRedText}:{})});
 }else saved=await importBook(r.group,[r]);
 if(!saved||known&&!r.sync)return;
 let text=t('bookAdded');
@@ -819,7 +834,7 @@ for(const name of ['reverseBook','shareBook','showTable','settlePayment']){const
 
 const receiveHash=(hash=location.hash)=>{if(!hash)return;history.replaceState(null,'',location.pathname+location.search);if(!st.key){if(localStorage.getItem(KEY))queuedHash=hash;else{queuedHash='';if(hash.startsWith('#i='))return processCode('https://systemplot.com/'+hash);ga('start')}return}processCode('https://systemplot.com/'+hash)};
 window.addEventListener('hashchange',()=>receiveHash());
-const hideSensitive=(keepInvite=false)=>{if(keepInvite&&st.s==='invite'){syncInviteRefresh();return}departing=null;clearMessage();bookExports=[];if($('pasteBox'))$('pasteBox').value='';memberDialog?.close();appointmentDialog?.close();moment=null;dismissParty();stopCamera();clearQR();wisReserve();document.querySelector('.photostrip')?.remove();if(['invite','joined','scan','ledger','paste','message','messageRead','showQRs','book','departure'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
+const hideSensitive=(keepInvite=false)=>{if(keepInvite&&st.s==='invite'){syncInviteRefresh();return}departing=null;clearMessage();bookExports=[];if($('pasteBox'))$('pasteBox').value='';memberDialog?.close();appointmentDialog?.close();moment=null;dismissParty();stopCamera();clearQR();wisReserve();document.querySelector('.photostrip')?.remove();if(['invite','joined','scan','ledger','paste','recipients','message','messageRead','showQRs','book','departure'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();hideSensitive(true)}else{if(hiddenAt!==null&&Date.now()-hiddenAt>=LOCK_AFTER&&opslagKey){clearQR();opslagKey=null;zout=null;queuedHash='';kringGegevens.clear();const taal=st.taal;st=leeg();st.taal=taal;st.s='lock';draw()}hiddenAt=null;if(pendingAdmission)expireAdmission();if(st.s==='invite')syncInviteRefresh()}});
 window.addEventListener('pagehide',()=>{hideSensitive()});
 
@@ -834,6 +849,92 @@ Object.assign(L.en,{oldMessage:'Old message, sent {n} days ago',newerAppointment
 
 Object.assign(L.nl,{kas:'Kas',roomHelp:'Je ruimte is je borg min wat je nog moet betalen.',whoPays:'Wie betaalt wie',everyoneSquare:'Iedereen staat quitte.',iPaid:'Ik betaalde iets',whatFor:'Waarvoor',whatWeSpent:'Wat we uitgaven',more:'Meer',settled:'Geregeld',withWhom:'Met wie',isDeposit:'Dit is borg',perCategory:'Per categorie'});
 Object.assign(L.en,{kas:'Money',roomHelp:'Your room is your deposit minus what you still owe.',whoPays:'Who pays whom',everyoneSquare:'Everyone is square.',iPaid:'I paid for something',whatFor:'What for',whatWeSpent:'What we spent',more:'More',settled:'Settled',withWhom:'With whom',isDeposit:'This is a deposit',perCategory:'By category'});
+
+// Version 38: keys remain in encrypted local storage and encrypted table packets.
+const maakEncryptionKey=async target=>{const pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);target.encKey=await crypto.subtle.exportKey('jwk',pair.privateKey)};
+const compressedEncryptionKey=k=>{const bytes=new Uint8Array(33);bytes[0]=2+(unurl(k.y)[31]&1);bytes.set(unurl(k.x),1);return b64url(bytes)};
+const importEncryptionPublic=text=>crypto.subtle.importKey('raw',decompressP256(unurl(text)),{name:'ECDH',namedCurve:'P-256'},true,[]);
+const readEncryptionKeys=async entries=>{if(!Array.isArray(entries)||entries.length>2000)throw Error('kring');const keys={};for(const item of entries){if(!Array.isArray(item)||item.length!==2||!bookMemberId(item[0])||typeof item[1]!=='string'||item[1].length!==44||Object.hasOwn(keys,item[0]))throw Error('kring');await importEncryptionPublic(item[1]);keys[item[0]]=item[1]}return keys};
+const knownEncryptionKey=(gid,id)=>id===st.memberId?compressedEncryptionKey(st.encKey):kringGegevens.get(gid)?.encKeys?.[id];
+let recipient={mode:'table',gids:[]};
+const openRecipient=()=>['word','public'].includes(recipient.mode);
+for(const lang of ['nl','en'])Object.assign(L[lang],lang==='nl'?{
+ whoFor:'Voor wie?',closed:'Besloten',open:'Open',person:'Eén persoon',table:'Eén tafel',tables:'Meer tafels',allTables:'Al mijn tafels',withWord:'Met een woord',publicMessage:'Openbaar',next:'Verder',pickRecipient:'Kies eerst een ontvanger.',missingEncryptionKey:'Scan eerst de bijwerkcode van dit lid.',threeWords:'Gebruik minstens drie losse woorden.',wordTip:'Geef het woord mondeling door, nooit in hetzelfde kanaal.',gotWord:'Heb je een woord gekregen?',notForYou:'Dit bericht is niet voor jou.',tooManyTables:'Te veel tafels',onlyPerson:'Alleen {naam} kan dit lezen.',onlyNamedTable:'Alleen tafel {naam} kan dit lezen.',manyTables:'{n} tafels kunnen dit lezen.',wordReaders:'Iedereen die het woord kent, kan dit lezen.',publicReaders:'Iedereen met Systemplot kan dit lezen. Zet er niets geheims in.',publicConfirm:'Dit wordt een openbaar bericht. Iedereen met Systemplot kan dit lezen. Doorgaan?',labelPerson:'Alleen voor jou, van {naam}',labelTable:'Voor tafel {tafel}, van {naam}',labelTables:'Voor {n} van je tafels, van {naam}',labelWord:'Met het woord',labelPublic:'Openbaar bericht',exportNotice:'Dit verlaat Systemplot, versleuteld. Waar je het plakt, is jouw keuze.'
+}:{
+ whoFor:'Who for?',closed:'Closed',open:'Open',person:'One person',table:'One table',tables:'More tables',allTables:'All my tables',withWord:'With a word',publicMessage:'Public',next:'Continue',pickRecipient:'Choose a recipient first.',missingEncryptionKey:"Scan this member's update code first.",threeWords:'Use at least three separate words.',wordTip:'Pass the word verbally, never in the same channel.',gotWord:'Did you get a word?',notForYou:'This message is not for you.',tooManyTables:'Too many tables',onlyPerson:'Only {naam} can read this.',onlyNamedTable:'Only table {naam} can read this.',manyTables:'{n} tables can read this.',wordReaders:'Anyone who knows the word can read this.',publicReaders:"Anyone with Systemplot can read this. Don't put anything secret in it.",publicConfirm:'This will be a public message. Anyone with Systemplot can read this. Continue?',labelPerson:'Only for you, from {naam}',labelTable:'For table {tafel}, from {naam}',labelTables:'For {n} of your tables, from {naam}',labelWord:'With the word',labelPublic:'Public message',exportNotice:'This leaves Systemplot, encrypted. Where you paste it is your choice.'
+});
+const fillText=(key,values)=>Object.entries(values).reduce((s,[key,value])=>s.replaceAll('{'+key+'}',()=>String(value)),t(key));
+const recipientSummary=()=>{
+const gid=recipient.gids?.[0];
+if(recipient.mode==='person')return fillText('onlyPerson',{naam:st.k[gid]?.leden.find(m=>m.id===recipient.id)?.alias||''});
+if(recipient.mode==='table')return fillText('onlyNamedTable',{naam:kringGegevens.get(gid||st.cur)?.naam||''});
+return recipient.mode==='tables'?fillText('manyTables',{n:recipient.gids.length}):t(recipient.mode==='word'?'wordReaders':'publicReaders');
+};
+A.secretFor=()=>{recipient={mode:'table',gids:st.cur?[st.cur]:[]};ga('recipients')};
+S.recipients=()=>`${top(st.cur?'group':'home')}<h1>${t('whoFor')}</h1><section class="audience closed"><h2>${t('closed')}</h2>${button('person','chooseRecipient','person')}${button('table','chooseRecipient','table')}${button('tables','chooseRecipient','tables')}</section><section class="audience open"><h2>${t('open')}</h2>${button('withWord','chooseRecipient','word')}${button('publicMessage','chooseRecipient','public')}</section><section id="recipientChoices"></section>`;
+A.chooseRecipient=mode=>{
+recipient={mode,gids:[]};const choices=$('recipientChoices');
+if(['word','public'].includes(mode)){ga('message');return}
+app.querySelectorAll('.audience').forEach(el=>el.hidden=true);app.querySelector('h1').textContent=t(mode);app.querySelector('.top [data-a=ga]').dataset.v='recipients';
+if(mode==='tables')choices.innerHTML=`<label><input id="allTables" type="checkbox">${t('allTables')}</label>${st.kies.map(gid=>`<label><input name="recipientTable" type="checkbox" value="${esc(gid)}">${esc(kringGegevens.get(gid).naam)}</label>`).join('')}${button('next','confirmRecipients','','pri')}`;
+else choices.innerHTML=`${st.kies.map(gid=>`<h3>${esc(kringGegevens.get(gid).naam)}</h3>${mode==='table'?`<button data-a="recipientTable" data-v="${esc(gid)}">${esc(kringGegevens.get(gid).naam)}</button>`:st.k[gid].leden.map(m=>`<button data-a="recipientPerson" data-v="${esc(gid+'|'+m.id)}">${esc(m.sym)} ${esc(m.alias)}</button>`).join('')}`).join('')}`;
+};
+A.recipientTable=gid=>{recipient={mode:'table',gids:[gid]};ga('message')};
+A.recipientPerson=value=>{const [gid,id]=value.split('|');if(!knownEncryptionKey(gid,id)){toast(t('missingEncryptionKey'));return}recipient={mode:'person',gids:[gid],id};ga('message')};
+A.confirmRecipients=()=>{const gids=[...document.querySelectorAll('[name=recipientTable]:checked')].map(e=>e.value);if(!gids.length){toast(t('pickRecipient'));return}if(gids.length>24){toast(t('tooManyTables'));return}recipient={mode:'tables',gids};ga('message')};
+app.addEventListener('change',e=>{if(e.target.id==='allTables')document.querySelectorAll('[name=recipientTable]').forEach(el=>el.checked=e.target.checked);if(e.target.name==='recipientTable')$('allTables').checked=[...document.querySelectorAll('[name=recipientTable]')].every(el=>el.checked)});
+// No type tags or recipient identifiers occur outside encryption. Size selects only slot capacity.
+const RECIPIENT_SIZES=[4124,4636,8220],RECIPIENT_SLOTS=[1,6,24];
+const normalizeWord=word=>word.normalize('NFKC').trim().replace(/\s+/gu,' ');
+const publicMessageKey=()=>purposeKey(bytes64(new Uint8Array(32).fill(38)),'systemplot-public-v38');
+const sharedMessageKey=async(privateKey,publicText,salt)=>{
+const pub=await importEncryptionPublic(publicText),bits=await crypto.subtle.deriveBits({name:'ECDH',public:pub},privateKey,256),base=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt,info:new TextEncoder().encode('systemplot-person-v38')},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+};
+const makeRecipientMessage=async(target,text,kind='message',word='')=>{
+const mode=target.mode,gids=[...new Set(target.gids||[])];
+if(!['person','table','tables','word','public'].includes(mode)||!['message','meeting','red'].includes(kind)||kind==='meeting'&&mode!=='table'||kind==='red'&&['word','public'].includes(mode))throw Error('pickRecipient');
+if(gids.length>24)throw Error('tooManyTables');
+if(['person','table','tables'].includes(mode)&&(!gids.length||gids.some(gid=>!st.k[gid])||mode!=='tables'&&gids.length!==1))throw Error('pickRecipient');
+if(mode==='word'&&(word.length>300||normalizeWord(word).split(' ').filter(Boolean).length<3))throw Error('threeWords');
+if(kind==='red')text=mode==='person'?(kringGegevens.get(gids[0]).codeRedText||t('red')):'red';
+if(typeof text!=='string'||!text.trim()||text.length>500)throw Error('messageEmpty');
+const count=mode==='tables'?gids.length:1,tier=count<=1?0:count<=6?1:2,slots=RECIPIENT_SLOTS[tier],packet=crypto.getRandomValues(new Uint8Array(RECIPIENT_SIZES[tier])),salt=packet.slice(0,32);
+// Ephemeral public key is always present, including table, word and public packets.
+const ephemeral=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']),ephemeralJwk=await crypto.subtle.exportKey('jwk',ephemeral.publicKey);packet.set(unurl(compressedEncryptionKey(ephemeralJwk)),32);
+const prefix=packet.slice(0,65),wrappers=[];
+if(mode==='person'){const pub=knownEncryptionKey(gids[0],target.id);if(!pub||!st.k[gids[0]].leden.some(m=>m.id===target.id))throw Error('missingEncryptionKey');wrappers.push(await sharedMessageKey(ephemeral.privateKey,pub,salt))}
+else if(mode==='word')wrappers.push(await reserveKey(normalizeWord(word),salt));
+else if(mode==='public')wrappers.push(await publicMessageKey());
+else for(const gid of gids)wrappers.push(await purposeKey(st.k[gid].kring.sleutel,'systemplot-wrap-v38'));
+const raw=crypto.getRandomValues(new Uint8Array(32)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
+// Random slot positions avoid disclosing which wrapper belongs to which table.
+const positions=Array.from({length:slots},(_,i)=>i);for(let i=slots-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[positions[i],positions[j]]=[positions[j],positions[i]]}
+for(const [i,wrapper] of wrappers.entries()){const offset=65+positions[i]*60,iv=packet.slice(offset,offset+12);packet.set(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:prefix},wrapper,raw)),offset+12)}
+const offset=65+slots*60,iv=packet.slice(offset,offset+12),json=new TextEncoder().encode(JSON.stringify({version:38,mode,count:mode==='tables'?gids.length:1,table:mode==='table'?kringGegevens.get(gids[0]).naam:'',sender:st.alias,kind,text,sent:Math.floor(Date.now()/60000)})),plain=crypto.getRandomValues(new Uint8Array(packet.length-offset-28));
+if(json.length>plain.length-2)throw Error('exportFull');new DataView(plain.buffer).setUint16(0,json.length);plain.set(json,2);packet.set(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:packet.slice(0,offset)},key,plain)),offset+12);return b64url(packet);
+};
+const readRecipientMessage=async(text,word=null)=>{
+if(typeof text!=='string'||!/^[A-Za-z0-9_-]+$/.test(text)||text.length>10960)throw Error('notForYou');const packet=unurl(text),tier=RECIPIENT_SIZES.indexOf(packet.length);if(tier<0)throw Error('notForYou');
+const slots=RECIPIENT_SLOTS[tier],offset=65+slots*60,salt=packet.slice(0,32),prefix=packet.slice(0,65);
+const attempt=async(wrapper,route,gid=null)=>{for(let i=0;i<slots;i++)try{
+const start=65+i*60,raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.slice(start,start+12),additionalData:prefix},wrapper,packet.slice(start+12,start+60)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.slice(offset,offset+12),additionalData:packet.slice(0,offset)},key,packet.slice(offset+12))),length=new DataView(plain.buffer).getUint16(0);if(length>plain.length-2)continue;
+const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain.slice(2,2+length)));
+if(o.version!==38||!['person','table','tables','word','public'].includes(o.mode)||typeof o.sender!=='string'||!o.sender.trim()||o.sender.length>100||typeof o.text!=='string'||!o.text.trim()||o.text.length>500||!Number.isSafeInteger(o.sent)||o.sent<0||!['message','meeting','red'].includes(o.kind)||o.kind==='meeting'&&o.mode!=='table'||o.kind==='red'&&['word','public'].includes(o.mode)||!Number.isInteger(o.count)||o.count<1||o.count>24||o.mode!=='tables'&&o.count!==1||typeof o.table!=='string'||o.table.length>100)continue;
+if(route==='table'?!['table','tables'].includes(o.mode):route!==o.mode)continue;
+if(route==='table'&&o.kind==='red')o.text=kringGegevens.get(gid).codeRedText||t('red');
+return {gid,mode:o.mode,count:o.count,sender:o.sender,kind:o.kind,message:o.text,sent:o.sent,table:o.table};
+}catch{}return null};
+if(word!==null){const result=await attempt(await reserveKey(normalizeWord(word),salt),'word');if(result)return result;throw Error('notForYou')}
+if(st.encKey)try{const privateKey=await crypto.subtle.importKey('jwk',st.encKey,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']),result=await attempt(await sharedMessageKey(privateKey,b64url(packet.slice(32,65)),salt),'person');if(result)return result}catch{}
+for(const gid of st.kies){const result=await attempt(await purposeKey(st.k[gid].kring.sleutel,'systemplot-wrap-v38'),'table',gid);if(result)return result}
+const result=await attempt(await publicMessageKey(),'public');if(result)return result;throw Error('notForYou');
+};
+const receivedLabel=r=>{
+const mode=r.mode||'table',values={naam:r.sender||'',tafel:kringGegevens.get(r.gid)?.naam||r.table||'',n:r.count||1};
+if(!r.sender&&mode==='table')return fillText('onlyNamedTable',{naam:values.tafel});
+return fillText(mode==='person'?'labelPerson':mode==='tables'?'labelTables':mode==='word'?'labelWord':mode==='public'?'labelPublic':'labelTable',values);
+};
 
 if(localStorage.getItem(KEY))st.s='lock';
 draw();
