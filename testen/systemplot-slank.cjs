@@ -30,7 +30,7 @@ async function suite(mode='all'){
    await run(a,'A.invite()');const expired=await run(a,"(()=>{const p=decode(qrURL.split('=')[1],'i');p.e=Date.now()-1;return urlFor('i',p)})()");await scan(b,expired);assert.equal(await run(b,'st.kies.length'),0);
    assert.equal(await b.$('input[type=file]'),null);assert.equal(await b.$('textarea'),null,'Scanner has no paste fallback');
   }
-  await connect(b);
+  await screen(a,'group');await value(a,'codeRedText','Proef rood');await a.click('#codeRed button');await a.waitForFunction(()=>!document.querySelector('#codeRed button').disabled);assert.equal(await run(a,'kringGegevens.get(st.cur).codeRedSeq'),1);await connect(b);assert.equal(await run(b,'kringGegevens.get(st.cur).codeRedText'),'Proef rood');
   // 2. Booking imports never manage membership; joining does that explicitly.
   assert.equal(await run(a,'st.k[st.cur].leden.length'),1);
   const submit=async(p,kind,amount,unit='EUR',memo='')=>{
@@ -45,16 +45,37 @@ async function suite(mode='all'){
   await run(a,`window.rawP256Imports=0;window.originalImportKey=crypto.subtle.importKey;crypto.subtle.importKey=function(format,data,algorithm,...rest){if(format==='raw'&&algorithm.namedCurve==='P-256'){if(data.byteLength!==65)throw new DOMException('Uncompressed key required','DataError');window.rawP256Imports++}return window.originalImportKey.call(this,format,data,algorithm,...rest)}`);
   const first=await submit(b,'expense','30');assert(first.length<600);assert(first.startsWith('https://systemplot.com/#b='));assert(await b.$('.qr svg'));const picture=await b.$('.qr').then(e=>e.screenshot({encoding:'base64'}));assert.equal(await run(b,`(async()=>{const image=new Image();image.src='data:image/png;base64,${picture}';await image.decode();return scanImage(image)})()`),first,'Rendered QR must scan at the actual viewport width');
   await run(a,'A.scan()');const wrongSelf=await run(b,`(async()=>{const r={...kringGegevens.get(st.cur).boek[0],maker:${JSON.stringify(idA)}};r.sig=await bookSign(bookBody(r));return encodeBookQR(r)})()`);await scan(a,wrongSelf);assert.equal(await run(a,'(kringGegevens.get(st.cur).boek||[]).length'),0,'Own member id must remain bound to own signing key');await scan(a,first);assert.equal(await run(a,'st.s'),'scan');assert.equal(await run(a,'st.k[st.cur].leden.length'),1);
+  await run(a,`st.cur=${JSON.stringify(gid)};ga('ledger')`);assert(!(await a.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'vertrokken':'departed'),'An unknown booking member is not a departed member');
   assert((await a.evaluate(()=>window.rawP256Imports))>0);await run(a,'crypto.subtle.importKey=window.originalImportKey');
   // Complete mutual joining through invitations, not historical booking names.
   await run(b,'A.invite()');await scan(a,await run(b,'qrURL'));await run(a,'dismissParty()');
   // 3-4. One scan persists and updates the same exact integer balances.
   assert.deepEqual(await run(a,'bookBalances(kringGegevens.get(st.cur).boek)'),{EUR:{[idB]:1500,[idA]:-1500}});
   assert.deepEqual(await run(a,'bookBalances(kringGegevens.get(st.cur).boek)'),await run(b,'bookBalances(kringGegevens.get(st.cur).boek)'));
-  const duplicateStore=await a.evaluate(()=>localStorage.getItem('tafel-opslag-2'));await scan(a,first);assert.equal(await run(a,'kringGegevens.get(st.cur).boek.length'),1);assert.equal(await a.evaluate(()=>localStorage.getItem('tafel-opslag-2')),duplicateStore,'Duplicate scan must not rewrite encrypted storage');
+  const duplicateToast=await a.$eval('#toast',e=>e.textContent);const duplicateStore=await a.evaluate(()=>localStorage.getItem('tafel-opslag-2'));await scan(a,first);assert.equal(await run(a,'kringGegevens.get(st.cur).boek.length'),1);assert.equal(await a.evaluate(()=>localStorage.getItem('tafel-opslag-2')),duplicateStore,'Duplicate scan must not rewrite encrypted storage');assert.equal(await a.$eval('#toast',e=>e.textContent),duplicateToast);
   await connect(c);const second=await submit(c,'debt','10');await run(a,'A.scan()');await scan(a,second);await run(b,'A.scan()');await scan(b,second);await run(c,'A.scan()');await scan(c,first);
   await run(c,'A.invite()');const cInvite=await run(c,'qrURL');await scan(a,cInvite);await run(a,'dismissParty()');await scan(b,cInvite);await run(b,'dismissParty()');await run(b,'A.invite()');await scan(c,await run(b,'qrURL'));await run(c,'dismissParty()');
   for(const p of pages)assert.equal(await run(p,'st.k[st.cur].leden.length'),3);
+  // Slank 2: older/equal appointments cannot replace the local appointment.
+  await run(a,"saveBookGroup(st.cur,{...kringGegevens.get(st.cur),afspraak:{...readAppointment(),versie:8,plek:'Nieuwe proefplek'}})");
+  await run(b,"saveBookGroup(st.cur,{...kringGegevens.get(st.cur),afspraak:{...readAppointment(),versie:7,plek:'Oude proefplek'}})");
+  await run(b,'A.invite()');await scan(a,await run(b,'qrURL'));await run(a,'dismissParty()');assert.equal(await run(a,'kringGegevens.get(st.cur).afspraak.plek'),'Nieuwe proefplek');assert.equal(await a.$eval('#toast',e=>e.textContent),lang==='nl'?'Je hebt al een nieuwere afspraak.':'You already have a newer appointment.');
+  await run(a,'A.invite()');await scan(b,await run(a,'qrURL'));await run(b,'dismissParty()');assert.equal(await run(b,'kringGegevens.get(st.cur).afspraak.versie'),8);
+  await run(b,'A.invite()');await scan(a,await run(b,'qrURL'));await run(a,'dismissParty()');assert.equal(await run(a,'kringGegevens.get(st.cur).afspraak.versie'),8);
+  // Distinct missing entries converge after two turns, including versioned code red.
+  const turnA=await submit(a,'expense','3'),turnB=await submit(b,'expense','6');
+  await run(a,"saveBookGroup(st.cur,{...kringGegevens.get(st.cur),codeRedText:'Nieuwe proefbetekenis',codeRedSeq:4})");
+  await run(b,'A.scan()');for(const url of await run(a,'syncQRs(kringGegevens.get(st.cur).boek)'))await scan(b,url);
+  assert((await b.$eval('#scan-status',e=>e.textContent)).includes(lang==='nl'?'Laat nu jouw bijwerkcode zien':'Now show your update code'));
+  assert.equal(await run(b,'kringGegevens.get(st.cur).codeRedText'),'Nieuwe proefbetekenis');
+  await run(a,'A.scan()');for(const url of await run(b,'syncQRs(kringGegevens.get(st.cur).boek)'))await scan(a,url);
+  assert.deepEqual(await run(a,'bookBalances(kringGegevens.get(st.cur).boek)'),await run(b,'bookBalances(kringGegevens.get(st.cur).boek)'));
+  // An empty-book series still carries settings. Long meanings use bounded QR fragments.
+  const longMeaning='🌱'.repeat(250);await run(a,`saveBookGroup(st.cur,{...kringGegevens.get(st.cur),codeRedText:${JSON.stringify(longMeaning)},codeRedSeq:5})`);
+  const settingsOnly=await run(a,'syncQRs([])');assert(settingsOnly.length>1);assert(settingsOnly.every(url=>url.length<600));await run(b,'A.scan()');for(const url of [...settingsOnly].reverse())await scan(b,url);assert.equal(await run(b,'kringGegevens.get(st.cur).codeRedText'),longMeaning);
+  await run(a,"saveBookGroup(st.cur,{...kringGegevens.get(st.cur),codeRedText:'Verouderde betekenis',codeRedSeq:4})");const oldSetting=await run(a,'syncQRs([])'),settingStore=await b.evaluate(()=>localStorage.getItem('tafel-opslag-2'));for(const url of oldSetting)await scan(b,url);assert.equal(await b.evaluate(()=>localStorage.getItem('tafel-opslag-2')),settingStore);assert.equal(await run(b,'kringGegevens.get(st.cur).codeRedSeq'),5);
+  // Restore original fixture so existing numerical regressions retain their meaning.
+  for(const p of [a,b])await run(p,`saveBookGroup(st.cur,{...kringGegevens.get(st.cur),boek:kringGegevens.get(st.cur).boek.slice(0,2)})`);
   if(mode==='all'||mode==='ledger'||mode==='legacy'){
    // 5. Changed ciphertext and an AES-valid packet carrying an invalid ECDSA signature fail atomically.
    const before=await run(b,'JSON.stringify(kringGegevens.get(st.cur).boek)');
@@ -62,8 +83,8 @@ async function suite(mode='all'){
    const forged=await run(a,`(async()=>{const r=kringGegevens.get(st.cur).boek[0],url=await encodeBookQR(r),p=unurl(url.split('=')[1]),header=p.slice(0,29),key=await purposeKey(st.k[st.cur].kring.sleutel,'systemplot-book-v1'),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:p.slice(17,29),additionalData:header},key,p.slice(29));new Uint8Array(plain)[33]^=1;const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:p.slice(17,29),additionalData:header},key,plain)),out=new Uint8Array(29+cipher.length);out.set(header);out.set(cipher,29);return 'https://systemplot.com/#b='+b64url(out)})()`);await scan(b,forged);assert.equal(await run(b,'JSON.stringify(kringGegevens.get(st.cur).boek)'),before);
    // 6. Seven entries; shuffled order and duplicates; authenticated sequence progress.
    for(let i=0;i<5;i++)await submit(a,'expense','6','EUR','Proef '+i);
-   const urls=await run(a,'syncQRs(kringGegevens.get(st.cur).boek)');assert.equal(urls.length,7);assert(urls.every(u=>u.length<600));
-   await run(b,'A.scan()');for(const i of [6,0,6,3,1,2,4,5])await scan(b,urls[i]);assert.equal(await b.$eval('#scan-status',e=>e.textContent),lang==='nl'?'Bijgewerkt':'Updated');
+   const urls=await run(a,'syncQRs(kringGegevens.get(st.cur).boek)');assert.equal(urls.length,8);assert(urls.every(u=>u.length<600));
+   await run(b,'A.scan()');for(const i of [6,0,6,3,1,2,4,5,7])await scan(b,urls[i]);assert((await b.$eval('#scan-status',e=>e.textContent)).startsWith(lang==='nl'?'Bijgewerkt':'Updated'));
    assert.equal(await run(b,'kringGegevens.get(st.cur).boek.length'),7);assert.deepEqual(await run(a,'bookBalances(kringGegevens.get(st.cur).boek)'),await run(b,'bookBalances(kringGegevens.get(st.cur).boek)'));
    // Actual animated QR on screen changes after 3.5 seconds.
    await run(a,'A.showCurrent()');const shown=await run(a,'qrURL');await a.waitForFunction(old=>window.testRun('qrURL')!==old,{},shown);assert(await a.$('.qr svg'));
@@ -91,6 +112,11 @@ async function suite(mode='all'){
   if(mode==='all'||mode==='messages'){
    // 8-10. All three kinds, sender, local code-red meaning, fixed opaque export, foreign group.
    for(const p of pages)await run(p,"saveBookGroup(st.cur,{...kringGegevens.get(st.cur),codeRedText:'Kom naar de afgesproken plek'})");
+   // Timestamp stays within the fixed 2076-byte encrypted packet and never persists.
+   const timed=await run(a,`(async()=>{const original=Date.now;Date.now=()=>original()-25*60*60*1000;try{return await makeMessage(st.cur,'red','red')}finally{Date.now=original}})()`);
+   await screen(b,'paste');await value(b,'pasteBox',timed);await run(b,'A.readNote()');assert((await b.$eval('#messageAge',e=>e.textContent)).startsWith(lang==='nl'?'Oud bericht':'Old message'));assert.equal(await b.$eval('#messageBody',e=>e.textContent),'');
+   const recent=await run(a,`(async()=>{const original=Date.now;Date.now=()=>original()-60*60*1000;try{return await makeMessage(st.cur,'Proef recent')}finally{Date.now=original}})()`);
+   await screen(b,'paste');await value(b,'pasteBox',recent);await run(b,'A.readNote()');assert.equal(await b.$eval('#messageAge',e=>e.textContent),'');assert.equal(await b.$eval('#messageBody',e=>e.textContent),'Proef recent');
    const localBefore=await b.evaluate(()=>localStorage.getItem('tafel-opslag-2'));
    await run(a,"Object.defineProperty(navigator,'share',{configurable:true,value:async payload=>window.shared=payload});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.copied=text}})");
    const exported=[];
@@ -133,9 +159,24 @@ async function suite(mode='all'){
    const fullBefore=await run(b,'st.tablesFull');
    await run(b,`(async()=>{const members=[...st.k[st.cur].leden];while(members.length<6)members.push({id:random64(8),alias:'Proefstoel '+members.length,sym:'🌱',pub:null});await saveBookGroup(st.cur,kringGegevens.get(st.cur),members);ga('group')})()`);
    assert.equal(await b.$$('.members .sticker').then(x=>x.length),6);assert.equal(await b.$('[data-a=invite]'),null);assert.equal(await run(b,'st.tablesFull'),fullBefore+1);
-   const oldKey=await run(b,'st.k[st.cur].kring.sleutel'),count=await run(b,'kringGegevens.get(st.cur).boek.length');
-   await run(b,"window.removing=A.removeMember(st.k[st.cur].leden.find(m=>m.id!==st.memberId).id);void 0");await b.waitForSelector('dialog');await b.click('dialog button[value=yes]');await run(b,'window.removing');
-   assert.notEqual(await run(b,'st.k[st.cur].kring.sleutel'),oldKey);assert.equal(await run(b,'kringGegevens.get(st.cur).boek.length'),count);
+   // Departure: show settlement first, book deposit return through an ordinary signed QR.
+   const leaving=await run(b,'st.k[st.cur].leden.find(m=>m.id!==st.memberId).id');
+   await run(b,`(async()=>{const base=kringGegevens.get(st.cur).boek[0],make=async(type,total)=>{const r={...bookBody(base),id:b64url(crypto.getRandomValues(new Uint8Array(16))),seq:kringGegevens.get(st.cur).seq,maker:st.memberId,pub:publicKey(st.key),payer:type==='deposit'?${JSON.stringify(leaving)}:st.memberId,parts:[{id:${JSON.stringify(leaving)},amount:total}],total,type,direction:1,reverse:null};r.sig=await bookSign(bookBody(r));r.confirmations={};return r};window.departureDeposit=await make('deposit',500);window.departureDebt=await make('debt',300);await saveBookGroup(st.cur,{...kringGegevens.get(st.cur),boek:[window.departureDeposit,window.departureDebt]})})()`);
+   const oldKey=await run(b,'st.k[st.cur].kring.sleutel');
+   await run(b,`A.removeMember(${JSON.stringify(leaving)})`);assert.equal(await run(b,'st.s'),'departure');assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert((await b.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'krijgt terug':'gets back'));assert.equal(await run(b,`settlementHtml(kringGegevens.get(st.cur).boek,${JSON.stringify(leaving)})`),lang==='nl'?'krijgt terug € 2,00':'gets back €2.00');
+   if(process.env.SYSTEMPLOT_SCREENSHOTS){fs.mkdirSync(process.env.SYSTEMPLOT_SCREENSHOTS,{recursive:true});await b.screenshot({path:require('node:path').join(process.env.SYSTEMPLOT_SCREENSHOTS,`${lang}-${width}-departure.png`),fullPage:true})}
+   await run(b,'A.departureDeposit()');await value(b,'amount','5');await run(b,"bookSubmit('depositSettled')");assert.equal(await run(b,'st.s'),'showQRs');assert.equal(await run(b,`depositBalances(kringGegevens.get(st.cur).boek).EUR[${JSON.stringify(leaving)}]`),0);assert.equal(await run(b,'st.k[st.cur].kring.sleutel'),oldKey);assert(await b.$('[data-a=resumeDeparture]'));
+   await run(a,'A.scan()');await scan(a,await run(b,'qrURL'));assert.equal(await run(a,`kringGegevens.get(${JSON.stringify(gid)}).boek.at(-1).direction`),-1);
+   await run(b,'A.resumeDeparture()');await run(b,'A.departureBook()');await value(b,'amount','3');await run(b,"bookSubmit('settled')");assert.equal(await run(b,'st.s'),'showQRs');assert.equal(await run(b,`bookBalances(kringGegevens.get(st.cur).boek).EUR[${JSON.stringify(leaving)}]`),0);assert.equal(await run(b,'st.k[st.cur].kring.sleutel'),oldKey);
+   await run(b,`(async()=>{const r={...bookBody(window.departureDebt),id:b64url(crypto.getRandomValues(new Uint8Array(16))),total:1000,parts:[{id:${JSON.stringify(leaving)},amount:1000}]};r.sig=await bookSign(bookBody(r));r.confirmations={};await saveBookGroup(st.cur,{...kringGegevens.get(st.cur),boek:[window.departureDeposit,r]});A.resumeDeparture()})()`);
+   assert.equal(await run(b,`settlementHtml(kringGegevens.get(st.cur).boek,${JSON.stringify(leaving)})`),lang==='nl'?'tekort € 5,00':'shortfall €5.00');
+   await run(b,'A.departureBook()');assert.equal(await b.$eval('#bookKind',e=>e.value),'settled');assert.equal(await b.$eval('#from',e=>e.value),leaving);await run(b,'A.resumeDeparture()');
+   const count=await run(b,'kringGegevens.get(st.cur).boek.length');await run(b,"window.removing=A.finishDeparture();void 0");await b.waitForSelector('dialog');await b.click('dialog button[value=yes]');await run(b,'window.removing');
+   assert.notEqual(await run(b,'st.k[st.cur].kring.sleutel'),oldKey);assert.equal(await run(b,'kringGegevens.get(st.cur).boek.length'),count);await screen(b,'ledger');assert((await b.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'vertrokken':'departed'));assert((await b.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'tekort € 5,00':'shortfall €5.00'));
+   assert.deepEqual(await run(b,'kringGegevens.get(st.cur).departed'),[leaving]);assert.deepEqual(await run(b,`(async()=>{await A.invite();const p=decode(qrURL.split('=')[1],'i');return (await kringLees({sleutel:p.k.s,iv:p.k.i,data:p.k.d})).departed})()`),[leaving]);
+   // An invitation intentionally omits bookings. Preserve the departure marker until later sync supplies the debt.
+   const departureInvite=await run(b,'qrURL');await run(c,`delete st.k[${JSON.stringify(gid)}];st.kies=st.kies.filter(id=>id!==${JSON.stringify(gid)});kringGegevens.delete(${JSON.stringify(gid)});st.cur=null`);await scan(c,departureInvite);await run(c,'dismissParty()');assert.deepEqual(await run(c,'kringGegevens.get(st.cur).departed'),[leaving]);assert.equal(await run(c,'kringGegevens.get(st.cur).boek.length'),0);
+   await run(c,'A.scan()');for(const url of await run(b,'syncQRs(kringGegevens.get(st.cur).boek)'))await scan(c,url);await screen(c,'ledger');assert((await c.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'vertrokken':'departed'));assert((await c.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'tekort € 5,00':'shortfall €5.00'));
    const membersAfter=await run(b,'JSON.stringify(st.k[st.cur].leden)');const replay=await run(b,'syncQRs(kringGegevens.get(st.cur).boek)');await run(b,'A.scan()');for(const url of replay)await scan(b,url);assert.equal(await run(b,'JSON.stringify(st.k[st.cur].leden)'),membersAfter,'Removed members stay removed after sync');
    assert.equal(await run(b,`readMessage(${JSON.stringify(prior)}).then(()=>false,()=>true)`),true);
    await run(b,"saveBookGroup(st.cur,kringGegevens.get(st.cur),[...st.k[st.cur].leden,{id:random64(8),alias:'Proefstoel nieuw',sym:'🌱',pub:null}])");assert.equal(await run(b,'st.tablesFull'),fullBefore+1);
@@ -152,16 +193,16 @@ async function suite(mode='all'){
   for(const context of contexts)await context.close();
  }
  // Offline release contract: all assets exist, installation is local, update stays explicit.
- const sw=fs.readFileSync('sw.js','utf8');assert(sw.includes("VERSION = '33'"));assert(source.includes('const VERSION=33;'));assert(sw.includes("event.data?.type === 'ACTIVATE_UPDATE'"));assert(sw.includes('cache.match'));
+ const sw=fs.readFileSync('sw.js','utf8');assert(sw.includes("VERSION = '34'"));assert(source.includes('const VERSION=34;'));assert(sw.includes("event.data?.type === 'ACTIVATE_UPDATE'"));assert(sw.includes('cache.match'));
  const assets=sw.match(/const ASSETS = \[([\s\S]*?)\];/)[1].match(/'([^']+)'/g).map(s=>s.slice(1,-1));for(const asset of assets)assert(fs.existsSync(asset));
  if(mode==='all'||mode==='lifecycle')await offlineTest(browser);
  }finally{await browser.close()}
 }
 async function offlineTest(browser){
- const http=require('node:http'),path=require('node:path');let revision=32;
- const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const name=pathname==='/'?'index.html':pathname.slice(1);if(name.includes('..')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);res.end();return}res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',name.endsWith('.html')?'text/html':name.endsWith('.js')?'application/javascript':name.endsWith('.json')?'application/json':name.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(name==='sw.js'?fs.readFileSync(name,'utf8').replace("VERSION = '33'",`VERSION = '${revision}'`):fs.readFileSync(name))});
+ const http=require('node:http'),path=require('node:path');let revision=33;
+ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const name=pathname==='/'?'index.html':pathname.slice(1);if(name.includes('..')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);res.end();return}res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',name.endsWith('.html')?'text/html':name.endsWith('.js')?'application/javascript':name.endsWith('.json')?'application/json':name.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(name==='sw.js'?fs.readFileSync(name,'utf8').replace("VERSION = '34'",`VERSION = '${revision}'`):fs.readFileSync(name))});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const context=await browser.createBrowserContext(),p=await context.newPage();
- try{await p.goto(`http://127.0.0.1:${server.address().port}/`);await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);revision=33;await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});await p.waitForSelector('#update:not([hidden])');assert.equal(await p.evaluate(()=>document.querySelector('#update-button').disabled),false);await p.click('#update-button');await p.waitForFunction(async()=>!(await caches.keys()).includes('tafel-offline-32'));await p.setOfflineMode(true);await p.reload();await p.waitForSelector('#camera');assert.equal(await p.evaluate(()=>document.body.dataset.screen),'scan');console.log('PASS offline installation, explicit update and offline reload');
+ try{await p.goto(`http://127.0.0.1:${server.address().port}/`);await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);revision=34;await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});await p.waitForSelector('#update:not([hidden])');assert.equal(await p.evaluate(()=>document.querySelector('#update-button').disabled),false);await p.click('#update-button');await p.waitForFunction(async()=>!(await caches.keys()).includes('tafel-offline-33'));await p.setOfflineMode(true);await p.reload();await p.waitForSelector('#camera');assert.equal(await p.evaluate(()=>document.body.dataset.screen),'scan');console.log('PASS offline installation, explicit update and offline reload');
  }finally{await context.close();await new Promise(resolve=>server.close(resolve))}
 }
 module.exports=suite;

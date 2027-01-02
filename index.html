@@ -94,7 +94,7 @@ to{transform:scaleX(1)}
 }
 select{width:100%;padding:12px;border:2px solid var(--ink);border-radius:12px;font:inherit;background:var(--paper);color:var(--ink)}.book-entry,body[data-screen=ledger] p,body[data-screen=book] p{overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:8px}nav button{flex:1;width:auto;padding:10px 8px;font-size:14px;margin:6px 0}fieldset{border:2px dashed var(--grape);border-radius:16px;margin:16px 0}fieldset input{width:auto}textarea{font:inherit;width:100%;max-width:100%;min-height:5em;padding:14px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink)}
 </style></head><body><aside id="update" hidden role="status"><span id="update-text"></span><button id="update-button"></button></aside><main id="app"></main><div id="toast" role="status"></div><script src="lib/qrcode.js"></script><script src="lib/jsQR.js"></script><script>{
-const VERSION=33;
+const VERSION=34;
 const L={
   "nl": {
 "removeQuestion":"{naam} uit de groep halen?\n\nEr komt een nieuwe sleutel. Iedereen die blijft, moet jouw code opnieuw scannen. {naam} houdt wat al op zijn telefoon staat, maar krijgt niets nieuws meer.","rescanNotice":"Laat iedereen die blijft dit scannen.","renewKey":"{naam} heeft de sleutel van {groep} vernieuwd. Overnemen?","stillIn":"Wie hoort er nog bij?","oldKey":"Deze code heeft een oude sleutel. Laat {naam} jouw code scannen als die er nog bij hoort.","twoKeys":"Deze groep heeft twee sleutels. Die van {naam} overnemen?","restoreWarning":"Een oude reservekopie zet ook de oude sleutels terug. Scan daarna de nieuwste code van een groepslid.",
@@ -265,13 +265,14 @@ opslagGeneratie++;opslagKey=null;zout=null;
 }
 };
 const readSeq=g=>{const seq=g.seq===undefined?0:g.seq;if(!Number.isSafeInteger(seq)||seq<0)throw Error('kring');return seq};
+const readDeparted=value=>{if(value===undefined)return [];if(!Array.isArray(value)||value.length>2000||new Set(value).size!==value.length||!value.every(bookMemberId))throw Error('kring');return [...value]};
 const readCodeRed=value=>{if(value===undefined)return '';if(typeof value!=='string'||value.length>500)throw Error('kring');return value};
 const kringPak=async(g,sleutel=bytes64(crypto.getRandomValues(new Uint8Array(32))))=>{
 const raw=from64(sleutel);if(raw.length!==32)throw Error('kringsleutel');
 const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
 const iv=crypto.getRandomValues(new Uint8Array(12));
 const a=readAppointment(g.afspraak);
-const gegevens={naam:g.naam,sym:g.sym,seq:readSeq(g),codeRedText:readCodeRed(g.codeRedText),a:[a.versie,a.plek,a.datum,a.tijd,a.terugval],...((g.boek||[]).length?{boek:await checkBook(g.boek)}:{}),b:Object.entries(g.boekSleutels||{}).map(([id,k])=>[id,k.x,k.y])};
+const gegevens={naam:g.naam,sym:g.sym,seq:readSeq(g),codeRedText:readCodeRed(g.codeRedText),codeRedSeq:readSeq({seq:g.codeRedSeq}),departed:readDeparted(g.departed),a:[a.versie,a.plek,a.datum,a.tijd,a.terugval],...((g.boek||[]).length?{boek:await checkBook(g.boek)}:{}),b:Object.entries(g.boekSleutels||{}).map(([id,k])=>[id,k.x,k.y])};
 const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(gegevens)));
 return {sleutel,iv:bytes64(iv),data:bytes64(data)};
 };
@@ -280,7 +281,7 @@ const raw=from64(p.sleutel),iv=from64(p.iv);if(raw.length!==32||iv.length!==12)t
 const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
 const g=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,from64(p.data))));
 if(typeof g.naam!=='string'||!g.naam.trim()||g.naam.length>100||typeof g.sym!=='string'||!g.sym||g.sym.length>32)throw Error('kring');
-return {naam:g.naam,sym:g.sym,seq:readSeq(g),codeRedText:readCodeRed(g.codeRedText),afspraak:readAppointment(g.a===undefined?g.afspraak:{versie:g.a[0],plek:g.a[1],datum:g.a[2],tijd:g.a[3],terugval:g.a[4]}),boek:await checkBook(g.boek||[]),boekSleutels:await readBookKeys(g)};
+return {naam:g.naam,sym:g.sym,seq:readSeq(g),codeRedText:readCodeRed(g.codeRedText),codeRedSeq:readSeq({seq:g.codeRedSeq}),departed:readDeparted(g.departed),afspraak:readAppointment(g.a===undefined?g.afspraak:{versie:g.a[0],plek:g.a[1],datum:g.a[2],tijd:g.a[3],terugval:g.a[4]}),boek:await checkBook(g.boek||[]),boekSleutels:await readBookKeys(g)};
 };
 const maakKey=async(doel=st)=>{const p=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);doel.key=await crypto.subtle.exportKey('jwk',p.privateKey);const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(doel.key.x+doel.key.y)));doel.vp=[...h.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/(.{4})(?=.)/g,'$1 ')};
 // Reservekopieën gebruiken een eigen zout en sleutel, los van de lokale opslag.
@@ -307,7 +308,7 @@ const status='<p id="status" role="alert"></p>';
 const wisReserve=()=>{if(bk)URL.revokeObjectURL(bk);bk=''};
 const save=()=>store.set(st);
 let messageEpoch=0;
-const clearMessage=()=>{messageEpoch++;for(const id of ['messageBox','messageOutput','messageBody','messageHeading']){const el=$(id);if(el){if('value' in el)el.value='';el.textContent=''}}};
+const clearMessage=()=>{messageEpoch++;for(const id of ['messageBox','messageOutput','messageBody','messageHeading','messageAge']){const el=$(id);if(el){if('value' in el)el.value='';el.textContent=''}}};
 const ga=s=>{if(s==='start')s='scan';clearMessage();if($('pasteBox'))$('pasteBox').value='';stopCamera();if(s!=='invited'&&pendingAdmission)resetAdmission();if(!(pendingList.length&&s==='invite'))clearQR();wisReserve();st.s=s;draw();scrollTo(0,0);if(s==='scan')startCamera()};
 const leesToestand=async x=>{
 if(x?.versie!==5||typeof x.alias!=='string'||!x.alias.trim()||x.alias.length>100||typeof x.sym!=='string'||x.sym.length>32||!x.key||typeof x.vp!=='string'||!x.k||Array.isArray(x.k)||typeof x.k!=='object')throw Error('state');
@@ -337,7 +338,7 @@ paste:()=>`${top('scan')}<h1>${t('openMessage')}</h1><label for="pasteBox">${t('
 make:()=>`${top()}<h1>${t('make')}</h1><form id="make">${field('groupEmoji','emoji','text','🌱',32)}${field('groupName','groupName')}${status}<button class="pri">${t('done')}</button></form>`,
 group:()=>{const g=kringGegevens.get(st.cur),leden=st.k[st.cur].leden||[member()];return `${top()}<div class="group-symbol">${esc(g.sym)}</div><h1>${esc(g.naam)}</h1><div class="members">${leden.map(m=>`<${m.id===st.memberId?'div':'button'} class="card sticker" ${m.id===st.memberId?'':`data-a="removeMember" data-v="${esc(m.id)}"`}><span class="emoji">${esc(m.sym)}</span><br>${esc(m.alias)}</${m.id===st.memberId?'div':'button'}>`).join('')}${Array.from({length:Math.max(0,MAX_MEMBERS-leden.length)},()=>'<div class="card empty-seat" aria-hidden="true"></div>').join('')}</div><p>${t('tableLimit')}</p>${leden.length>=MAX_MEMBERS?`<p>${t('tableFull')}</p>${button('newTable','ga','make','pri')}`:button('invite','invite','', 'pri')}${bookTabs()}${photostrip()}${button('sync','showCurrent')}${button('secret','ga','message')}<form id="codeRed"><label for="codeRedText">${t('redMeaning')}</label><textarea id="codeRedText" maxlength="500">${esc(g.codeRedText||'')}</textarea>${status}<button class="sec">${t('done')}</button></form><p>${t('safety')}</p>${button('scan','scan')}<div class="group-key">${button('renewGroupKey','renewGroupKey')}</div>`},
 message:()=>`${top('group')}<h1>${t('secret')}</h1><label for="secretKind">${t('kind')}</label><select id="secretKind"><option value="message">${t('message')}</option><option value="meeting">${t('meeting')}</option><option value="red">${t('red')}</option></select><section id="textSecret"><label for="messageBox">${t('message')}</label><textarea id="messageBox" maxlength="500" spellcheck="false" autocomplete="off" style="width:100%;min-height:8em"></textarea><output id="messageRemaining" for="messageBox">500</output></section><section id="meetingSecret" hidden>${field('secretPlace','place','text','',200)}${field('secretDate','date','date',new Date().toISOString().slice(0,10))}${field('secretTime','time','time','12:00')}</section>${button('encrypt','encryptMessage','','pri')}<section id="messageResult" hidden><p>${t('onlyTable')}</p><textarea id="messageOutput" readonly aria-label="${t('encrypt')}" style="width:100%;min-height:8em"></textarea>${shareControls('shareMessage')}${button('copyNote','copyMessage')}</section>`,
-messageRead:()=>`${top('scan')}<h1 id="messageHeading"></h1><p id="messageBody" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>`,
+messageRead:()=>`${top('scan')}<h1 id="messageHeading"></h1><p id="messageAge" role="status"></p><p id="messageBody" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>`,
 
 settings:()=>`${top()}<h1>${t('settings')}</h1><h2>${t('stickers')}</h2><p>${t('tablesStarted')}: ${st.tablesStarted||0}<br>${t('tablesFull')}: ${st.tablesFull||0}</p>${st.seed?`<div class="card seed-badge">🌱 ${t('seed')}</div>`:''}<h2>${t('language')}</h2>${lang()}${button('backup','ga','backup')}${button('restore','ga','restore')}<h2>${t('how')}</h2><ol>${t('points').map(p=>`<li>${esc(p)}</li>`).join('')}</ol><p>${t('limits')}</p><p>${t('version')} ${VERSION}</p>${button('erase','erase')}`,
 backup:()=>`${top('settings')}<h1>${t('backup')}</h1><form id="backup">${field('backupPass','backupPass','password','',1024)}<small>${t('passHelp')}</small>${status}<button class="pri">${t('backup')}</button></form>${bk?`<a class="sec" href="${bk}" download="systemplot-backup.json">${t('download')}</a>`:''}`,
@@ -374,7 +375,7 @@ const naam=$('groupName').value.trim(),sym=$('groupEmoji').value.trim();if(!naam
 const g={naam,sym,seq:0,afspraak:readAppointment()},kring=await kringPak(g),gid='g-'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const next={...st,tablesStarted:(st.tablesStarted||0)+1,k:{...st.k,[gid]:{kring,leden:[member()]}},kies:[...st.kies,gid],cur:gid,s:'group'};await store.set(next);st=next;kringGegevens.set(gid,g);draw();
 }else if(id==='codeRed'){
-if(await saveBookGroup(st.cur,{...kringGegevens.get(st.cur),codeRedText:readCodeRed($('codeRedText').value.trim())}))draw();
+if(await saveBookGroup(st.cur,{...kringGegevens.get(st.cur),codeRedText:readCodeRed($('codeRedText').value.trim()),codeRedSeq:readSeq({seq:kringGegevens.get(st.cur).codeRedSeq})+1}))draw();
 }else if(id==='appointment'){
 const g=kringGegevens.get(st.cur),afspraak=readAppointment({versie:g.afspraak.versie,plek:$('place').value.trim(),datum:$('date').value,tijd:$('time').value,terugval:$('fallback').checked});
 if(!sameAppointment(g.afspraak,afspraak))afspraak.versie++;
@@ -463,7 +464,7 @@ catch{basis=await crypto.subtle.importKey('raw',raw,'PBKDF2',false,['deriveKey']
 const noteKey=sleutel=>purposeKey(sleutel,'systemplot-note-v1');
 const ENVELOPE_SIZE=2048;
 const envelope=async(gid,o)=>{
-const json=new TextEncoder().encode(JSON.stringify(o));if(json.length>ENVELOPE_SIZE-2)throw Error('exportFull');
+const json=new TextEncoder().encode(JSON.stringify({...o,sent:Math.floor(Date.now()/60000)}));if(json.length>ENVELOPE_SIZE-2)throw Error('exportFull');
 const padded=crypto.getRandomValues(new Uint8Array(ENVELOPE_SIZE));new DataView(padded.buffer).setUint16(0,json.length);padded.set(json,2);
 const iv=crypto.getRandomValues(new Uint8Array(12)),data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await noteKey(st.k[gid].kring.sleutel),padded));
 const packet=new Uint8Array(12+data.length);packet.set(iv);packet.set(data,12);return bytes64(packet).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -476,7 +477,7 @@ for(const gid of st.kies){try{
 const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.slice(0,12)},await noteKey(st.k[gid].kring.sleutel),packet.slice(12)));
 const length=new DataView(plain.buffer).getUint16(0);if(length>plain.length-2)continue;
 const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain.slice(2,2+length)));
-if(o?.secret===1&&typeof o.sender==='string'&&o.sender.trim()&&o.sender.length<=100&&['message','meeting','red'].includes(o.kind)){if(typeof o.text!=='string'||!o.text.trim()||o.text.length>500)continue;return {gid,message:o.kind==='red'?(kringGegevens.get(gid).codeRedText||t('red')):o.text,sender:o.sender,kind:o.kind}}
+if(o?.secret===1&&typeof o.sender==='string'&&o.sender.trim()&&o.sender.length<=100&&['message','meeting','red'].includes(o.kind)){if(typeof o.text!=='string'||!o.text.trim()||o.text.length>500)continue;return {gid,message:o.kind==='red'?(kringGegevens.get(gid).codeRedText||t('red')):o.text,sender:o.sender,kind:o.kind,sent:Number.isSafeInteger(o.sent)&&o.sent>=0?o.sent:null}}
 if(typeof o?.message==='string'&&o.message.trim()&&o.message.length<=500)return {gid,message:o.message};
 if(!o||!Number.isSafeInteger(o.v)||o.v<0||typeof o.p!=='string'||o.p.length>200||typeof o.d!=='string'||!/^(|\d{4}-\d{2}-\d{2})$/.test(o.d)||typeof o.t!=='string'||!/^(|([01]\d|2[0-3]):[0-5]\d)$/.test(o.t)||typeof o.f!=='boolean')continue;
 return {gid,afspraak:{versie:o.v,plek:o.p,datum:o.d,tijd:o.t,terugval:o.f}};
@@ -513,7 +514,7 @@ A.shareMessage=()=>shareText($('messageOutput')?.value);
 A.copyMessage=async()=>{await navigator.clipboard.writeText($('messageOutput').value);toast(t('copied'))};
 A.readNote=async()=>{
 const text=$('pasteBox').value.trim(),generation=opslagGeneratie,epoch=messageEpoch;if(!text){toast(t('pasteEmpty'));return}
-try{const result=await readMessage(text);if(!opslagKey||generation!==opslagGeneratie||epoch!==messageEpoch||document.hidden||st.s!=='paste')return;const group=kringGegevens.get(result.gid).naam;ga('messageRead');$('messageHeading').textContent=group+(result.sender?' · '+t('sender').replace('{naam}',()=>result.sender):'');$('messageBody').textContent=result.message}catch(e){if(epoch===messageEpoch)toast(t(e.message)||t('noteWrong'))}
+try{const result=await readMessage(text);if(!opslagKey||generation!==opslagGeneratie||epoch!==messageEpoch||document.hidden||st.s!=='paste')return;const group=kringGegevens.get(result.gid).naam;ga('messageRead');$('messageHeading').textContent=group+(result.sender?' · '+t('sender').replace('{naam}',()=>result.sender):'');const age=result.sent===null||result.sent===undefined?0:Math.floor(Date.now()/60000)-result.sent;const old=age>1440;$('messageAge').textContent=old?t('oldMessage').replace('{n}',Math.floor(age/1440)):'';$('messageBody').textContent=old&&result.kind==='red'?'':result.message}catch(e){if(epoch===messageEpoch)toast(t(e.message)||t('noteWrong'))}
 };
 const sameAppointment=(a,b)=>['plek','datum','tijd','terugval'].every(key=>a[key]===b[key]);
 let appointmentDialog=null;
@@ -567,18 +568,17 @@ selected=await chooseMembers(selected,p.host);
 if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
 }
 if(local){
+g.departed=[...new Set([...readDeparted(local.departed),...readDeparted(g.departed)])];
 g.boek=await mergeBook(local.boek||[],g.boek||[]);g.boekSleutels={...local.boekSleutels,...g.boekSleutels};
 const a=local.afspraak,b=g.afspraak;
-if(sameAppointment(a,b)){g.afspraak=a;same=true}
-else {
-const incoming=await chooseAppointment(local.naam,a,b,'thisScan');
-if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
-g.afspraak=incoming?{...b,versie:Math.max(a.versie,b.versie)+1}:a;
+if(b.versie<=a.versie){g.afspraak=a;same=true}else g.afspraak=b;
+if(readSeq({seq:g.codeRedSeq})<=readSeq({seq:local.codeRedSeq})){g.codeRedSeq=local.codeRedSeq;g.codeRedText=local.codeRedText}
 }
-}
-g.boekSleutels={...g.boekSleutels,[st.memberId]:publicKey(st.key)};const kring=await kringPak(g,p.kring.sleutel);
+g.boekSleutels={...g.boekSleutels,[st.memberId]:publicKey(st.key)};
 const me=member(),members=[...selected];for(const m of [me,p.host]){const index=members.findIndex(x=>x.id===m.id);if(index<0)members.push(cleanMember(m));else members[index]=cleanMember(m)}
 if(members.length>MAX_MEMBERS)throw Error('full');
+g.departed=readDeparted(g.departed).filter(id=>!members.some(m=>m.id===id));
+const kring=await kringPak(g,p.kring.sleutel);
 if(epoch!==scanEpoch||document.hidden||!opslagKey)return;
 if(admission&&expireAdmission())return;
 const next={...st,k:{...st.k,[p.gid]:{...st.k[p.gid],kring,leden:members}},kies:st.kies.includes(p.gid)?st.kies:[...st.kies,p.gid],cur:p.gid,s:'joined'};
@@ -587,7 +587,7 @@ const tableFilled=markFull(next);
 const actief=()=>epoch===scanEpoch&&!document.hidden&&!!opslagKey&&(!admission||(admission===pendingAdmission&&Date.now()<admission.deadline));
 if(!actief())return;
 const written=await store.set(next,actief);if(!written)return;
-st=next;committed=true;if(admission)clearAdmission();joinedFromInvite=!!admission;kringGegevens.set(p.gid,g);stopCamera();qrURL='';moment={gid:p.gid,people:[me,p.host],date:new Date()};draw();celebrate(tableFilled?'seed':'joined');if(same)toast(t('alreadyHave'));
+st=next;committed=true;if(admission)clearAdmission();joinedFromInvite=!!admission;kringGegevens.set(p.gid,g);stopCamera();qrURL='';moment={gid:p.gid,people:[me,p.host],date:new Date()};draw();celebrate(tableFilled?'seed':'joined');if(same)toast(t('newerAppointment'));
 }
 }catch(e){const message=L[st.taal][e.message]?t(e.message):t(admission?'error':'qrInvalid');if($('scan-status'))$('scan-status').textContent=message;else if(!st.key){ga(e.message==='expired'?'expired':'start');toast(message)}else toast(message)}finally{if(admission&&!committed){const expired=Date.now()>=admission.deadline||st.s==='expired';resetAdmission();ga(expired?'expired':'you')}}
 };
@@ -613,16 +613,23 @@ dialog.innerHTML=`<form method="dialog"><h2 id="member-choice-title">${t('stillI
 const finish=()=>{const kept=choices.filter((m,i)=>dialog.querySelector(`[data-member="${i}"]`).checked);dialog.remove();memberDialog=null;resolve(kept)};
 dialog.addEventListener('cancel',e=>e.preventDefault());dialog.addEventListener('close',finish,{once:true});document.body.append(dialog);dialog.showModal();
 });
-A.removeMember=async lidId=>{
+let departing=null;
+A.removeMember=lidId=>{const lid=st.k[st.cur]?.leden.find(m=>m.id===lidId);if(!lid||lidId===st.memberId)return;departing={gid:st.cur,id:lidId};ga('departure')};
+S.departure=()=>{const entries=kringGegevens.get(st.cur).boek||[],id=departing?.id;return `${top('group')}<h1>${t('finalSettlement')}</h1><p>${esc(memberName(id))}</p>${memberStatusHtml(entries,id)}<p>${settlementHtml(entries,id)}</p>${button('settled','departureBook')}${button('depositSettled','departureDeposit')}${button('continueDeparture','finishDeparture','','pri')}`};
+A.departureBook=()=>{if(departing?.gid!==st.cur)return;ga('book');$('bookKind').value='settled';$('bookKind').dispatchEvent(new Event('change',{bubbles:true}));$('from').value=departing.id};
+A.departureDeposit=()=>{if(departing?.gid!==st.cur)return;ga('book');$('bookKind').value='depositSettled';$('bookKind').dispatchEvent(new Event('change',{bubbles:true}));$('depositMember').value=departing.id;$('memo').value=t('depositSettled')};
+A.resumeDeparture=()=>{if(departing?.gid===st.cur)ga('departure')};
+A.finishDeparture=async()=>{const lidId=departing?.id;if(departing?.gid!==st.cur)return;
 const gid=st.cur,k=st.k[gid],lid=k?.leden.find(m=>m.id===lidId);if(!lid||lid.id===st.memberId)return;
 const g=kringGegevens.get(gid);if(!await askConfirm(t('removeQuestion').replaceAll('{naam}',()=>lid.alias)))return;
 busy=true;const generation=opslagGeneratie;
 try{
-const updated={...g,seq:g.seq+1},kring=await kringPak(updated);
+const departed=[...new Set([...readDeparted(g.departed),...(memberHasShortfall(g.boek||[],lidId)?[lidId]:[])])];
+const updated={...g,seq:g.seq+1,departed},kring=await kringPak(updated);
 if(generation!==opslagGeneratie||!opslagKey)return;
 const next={...st,k:{...st.k,[gid]:{...k,kring,leden:k.leden.filter(m=>m.id!==lidId)}}};
-await store.set(next);
-st=next;kringGegevens.set(gid,updated);moment=null;clearQR();showRescan=true;await A.invite();
+if(!await store.set(next))return;
+st=next;kringGegevens.set(gid,updated);departing=null;moment=null;clearQR();showRescan=true;await A.invite();
 }finally{busy=false}
 };
 A.renewGroupKey=async()=>{const gid=st.cur,k=st.k[gid],g=kringGegevens.get(gid);if(!k||!await askConfirm(t('renewConfirm')))return;
@@ -664,7 +671,7 @@ const checkBook=async list=>{
 try{
 if(!Array.isArray(list)||list.length>2000)throw Error();const seen=new Set(),out=[];
 for(const r of list){
-if(!r||!['expense','debt','deposit'].includes(r.type)||![1,-1].includes(r.direction)||!r.names||typeof r.names!=='object'||Array.isArray(r.names)||Object.keys(r.names).length>14||!Object.entries(r.names).every(([id,name])=>bookMemberId(id)&&typeof name==='string'&&name.trim()&&name.length<=100)||!/^[-\w]{22}$/.test(r.id)||seen.has(r.id)||!/^g-[a-f0-9]{32}$/.test(r.group)||!Number.isSafeInteger(r.seq)||r.seq<0||!bookMemberId(r.maker)||!bookMemberId(r.payer)||!Array.isArray(r.parts)||!r.parts.length||r.parts.length>12||new Set(r.parts.map(p=>p.id)).size!==r.parts.length||!r.parts.every(p=>bookMemberId(p.id)&&Number.isSafeInteger(p.amount)&&p.amount>=0)||!Number.isSafeInteger(r.total)||r.total<1||r.total>1000000000||r.parts.reduce((n,p)=>n+p.amount,0)!==r.total||typeof r.unit!=='string'||!r.unit.trim()||r.unit.length>40||!['money','food','water','fuel','other'].includes(r.category)||typeof r.memo!=='string'||r.memo.length>200||(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||isNaN(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date)||!(r.reverse===null&&r.direction===1||typeof r.reverse==='string'&&/^[-\w]{22}$/.test(r.reverse))||!r.confirmations||typeof r.confirmations!=='object')throw Error();
+if(!r||!['expense','debt','deposit'].includes(r.type)||![1,-1].includes(r.direction)||!r.names||typeof r.names!=='object'||Array.isArray(r.names)||Object.keys(r.names).length>14||!Object.entries(r.names).every(([id,name])=>bookMemberId(id)&&typeof name==='string'&&name.trim()&&name.length<=100)||!/^[-\w]{22}$/.test(r.id)||seen.has(r.id)||!/^g-[a-f0-9]{32}$/.test(r.group)||!Number.isSafeInteger(r.seq)||r.seq<0||!bookMemberId(r.maker)||!bookMemberId(r.payer)||!Array.isArray(r.parts)||!r.parts.length||r.parts.length>12||new Set(r.parts.map(p=>p.id)).size!==r.parts.length||!r.parts.every(p=>bookMemberId(p.id)&&Number.isSafeInteger(p.amount)&&p.amount>=0)||!Number.isSafeInteger(r.total)||r.total<1||r.total>1000000000||r.parts.reduce((n,p)=>n+p.amount,0)!==r.total||typeof r.unit!=='string'||!r.unit.trim()||r.unit.length>40||!['money','food','water','fuel','other'].includes(r.category)||typeof r.memo!=='string'||r.memo.length>200||(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||isNaN(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date)||!(r.reverse===null&&(r.direction===1||r.type==='deposit')||typeof r.reverse==='string'&&/^[-\w]{22}$/.test(r.reverse))||!r.confirmations||typeof r.confirmations!=='object')throw Error();
 if(![r.maker,r.payer,...r.parts.map(p=>p.id)].every(id=>Object.hasOwn(r.names,id)))throw Error();
 const body=bookBody(r);if(!await bookVerify(r.pub,r.sig,body))throw Error();
 const confirmations={};for(const [id,c] of Object.entries(r.confirmations)){if(!recipients(r).includes(id)||!await bookVerify(c.pub,c.sig,confirmBody(r,id)))throw Error();confirmations[id]={pub:publicKey(c.pub),sig:c.sig}}
@@ -676,7 +683,7 @@ const mergeBook=async(a,b)=>{
 const all=new Map((await checkBook(a)).map(r=>[r.id,r]));
 for(const r of await checkBook(b)){const old=all.get(r.id);if(old&&(old.sig!==r.sig||JSON.stringify(bookBody(old))!==JSON.stringify(bookBody(r))))throw Error('bookInvalid');all.set(r.id,old?{...old,confirmations:{...old.confirmations,...r.confirmations}}:r)}return [...all.values()];
 };
-const saveBookGroup=async(gid,g,members=st.k[gid].leden)=>{const generation=opslagGeneratie,key=st.k[gid].kring.sleutel,kring=await kringPak(g,key);const active=()=>!document.hidden&&!!opslagKey&&generation===opslagGeneratie&&st.k[gid]?.kring.sleutel===key;if(!active())return false;const next={...st,k:{...st.k,[gid]:{...st.k[gid],kring,leden:members}}};const previous=next.cur;next.cur=gid;markFull(next);next.cur=previous;if(!await store.set(next,active))return false;st=next;kringGegevens.set(gid,g);return true};
+const saveBookGroup=async(gid,g,members=st.k[gid].leden)=>{g={...g,departed:readDeparted(g.departed).filter(id=>!members.some(m=>m.id===id))};const generation=opslagGeneratie,key=st.k[gid].kring.sleutel,kring=await kringPak(g,key);const active=()=>!document.hidden&&!!opslagKey&&generation===opslagGeneratie&&st.k[gid]?.kring.sleutel===key;if(!active())return false;const next={...st,k:{...st.k,[gid]:{...st.k[gid],kring,leden:members}}};const previous=next.cur;next.cur=gid;markFull(next);next.cur=previous;if(!await store.set(next,active))return false;st=next;kringGegevens.set(gid,g);return true};
 const importBook=async(gid,entries)=>{
 const g=kringGegevens.get(gid);if(!g)throw Error('otherGroup');
 const checked=await checkBook(entries),keys={...g.boekSleutels,[st.memberId]:publicKey(st.key)},members=[...st.k[gid].leden];
@@ -695,14 +702,17 @@ const bookBalances=entries=>{const balances=Object.create(null);for(const r of e
 const depositBalances=entries=>{const balances=Object.create(null);for(const r of entries){if(r.type!=='deposit')continue;const unit=balances[r.unit]||(balances[r.unit]=Object.create(null));unit[r.payer]=(unit[r.payer]||0)+r.direction*r.total}return balances};
 const memberRoom=(deposits,debts,id,unit)=>{const deposit=deposits[unit]?.[id]||0,debt=Math.max(0,-(debts[unit]?.[id]||0));return {deposit,debt,room:deposit-debt}};
 const checkOverDeposit=(entries,newDebt,memberId,unit)=>{const deposits=depositBalances(entries);if(!deposits[unit]?.[memberId])return 0;const debts=bookBalances(entries);const currentBal=debts[unit]?.[memberId]||0,afterBal=currentBal-newDebt,afterDebt=Math.max(0,-afterBal),deposit=deposits[unit]?.[memberId]||0;return deposit<afterDebt?deposit-afterDebt:0};
-const memberStatusHtml=(entries)=>{const deposits=depositBalances(entries),debts=bookBalances(entries),units=new Set([...Object.keys(deposits),...Object.keys(debts)]),members=bookMembers();if(!units.size)return '';let html='<h2>'+t('deposits')+'</h2>';for(const m of members){const lines=[];for(const u of units){const s=memberRoom(deposits,debts,m.id,u);if(s.deposit||s.debt){lines.push(`${t('deposit')}: ${esc(quantity(s.deposit,u))}, ${t('debt')}: ${esc(quantity(s.debt,u))}, ${t('room')}: ${esc(quantity(s.room,u))}`)}}if(lines.length)html+=`<p><strong>${esc(m.alias)}</strong><br>${lines.join('<br>')}</p>`}return html};
+const memberHasShortfall=(entries,id)=>{const deposits=depositBalances(entries),debts=bookBalances(entries);return Object.keys(debts).some(unit=>memberRoom(deposits,debts,id,unit).room<0)};
+const isDeparted=id=>{const g=kringGegevens.get(st.cur);return readDeparted(g.departed).includes(id)&&!bookMembers().some(m=>m.id===id)&&memberHasShortfall(g.boek||[],id)};
+const ledgerMembers=entries=>{const members=[...bookMembers()],ids=new Set([...Object.values(bookBalances(entries)),...Object.values(depositBalances(entries))].flatMap(amounts=>Object.keys(amounts)));for(const id of ids)if(!members.some(m=>m.id===id))members.push({id,alias:memberName(id),departed:isDeparted(id)});return members};
+const memberStatusHtml=(entries,memberId=null)=>{const deposits=depositBalances(entries),debts=bookBalances(entries),units=new Set([...Object.keys(deposits),...Object.keys(debts)]),members=ledgerMembers(entries).filter(m=>memberId===null||m.id===memberId);if(!units.size)return '';let html='<h2>'+t('deposits')+'</h2>';for(const m of members){const lines=[];for(const u of units){const s=memberRoom(deposits,debts,m.id,u);if(s.deposit||s.debt){lines.push(`${t('deposit')}: ${esc(quantity(s.deposit,u))}, ${t('debt')}: ${esc(quantity(s.debt,u))}, ${t('room')}: ${esc(quantity(s.room,u))}`)}}if(lines.length)html+=`<p><strong>${esc(m.alias)}${m.departed?' · '+t('departed'):''}</strong><br>${lines.join('<br>')}</p>`}return html};
 const settlementHtml=(entries,memberId)=>{const deposits=depositBalances(entries),debts=bookBalances(entries),units=new Set([...Object.keys(deposits),...Object.keys(debts)]);const lines=[];for(const u of units){const s=memberRoom(deposits,debts,memberId,u);if(s.deposit||s.debt){const net=s.deposit-s.debt;lines.push(net>=0?`${t('refund')} ${esc(quantity(net,u))}`:`${t('shortfall')} ${esc(quantity(-net,u))}`)}}return lines.join(', ')||'-'};
-S.ledger=()=>{const entries=kringGegevens.get(st.cur).boek||[],balances=bookBalances(entries);return bookHeader('ledger')+button('book','ga','book','pri')+button('sync','showCurrent')+button('secret','ga','message')+`<h2>${t('balance')}</h2>${Object.entries(balances).map(([unit,amounts])=>Object.entries(amounts).map(([id,n])=>`<p>${esc(memberName(id))}: ${esc(quantity(n,unit))}</p>`).join('')).join('')}${memberStatusHtml(entries)}<h2>${t('finalSettlement')}</h2>${bookMembers().map(m=>`<p><strong>${esc(m.alias)}</strong>: ${settlementHtml(entries,m.id)}</p>`).join('')}<h2>${t('history')}</h2>${entries.length?entries.map(r=>`<article class="card book-entry"><strong>${t(r.reverse?'reverseBook':r.type==='deposit'?'deposit':r.type==='expense'?'expense':'debt')}</strong><p>${esc(r.date)} · ${esc(quantity(r.total,r.unit))} · ${t(r.category)}</p><p>${esc(r.memo)}</p>${!entries.some(x=>x.reverse===r.id)?button('reverseBook','reverseBook',r.id):''}${button('show','shareBook',r.id)}</article>`).join(''):`<p>${t('bookEmpty')}</p>`}`};
-S.book=()=>`${top('ledger')}<h1>${t('book')}</h1><form id="book"><label for="bookKind">${t('kind')}</label><select id="bookKind">${['expense','debt','deposit','settled'].map(k=>`<option value="${k}">${t(k)}</option>`).join('')}</select><section id="expenseFields">${memberSelect('payer','payer')}<fieldset><legend>${t('shared')}</legend>${bookMembers().map(m=>`<label><input type="checkbox" name="shared" value="${esc(m.id)}" checked> ${esc(m.alias)}</label>`).join('')}</fieldset></section><section id="debtFields" hidden>${memberSelect('from','from')}${memberSelect('to','to')}</section><section id="depositFields" hidden>${memberSelect('depositMember','depositMember')}</section>${bookFields()}${status}<button class="pri">${t('book')}</button></form>`;
-app.addEventListener('change',e=>{if(e.target.id!=='bookKind')return;const kind=e.target.value;$('expenseFields').hidden=kind!=='expense';$('debtFields').hidden=!['debt','settled'].includes(kind);$('depositFields').hidden=kind!=='deposit';$('category').hidden=kind!=='expense';document.querySelector('label[for=category]').hidden=kind!=='expense'});
+S.ledger=()=>{const entries=kringGegevens.get(st.cur).boek||[],balances=bookBalances(entries);return bookHeader('ledger')+button('book','ga','book','pri')+button('sync','showCurrent')+button('secret','ga','message')+`<h2>${t('balance')}</h2>${Object.entries(balances).map(([unit,amounts])=>Object.entries(amounts).map(([id,n])=>`<p>${esc(memberName(id))}${isDeparted(id)?' · '+t('departed'):''}: ${esc(quantity(n,unit))}</p>`).join('')).join('')}${memberStatusHtml(entries)}<h2>${t('finalSettlement')}</h2>${ledgerMembers(entries).map(m=>`<p><strong>${esc(m.alias)}${m.departed?' · '+t('departed'):''}</strong>: ${settlementHtml(entries,m.id)}</p>`).join('')}<h2>${t('history')}</h2>${entries.length?entries.map(r=>`<article class="card book-entry"><strong>${t(r.reverse?'reverseBook':r.type==='deposit'?(r.direction<0?'depositSettled':'deposit'):r.type==='expense'?'expense':'debt')}</strong><p>${esc(r.date)} · ${esc(quantity(r.total,r.unit))} · ${t(r.category)}</p><p>${esc(r.memo)}</p>${!entries.some(x=>x.reverse===r.id)?button('reverseBook','reverseBook',r.id):''}${button('show','shareBook',r.id)}</article>`).join(''):`<p>${t('bookEmpty')}</p>`}`};
+S.book=()=>{return `${top('ledger')}<h1>${t('book')}</h1><form id="book"><label for="bookKind">${t('kind')}</label><select id="bookKind">${['expense','debt','deposit','settled','depositSettled'].map(k=>`<option value="${k}">${t(k)}</option>`).join('')}</select><section id="expenseFields">${memberSelect('payer','payer')}<fieldset><legend>${t('shared')}</legend>${bookMembers().map(m=>`<label><input type="checkbox" name="shared" value="${esc(m.id)}" checked> ${esc(m.alias)}</label>`).join('')}</fieldset></section><section id="debtFields" hidden>${memberSelect('from','from')}${memberSelect('to','to')}</section><section id="depositFields" hidden>${memberSelect('depositMember','depositMember')}</section>${bookFields()}${status}<button class="pri">${t('book')}</button></form>`};
+app.addEventListener('change',e=>{if(e.target.id!=='bookKind')return;const kind=e.target.value;$('expenseFields').hidden=kind!=='expense';$('debtFields').hidden=!['debt','settled'].includes(kind);$('depositFields').hidden=!['deposit','depositSettled'].includes(kind);$('category').hidden=kind!=='expense';document.querySelector('label[for=category]').hidden=kind!=='expense'});
 const appendBook=async r=>{const gid=r.group,generation=opslagGeneratie;r.sig=await bookSign(bookBody(r));r.confirmations={};const encoded=await bookQRs(r);if(!opslagKey||generation!==opslagGeneratie||st.cur!==gid)return;const g=kringGegevens.get(gid);if(g.seq!==r.seq)return;if(await saveBookGroup(gid,{...g,boekSleutels:{...g.boekSleutels,[st.memberId]:publicKey(st.key)},boek:await mergeBook(g.boek||[],[r])})){await showBookURLs(encoded);toast(t('bookAdded'))}};
 const bookSubmit=async id=>{
-if(id==='deposit'){const raw=$('amount').value.trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(raw))throw Error('bookInvalid');const [whole,fraction='']=raw.split('.'),total=Number(whole)*100+Number(fraction.padEnd(2,'0')),payer=$('depositMember').value;if(total<1||total>1000000000)throw Error('bookInvalid');await appendBook({id:random64(16).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),group:st.cur,seq:kringGegevens.get(st.cur).seq,maker:st.memberId,pub:publicKey(st.key),payer,parts:[{id:payer,amount:total}],unit:$('unit').value.trim(),category:'money',memo:$('memo').value.trim(),date:$('bookDate').value,total,type:'deposit',names:Object.fromEntries(bookMembers().map((m,i)=>[m.id,String(i+1)])),direction:1,reverse:null});return}
+if(id==='deposit'||id==='depositSettled'){const raw=$('amount').value.trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(raw))throw Error('bookInvalid');const [whole,fraction='']=raw.split('.'),total=Number(whole)*100+Number(fraction.padEnd(2,'0')),payer=$('depositMember').value;if(total<1||total>1000000000||id==='depositSettled'&&total>(depositBalances(kringGegevens.get(st.cur).boek||[])[$('unit').value.trim()]?.[payer]||0))throw Error('bookInvalid');await appendBook({id:random64(16).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),group:st.cur,seq:kringGegevens.get(st.cur).seq,maker:st.memberId,pub:publicKey(st.key),payer,parts:[{id:payer,amount:total}],unit:$('unit').value.trim(),category:'money',memo:$('memo').value.trim(),date:$('bookDate').value,total,type:'deposit',names:Object.fromEntries(bookMembers().map((m,i)=>[m.id,String(i+1)])),direction:id==='depositSettled'?-1:1,reverse:null});return}
 const raw=$('amount').value.trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(raw))throw Error('bookInvalid');const [whole,fraction='']=raw.split('.'),total=Number(whole)*100+Number(fraction.padEnd(2,'0'));let payer=$(id==='expense'?'payer':'to').value,selected=id==='expense'?[...document.querySelectorAll('[name=shared]:checked')].map(e=>e.value):[$('from').value];if(!selected.length||total<1||total>1000000000||['debt','settled'].includes(id)&&selected[0]===payer)throw Error('bookInvalid');
 if(id==='settled'){const other=selected[0];selected[0]=payer;payer=other}
 const entries=kringGegevens.get(st.cur).boek||[],unit=$('unit').value.trim();for(const memberId of selected){if(id==='expense'&&memberId===payer)continue;const newDebt=Math.floor(total/selected.length);const over=checkOverDeposit(entries,newDebt,memberId,unit);if(over<0&&!await askConfirm(t('overDeposit').replace('{naam}',memberName(memberId)).replace('{bedrag}',quantity(-over,unit))))return}
@@ -736,20 +746,57 @@ const raw=new Uint8Array(65);raw[0]=4;raw.set(compressed.slice(1),1);for(let i=6
 };
 const decodeBookQR=async url=>{
 try{const u=new URL(url);if(u.origin!=='https://systemplot.com'||u.pathname!=='/'||u.search||!/^#b=[A-Za-z0-9_-]+$/.test(u.hash))throw Error();
-const packet=unurl(u.hash.slice(3));if(packet.length<46||![2,3].includes(packet[0]))throw Error();const gid='g-'+[...packet.slice(1,17)].map(x=>x.toString(16).padStart(2,'0')).join('');if(!st.k[gid])throw Error('otherGroup');
+const packet=unurl(u.hash.slice(3));if(packet.length<46||![2,3,4].includes(packet[0]))throw Error();const gid='g-'+[...packet.slice(1,17)].map(x=>x.toString(16).padStart(2,'0')).join('');if(!st.k[gid])throw Error('otherGroup');
 const header=packet.slice(0,29),key=await purposeKey(st.k[gid].kring.sleutel,'systemplot-book-v1'),plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:header.slice(17),additionalData:header},key,packet.slice(29)));
-if(packet[0]===3){if(url.length>=600)throw Error();const [id,i,count,data]=JSON.parse(new TextDecoder().decode(plain));if(!/^[\w-]{8}$/.test(id)||!Number.isInteger(i)||!Number.isInteger(count)||count<2||count>64||i<0||i>=count||typeof data!=='string'||! /^[\w-]+$/.test(data)||unurl(data).length>210)throw Error();const name=gid+':'+id;let parts=bookFragments.get(name);if(!parts){if(bookFragments.size>=16)bookFragments.delete(bookFragments.keys().next().value);parts={count,chunks:new Map()};bookFragments.set(name,parts)}if(parts.count!==count||parts.chunks.has(i)&&parts.chunks.get(i)!==data)throw Error();parts.chunks.set(i,data);if(parts.chunks.size<count){if($('scan-status'))$('scan-status').textContent=`${parts.chunks.size} / ${count}`;return null}const chunks=Array.from({length:count},(_,n)=>unurl(parts.chunks.get(n))),full=new Uint8Array(chunks.reduce((n,c)=>n+c.length,0));let offset=0;for(const chunk of chunks){full.set(chunk,offset);offset+=chunk.length}if(full[0]!==2)throw Error();return decodeBookQR('https://systemplot.com/#b='+b64url(full))}
+if(packet[0]===4){const x=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain));if(!Array.isArray(x)||x.length!==5||typeof x[2]!=='string'||!/^[\w-]{8}$/.test(x[2])||!Number.isInteger(x[3])||!Number.isInteger(x[4])||x[4]<1||x[4]>2001||x[3]<0||x[3]>=x[4])throw Error();return {group:gid,setting:true,codeRedSeq:readSeq({seq:x[0]}),codeRedText:readCodeRed(x[1]),id:'setting',sync:x.slice(2)}}
+if(packet[0]===3){if(url.length>=600)throw Error();const [id,i,count,data]=JSON.parse(new TextDecoder().decode(plain));if(!/^[\w-]{8}$/.test(id)||!Number.isInteger(i)||!Number.isInteger(count)||count<2||count>64||i<0||i>=count||typeof data!=='string'||! /^[\w-]+$/.test(data)||unurl(data).length>210)throw Error();const name=gid+':'+id;let parts=bookFragments.get(name);if(!parts){if(bookFragments.size>=16)bookFragments.delete(bookFragments.keys().next().value);parts={count,chunks:new Map()};bookFragments.set(name,parts)}if(parts.count!==count||parts.chunks.has(i)&&parts.chunks.get(i)!==data)throw Error();parts.chunks.set(i,data);if(parts.chunks.size<count){if($('scan-status'))$('scan-status').textContent=`${parts.chunks.size} / ${count}`;return null}const chunks=Array.from({length:count},(_,n)=>unurl(parts.chunks.get(n))),full=new Uint8Array(chunks.reduce((n,c)=>n+c.length,0));let offset=0;for(const chunk of chunks){full.set(chunk,offset);offset+=chunk.length}if(![2,4].includes(full[0]))throw Error();return decodeBookQR('https://systemplot.com/#b='+b64url(full))}
 const pub=await crypto.subtle.exportKey('jwk',await crypto.subtle.importKey('raw',decompressP256(plain.slice(0,33)),{name:'ECDSA',namedCurve:'P-256'},true,['verify'])),a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await transformBytes(plain.slice(107),'unzip')));
-const r=(await checkBook([expandBook(a,gid,pub,bytes64(plain.slice(33,97)))]))[0],view=new DataView(plain.buffer),index=view.getUint16(103),count=view.getUint16(105);if(count){if(count>2000||index>=count)throw Error();r.sync=[b64url(plain.slice(97,103)),index,count]}else if(index||plain.slice(97,103).some(x=>x))throw Error();return r;
+const r=(await checkBook([expandBook(a,gid,pub,bytes64(plain.slice(33,97)))]))[0],view=new DataView(plain.buffer),index=view.getUint16(103),count=view.getUint16(105);if(count){if(count>2001||index>=count)throw Error();r.sync=[b64url(plain.slice(97,103)),index,count]}else if(index||plain.slice(97,103).some(x=>x))throw Error();return r;
 }catch(e){throw Error(e.message==='otherGroup'?'otherGroup':'bookInvalid')}
 };
 // A receiver's inventory is unknown offline: replay every entry, merge by signed id.
-const syncQRs=async entries=>{const series=b64url(crypto.getRandomValues(new Uint8Array(6)));return (await Promise.all(entries.map((r,i)=>bookQRs(r,[series,i,entries.length])))).flat()};
+const syncQRs=async entries=>{
+const gid=entries[0]?.group||st.cur,g=kringGegevens.get(gid),series=b64url(crypto.getRandomValues(new Uint8Array(6))),count=entries.length+1;
+if(count>2001)throw Error('bookInvalid');
+// Settings have their own place in the series, including tables without bookings.
+const setting=await bookPacket(gid,4,bookBytes([readSeq({seq:g.codeRedSeq}),g.codeRedText||'',series,entries.length,count]));
+let settings=[setting];
+if(setting.length>=600){
+const bytes=unurl(setting.split('=')[1]),id=b64url(crypto.getRandomValues(new Uint8Array(6))),n=Math.ceil(bytes.length/210);settings=[];
+for(let i=0;i<n;i++)settings.push(await bookPacket(gid,3,bookBytes([id,i,n,b64url(bytes.slice(i*210,(i+1)*210))])));
+}
+return [...(await Promise.all(entries.map((r,i)=>bookQRs(r,[series,i,count])))).flat(),...settings];
+};
 let syncTimer=null,syncToken=0;
 const scanSeries=new Map();
-const receiveBookQR=async url=>{const epoch=scanEpoch,generation=opslagGeneratie,r=await decodeBookQR(url);if(!r||epoch!==scanEpoch||generation!==opslagGeneratie||document.hidden||!opslagKey)return;if(await importBook(r.group,[r])){let text=t('bookAdded');if(r.sync){const [id,index,count]=r.sync,key=r.group+':'+id;let received=scanSeries.get(key);if(!received){if(scanSeries.size>=16)scanSeries.delete(scanSeries.keys().next().value);received={count,indices:new Map()};scanSeries.set(key,received)}if(received.count!==count||received.indices.has(index)&&received.indices.get(index)!==r.id)throw Error('bookInvalid');received.indices.set(index,r.id);text=received.indices.size===count?t('synced'):`${received.indices.size} / ${count}`}if($('scan-status'))$('scan-status').textContent=text;toast(text)}};
+const receiveBookQR=async url=>{
+const epoch=scanEpoch,generation=opslagGeneratie,r=await decodeBookQR(url);
+if(!r||epoch!==scanEpoch||generation!==opslagGeneratie||document.hidden||!opslagKey)return;
+const known=!r.setting&&(kringGegevens.get(r.group).boek||[]).some(x=>x.id===r.id);
+let saved;
+if(r.setting){
+const g=kringGegevens.get(r.group);
+saved=r.codeRedSeq<=readSeq({seq:g.codeRedSeq})||await saveBookGroup(r.group,{...g,codeRedSeq:r.codeRedSeq,codeRedText:r.codeRedText});
+}else saved=await importBook(r.group,[r]);
+if(!saved||known&&!r.sync)return;
+let text=t('bookAdded');
+if(r.sync){
+const [id,index,count]=r.sync,key=r.group+':'+id;
+let received=scanSeries.get(key);
+if(!received){if(scanSeries.size>=16)scanSeries.delete(scanSeries.keys().next().value);received={count,indices:new Map()};scanSeries.set(key,received)}
+if(received.count!==count||received.indices.has(index)&&received.indices.get(index)!==r.id)throw Error('bookInvalid');
+received.indices.set(index,r.id);text=received.indices.size===count?t('synced'):`${received.indices.size} / ${count}`;
+}
+if($('scan-status'))$('scan-status').textContent=text;
+toast(text);
+if(r.sync&&text===t('synced')){
+st.cur=r.group;
+const status=$('scan-status');
+if(status)status.innerHTML=`${esc(text)}<p>${t('yourUpdate')}</p>${button('show','showCurrent','','pri')}`;
+}
+};
 const showBookURLs=async urls=>{if(!urls.length){toast(t('emptySync'));return}bookExports=urls;bookExportIndex=0;ga('showQRs');qrURL=urls[0];draw();const token=++syncToken;clearInterval(syncTimer);syncTimer=setInterval(()=>{if(token!==syncToken||st.s!=='showQRs'||document.hidden){clearInterval(syncTimer);return}bookExportIndex=(bookExportIndex+1)%bookExports.length;qrURL=bookExports[bookExportIndex];draw()},3500)};
-S.showQRs=()=>`${top('ledger')}<h1>${t('show')}</h1>${qrMarkup()}<p role="status">${bookExportIndex+1} / ${bookExports.length}</p>${button('scan','scan')}`;
+S.showQRs=()=>`${top('ledger')}<h1>${t('show')}</h1>${qrMarkup()}<p role="status">${bookExportIndex+1} / ${bookExports.length}</p>${departing?.gid===st.cur?button('finalSettlement','resumeDeparture'):''}${button('scan','scan')}`;
 A.showTable=async gid=>{st.cur=gid;const generation=opslagGeneratie,urls=await syncQRs(kringGegevens.get(gid).boek||[]);if(generation===opslagGeneratie&&opslagKey&&!document.hidden)await showBookURLs(urls)};
 A.showCurrent=()=>A.showTable(st.cur);
 A.shareBook=async id=>{const r=kringGegevens.get(st.cur).boek.find(r=>r.id===id);if(r)await showBookURLs(await bookQRs(r))};
@@ -758,7 +805,7 @@ for(const name of ['reverseBook','shareBook','showTable']){const action=A[name];
 
 const receiveHash=(hash=location.hash)=>{if(!hash)return;history.replaceState(null,'',location.pathname+location.search);if(!st.key){if(localStorage.getItem(KEY))queuedHash=hash;else{queuedHash='';if(hash.startsWith('#i='))return processCode('https://systemplot.com/'+hash);ga('start')}return}processCode('https://systemplot.com/'+hash)};
 window.addEventListener('hashchange',()=>receiveHash());
-const hideSensitive=(keepInvite=false)=>{if(keepInvite&&st.s==='invite'){syncInviteRefresh();return}clearMessage();bookExports=[];if($('pasteBox'))$('pasteBox').value='';memberDialog?.close();appointmentDialog?.close();moment=null;dismissParty();stopCamera();clearQR();wisReserve();document.querySelector('.photostrip')?.remove();if(['invite','joined','scan','ledger','paste','message','messageRead','showQRs','book'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
+const hideSensitive=(keepInvite=false)=>{if(keepInvite&&st.s==='invite'){syncInviteRefresh();return}departing=null;clearMessage();bookExports=[];if($('pasteBox'))$('pasteBox').value='';memberDialog?.close();appointmentDialog?.close();moment=null;dismissParty();stopCamera();clearQR();wisReserve();document.querySelector('.photostrip')?.remove();if(['invite','joined','scan','ledger','paste','message','messageRead','showQRs','book','departure'].includes(st.s)){st.s=st.cur?'group':'home';draw()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();hideSensitive(true)}else{if(hiddenAt!==null&&Date.now()-hiddenAt>=LOCK_AFTER&&opslagKey){clearQR();opslagKey=null;zout=null;queuedHash='';kringGegevens.clear();const taal=st.taal;st=leeg();st.taal=taal;st.s='lock';draw()}hiddenAt=null;if(pendingAdmission)expireAdmission();if(st.s==='invite')syncInviteRefresh()}});
 window.addEventListener('pagehide',()=>{hideSensitive()});
 
@@ -768,8 +815,8 @@ show:'Laat zien',openMessage:'Open bericht',myTables:'Mijn tafels',chooseTable:'
 S.showWhat=()=>`${top('scan')}<h1>${t('chooseTable')}</h1>${st.kies.map(id=>`<button class="card" data-a="showTable" data-v="${id}">${esc(kringGegevens.get(id).naam)}</button>`).join('')}${!st.key?button('start','ga','you'):''}`;
 A.showWhat=()=>ga('showWhat');
 A.openMessage=async()=>{if(!st.key){ga('you');return}const generation=opslagGeneratie;let text='';try{text=await navigator.clipboard.readText()}catch{}if(generation!==opslagGeneratie||document.hidden)return;ga('paste');if(text.trim()){$('pasteBox').value=text;await A.readNote()}};
-Object.assign(L.nl,{shareHelp:'Kies zelf via welke app je de versleutelde tekst verstuurt.',pasteEmpty:'Plak eerst een bericht.',writeMessage:'Geheim bericht',messageHelp:'Alleen jullie tafel kan dit lezen.',points:['Alles blijft op je eigen telefoon, versleuteld met je toegangscode.','Eén scan van de uitnodiging en je bent binnen.','Nieuws reist mee met de boeking-QR’s die je scant.','Telefoon kwijt zonder reservekopie? Dan is alles weg.']});
-Object.assign(L.en,{shareHelp:'Choose which app to use to send the encrypted text.',pasteEmpty:'Paste a message first.',writeMessage:'Secret message',messageHelp:'Only your table can read this.',points:['Everything stays on your phone, encrypted with your passcode.','One scan of the invitation and you are in.','News travels with the booking QRs you scan.','Lost your phone without a backup? Then it is all gone.']});
+Object.assign(L.nl,{oldMessage:'Oud bericht, verstuurd {n} dagen geleden',newerAppointment:'Je hebt al een nieuwere afspraak.',yourUpdate:'Laat nu jouw bijwerkcode zien',departed:'vertrokken',depositSettled:'Borg verrekend',continueDeparture:'Verder met vertrek',shareHelp:'Kies zelf via welke app je de versleutelde tekst verstuurt.',pasteEmpty:'Plak eerst een bericht.',writeMessage:'Geheim bericht',messageHelp:'Alleen jullie tafel kan dit lezen.',points:['Alles blijft op je eigen telefoon, versleuteld met je toegangscode.','Eén scan van de uitnodiging en je bent binnen.','Nieuws reist mee met de boeking-QR’s die je scant.','Telefoon kwijt zonder reservekopie? Dan is alles weg.']});
+Object.assign(L.en,{oldMessage:'Old message, sent {n} days ago',newerAppointment:'You already have a newer appointment.',yourUpdate:'Now show your update code',departed:'departed',depositSettled:'Deposit settled',continueDeparture:'Continue departure',shareHelp:'Choose which app to use to send the encrypted text.',pasteEmpty:'Paste a message first.',writeMessage:'Secret message',messageHelp:'Only your table can read this.',points:['Everything stays on your phone, encrypted with your passcode.','One scan of the invitation and you are in.','News travels with the booking QRs you scan.','Lost your phone without a backup? Then it is all gone.']});
 if(localStorage.getItem(KEY))st.s='lock';
 draw();
 if(st.s==='scan')startCamera();

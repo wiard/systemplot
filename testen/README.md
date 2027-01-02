@@ -1,4 +1,4 @@
-# Regressies voor Systemplot 31
+# Regressies voor Systemplot 34
 
 De actuele scenario’s staan in `systemplot-slank.cjs`. De veertien bestaande `.cjs`-namen blijven uitvoerbare ingangspunten en roepen het passende deel van dezelfde suite aan. Assertions voor vervallen terugcodes, losse sleutelscans, aparte afspraakbriefjes en geplakte boekingen zijn vervangen door assertions voor de nieuwe routes.
 
@@ -27,3 +27,5 @@ SYSTEMPLOT_PUPPETEER=/pad/naar/node_modules/puppeteer node testen/systemplot-sla
 Optioneel bewaart `SYSTEMPLOT_SCREENSHOTS=/tmp/systemplot-review` schermafbeeldingen buiten de repository. Alle accounts en groepen zijn tijdelijke proefgegevens. Sleutels en reservekopieën worden tijdens de test alleen in browsergeheugen en geïsoleerde browseropslag gebruikt.
 
 De automatische tests vervangen geen controle van cameratoestemming, klembordtoestemming en delen op fysieke iOS-/Android-toestellen.
+
+Slank 2 voegt de tien scenario’s uit `opdrachten/slank-2-open-vragen.md` toe: berichtleeftijd, stille dubbele boekingen, afspraakvolgnummers, vertrek vóór sleutelwisseling, tweerichtingsbijwerken en versiegebonden code-roodinstellingen. De bijwerkreeks bevat nu ook een instellingsrecord wanneer er geen boekingen zijn. De offlineproef controleert update 33→34.
