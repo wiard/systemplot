@@ -30,6 +30,11 @@ Stand: 1 januari 2027. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
 26. **Borg in de kerfstok** (1 januari 2027). Een groep kan per lid een borg bijhouden als garantie. Systemplot bewaart nooit geld: de borg ligt buiten de app, bijvoorbeeld contant bij een penningmeester. De app houdt alleen bij hoeveel ieder inlegde en waarschuwt bij te veel schuld. Er is geen partij die borgen van meerdere groepen bewaart.
 27. **Systemplot is de scanner** (2 januari 2027). Alles aan tafel gebeurt met tonen en scannen. Scannen is meedoen, boeken en bevestigen tegelijk.
 28. **Het geheime bericht** (2 januari 2027). Het geheime bericht is het tweede principe. Het gaat als onopvallende tekst zonder link en wordt geopend met "Open bericht". Besluit 20 (vaste envelop, geen kop) geldt alleen nog voor berichten.
+29. **De vier open vragen** (2 januari 2027).
+    1. *Afspeelbescherming.* Opnieuw inlezen mag; de app herkent het en doet niets dubbel. Een boeking met een bekend id wordt stil genegeerd. Een afspraak wint alleen met een hoger volgnummer. Elk geheim bericht draagt binnen de versleuteling het verzendmoment; het wordt niet bewaard.
+    2. *Vertrek.* Verwijderen van een lid begint met een eindafrekening. De groep boekt zelf; de app dwingt niets af. Een open tekort blijft zichtbaar in de kerfstok.
+    3. *Bijwerken.* Om beurten; de app stelt de tweede beurt zelf voor.
+    4. *Code rood.* De betekenis is een groepsinstelling met volgnummer, mee in uitnodiging en bijwerkcode. Wijzigen alleen aan tafel.
 
 ### Gewijzigde besluiten
 
