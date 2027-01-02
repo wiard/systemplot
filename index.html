@@ -599,7 +599,7 @@ S.invited=()=>`${top('start')}<h1>${t('invited')}</h1><div class="group-symbol">
 S.expired=()=>`${top('start')}<h1>${t('expiredInvite')}</h1>${button('start','ga','start','pri')}`;
 const needsInstall=()=>/iPhone/.test(navigator.userAgent)&&/Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent)&&!(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone);
 
-A.scan=()=>{if(st.s!=='invite')clearQR();wisReserve();stopCamera();st.s='scan';draw();startCamera()};
+A.scan=()=>{if(st.s!=='invite')clearQR();departing=null;wisReserve();stopCamera();st.s='scan';draw();startCamera()};
 A.invite=async()=>{stopCamera();const gid=st.cur;if((st.k[gid].leden||[]).length>=MAX_MEMBERS){toast(t('full'));return}const n=random64(16),exp=Date.now()+QR_TTL;const h=member(),k=await kringPak({...kringGegevens.get(gid),boek:[],boekSleutels:{}},st.k[gid].kring.sleutel),p={g:gid,e:exp,n,h:{i:h.id,a:h.alias,s:h.sym},k:{s:k.sleutel,i:k.iv,d:k.data}};pendingList=pendingList.filter(pending=>pending.exp>Date.now());pendingList.push({gid,n,exp});qrURL=urlFor('i',p);st.s='invite';draw()};
 
 A.retryCamera=()=>{stopCamera();draw();startCamera()};
