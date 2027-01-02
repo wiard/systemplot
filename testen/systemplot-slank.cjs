@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const puppeteer=require(process.env.SYSTEMPLOT_PUPPETEER||'puppeteer');
 const source=fs.readFileSync('index.html','utf8');
-const html=source.replace('}</script></body>',';window.testRun=code=>eval(code);}</script></body>');
+const html=source.replace('const askConfirm=', 'let askConfirm=').replace('const processCode=', 'let processCode=').replace('}</script></body>',';window.testRun=code=>eval(code);}</script></body>');
 const run=(p,code)=>p.evaluate(code=>window.testRun(code),code);
 const scan=(p,value)=>run(p,`processCode(${JSON.stringify(value)})`);
 const screen=(p,name)=>run(p,`ga(${JSON.stringify(name)})`);
@@ -31,7 +31,7 @@ async function suite(mode='all'){
    assert.equal(await b.$('input[type=file]'),null);assert.equal(await b.$('textarea'),null,'Scanner has no paste fallback');
   }
   await connect(b);
-  // 2. Host needs no returncode. It learns the newcomer from the first booking.
+  // 2. Booking imports never manage membership; joining does that explicitly.
   assert.equal(await run(a,'st.k[st.cur].leden.length'),1);
   const submit=async(p,kind,amount,unit='EUR',memo='')=>{
    await screen(p,'book');await p.select('#bookKind',kind);await value(p,'amount',amount);await value(p,'unit',unit);await value(p,'memo',memo);
@@ -41,22 +41,25 @@ async function suite(mode='all'){
    return run(p,'qrURL');
   };
   const first=await submit(b,'expense','30');assert(first.length<600);assert(first.startsWith('https://systemplot.com/#b='));assert(await b.$('.qr svg'));const picture=await b.$('.qr').then(e=>e.screenshot({encoding:'base64'}));assert.equal(await run(b,`(async()=>{const image=new Image();image.src='data:image/png;base64,${picture}';await image.decode();return scanImage(image)})()`),first,'Rendered QR must scan at the actual viewport width');
-  await run(a,'A.scan()');const wrongSelf=await run(b,`(async()=>{const r={...kringGegevens.get(st.cur).boek[0],maker:${JSON.stringify(idA)}};r.sig=await bookSign(bookBody(r));return encodeBookQR(r)})()`);await scan(a,wrongSelf);assert.equal(await run(a,'(kringGegevens.get(st.cur).boek||[]).length'),0,'Own member id must remain bound to own signing key');await scan(a,first);assert.equal(await run(a,'st.s'),'scan');assert.equal(await run(a,'st.k[st.cur].leden.length'),2);
+  await run(a,'A.scan()');const wrongSelf=await run(b,`(async()=>{const r={...kringGegevens.get(st.cur).boek[0],maker:${JSON.stringify(idA)}};r.sig=await bookSign(bookBody(r));return encodeBookQR(r)})()`);await scan(a,wrongSelf);assert.equal(await run(a,'(kringGegevens.get(st.cur).boek||[]).length'),0,'Own member id must remain bound to own signing key');await scan(a,first);assert.equal(await run(a,'st.s'),'scan');assert.equal(await run(a,'st.k[st.cur].leden.length'),1);
+  // Complete mutual joining through invitations, not historical booking names.
+  await run(b,'A.invite()');await scan(a,await run(b,'qrURL'));await run(a,'dismissParty()');
   // 3-4. One scan persists and updates the same exact integer balances.
   assert.deepEqual(await run(a,'bookBalances(kringGegevens.get(st.cur).boek)'),{EUR:{[idB]:1500,[idA]:-1500}});
   assert.deepEqual(await run(a,'bookBalances(kringGegevens.get(st.cur).boek)'),await run(b,'bookBalances(kringGegevens.get(st.cur).boek)'));
   const duplicateStore=await a.evaluate(()=>localStorage.getItem('tafel-opslag-2'));await scan(a,first);assert.equal(await run(a,'kringGegevens.get(st.cur).boek.length'),1);assert.equal(await a.evaluate(()=>localStorage.getItem('tafel-opslag-2')),duplicateStore,'Duplicate scan must not rewrite encrypted storage');
   await connect(c);const second=await submit(c,'debt','10');await run(a,'A.scan()');await scan(a,second);await run(b,'A.scan()');await scan(b,second);await run(c,'A.scan()');await scan(c,first);
+  await run(c,'A.invite()');const cInvite=await run(c,'qrURL');await scan(a,cInvite);await run(a,'dismissParty()');await scan(b,cInvite);await run(b,'dismissParty()');await run(b,'A.invite()');await scan(c,await run(b,'qrURL'));await run(c,'dismissParty()');
   for(const p of pages)assert.equal(await run(p,'st.k[st.cur].leden.length'),3);
   if(mode==='all'||mode==='ledger'||mode==='legacy'){
    // 5. Changed ciphertext and an AES-valid packet carrying an invalid ECDSA signature fail atomically.
    const before=await run(b,'JSON.stringify(kringGegevens.get(st.cur).boek)');
    const damaged=first.slice(0,-10)+(first.at(-10)==='A'?'B':'A')+first.slice(-9);await scan(b,damaged);assert.equal(await run(b,'JSON.stringify(kringGegevens.get(st.cur).boek)'),before);
-   const forged=await run(a,`(async()=>{const r=kringGegevens.get(st.cur).boek[0],url=await encodeBookQR(r),p=unurl(url.split('=')[1]),header=p.slice(0,168),key=await purposeKey(st.k[st.cur].kring.sleutel,'systemplot-book-v1'),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:p.slice(17,29),additionalData:header},key,p.slice(168));header[94]^=1;const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:p.slice(17,29),additionalData:header},key,plain)),out=new Uint8Array(168+cipher.length);out.set(header);out.set(cipher,168);return 'https://systemplot.com/#b='+b64url(out)})()`);await scan(b,forged);assert.equal(await run(b,'JSON.stringify(kringGegevens.get(st.cur).boek)'),before);
+   const forged=await run(a,`(async()=>{const r=kringGegevens.get(st.cur).boek[0],url=await encodeBookQR(r),p=unurl(url.split('=')[1]),header=p.slice(0,29),key=await purposeKey(st.k[st.cur].kring.sleutel,'systemplot-book-v1'),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:p.slice(17,29),additionalData:header},key,p.slice(29));new Uint8Array(plain)[33]^=1;const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:p.slice(17,29),additionalData:header},key,plain)),out=new Uint8Array(29+cipher.length);out.set(header);out.set(cipher,29);return 'https://systemplot.com/#b='+b64url(out)})()`);await scan(b,forged);assert.equal(await run(b,'JSON.stringify(kringGegevens.get(st.cur).boek)'),before);
    // 6. Seven entries; shuffled order and duplicates; authenticated sequence progress.
    for(let i=0;i<5;i++)await submit(a,'expense','6','EUR','Proef '+i);
    const urls=await run(a,'syncQRs(kringGegevens.get(st.cur).boek)');assert.equal(urls.length,7);assert(urls.every(u=>u.length<600));
-   for(const i of [6,0,6,3,1,2,4,5])await scan(b,urls[i]);assert.equal(await b.$eval('#scan-status',e=>e.textContent),lang==='nl'?'Bijgewerkt':'Updated');
+   await run(b,'A.scan()');for(const i of [6,0,6,3,1,2,4,5])await scan(b,urls[i]);assert.equal(await b.$eval('#scan-status',e=>e.textContent),lang==='nl'?'Bijgewerkt':'Updated');
    assert.equal(await run(b,'kringGegevens.get(st.cur).boek.length'),7);assert.deepEqual(await run(a,'bookBalances(kringGegevens.get(st.cur).boek)'),await run(b,'bookBalances(kringGegevens.get(st.cur).boek)'));
    // Actual animated QR on screen changes after 3.5 seconds.
    await run(a,'A.showCurrent()');const shown=await run(a,'qrURL');await a.waitForFunction(old=>window.testRun('qrURL')!==old,{},shown);assert(await a.$('.qr svg'));
@@ -65,9 +68,19 @@ async function suite(mode='all'){
    const paid=await submit(c,'settled','10');await scan(b,paid);assert.equal(await run(b,`bookBalances(kringGegevens.get(st.cur).boek).EUR[${JSON.stringify(idC)}]`),-1000); // Five expenses owed (10 EUR) remain.
    const water=await submit(a,'expense','0.04','liter water');await scan(b,water);assert.deepEqual(await run(a,'kringGegevens.get(st.cur).boek.at(-1).parts.map(p=>p.amount)'),[2,1,1]);
    const r=await run(a,'kringGegevens.get(st.cur).boek.at(-1).id');await run(a,`A.reverseBook(${JSON.stringify(r)})`);assert(Object.values(await run(a,"bookBalances(kringGegevens.get(st.cur).boek)['liter water']")).every(n=>n===0));
-   // Oversized content fails before saving and remains editable; quota failure is atomic too.
-   await screen(a,'book');await value(a,'amount','1');await value(a,'memo',Array.from({length:200},(_,i)=>String.fromCharCode(0x4e00+i*13)).join(''));
-   const saved=await run(a,'kringGegevens.get(st.cur).boek.length');await a.click('#book button');await a.waitForFunction(()=>!document.querySelector('#book button').disabled);assert.equal(await run(a,'kringGegevens.get(st.cur).boek.length'),saved);assert.equal(await a.$eval('#status',e=>e.textContent),await run(a,"t('qrTooLarge')"));assert.equal(await a.$eval('#memo',e=>e.value.length),200);
+   // Six numbered members, 40-character memo, encrypted compressed key.
+   const compact=await run(a,`(async()=>{const old=st.k[st.cur].leden,members=[...old];while(members.length<6)members.push({id:random64(8),alias:'Proefstoel '+members.length,sym:'🌱',pub:null});await saveBookGroup(st.cur,kringGegevens.get(st.cur),members);ga('book');return old})()`);
+   assert.equal(await a.$eval('#memo',e=>e.maxLength),40);
+   const six=await submit(a,'expense','6','EUR','1234567890123456789012345678901234567890');assert(six.length<600);assert.equal(await run(a,'bookExports.length'),1);
+   const packet=await run(a,`(async()=>{const p=unurl(qrURL.split('=')[1]),header=p.slice(0,29),key=await purposeKey(st.k[st.cur].kring.sleutel,'systemplot-book-v1'),plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:header.slice(17),additionalData:header},key,p.slice(29)));return {version:p[0],gid:'g-'+[...p.slice(1,17)].map(x=>x.toString(16).padStart(2,'0')).join(''),prefix:plain[0],pub:b64url(plain.slice(0,33)),wire:b64url(p),names:Object.values(kringGegevens.get(st.cur).boek.at(-1).names)}})()`);
+   assert.equal(packet.version,2);assert.equal(packet.gid,gid);assert([2,3].includes(packet.prefix));assert(!packet.wire.includes(packet.pub));assert.deepEqual(packet.names,['1','2','3','4','5','6']);
+   // Large signed v30 content becomes a sequence and round-trips, including out-of-order scans.
+   const large=await run(a,`(async()=>{const r={...bookBody(kringGegevens.get(st.cur).boek.at(-1)),id:b64url(crypto.getRandomValues(new Uint8Array(16))),memo:Array.from({length:200},(_,i)=>String.fromCharCode(0x4e00+i*13)).join(''),names:Object.fromEntries(bookMembers().map(m=>[m.id,m.alias+' oude lange proefnaam']))};r.sig=await bookSign(bookBody(r));r.confirmations={};return {r,urls:await syncQRs([r])}})()`);assert(large.urls.length>1);assert(large.urls.every(u=>u.length<600));
+   await run(a,`showBookURLs(${JSON.stringify(large.urls)})`);assert.equal(await run(a,'st.s'),'showQRs');
+   await run(b,'A.scan()');for(const url of [...large.urls].reverse())await scan(b,url);assert.equal(await run(b,'kringGegevens.get(st.cur).boek.at(-1).memo'),large.r.memo);
+   // Restore three-member fixture; quota failure remains atomic.
+   await run(a,`saveBookGroup(st.cur,kringGegevens.get(st.cur),${JSON.stringify(compact)})`);
+   await screen(a,'book');await value(a,'amount','1');const saved=await run(a,'kringGegevens.get(st.cur).boek.length');
    await value(a,'memo','Proef opslagfout');await run(a,"window.oldSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===KEY)throw Error('quota');return window.oldSet.call(this,k,v)}");await a.click('#book button');await a.waitForFunction(()=>!document.querySelector('#book button').disabled);assert.equal(await run(a,'kringGegevens.get(st.cur).boek.length'),saved);assert(await a.$eval('#status',e=>e.textContent.length>0));await run(a,'Storage.prototype.setItem=window.oldSet');
 
   }
@@ -98,6 +111,11 @@ async function suite(mode='all'){
    const result=await run(a,`(async()=>{const original=kringGegevens.get(st.cur),first=original.boek[0],confirmation={pub:publicKey(st.key),sig:await bookSign(confirmBody(first,st.memberId))},old={...original,boek:original.boek.map((r,i)=>i===0?{...r,confirmations:{...r.confirmations,[st.memberId]:confirmation}}:r)};delete old.codeRedText;const packV30=${oldPack};const packed=await packV30(old,st.k[st.cur].kring.sleutel),snapshot={...st,k:{...st.k,[st.cur]:{...st.k[st.cur],kring:packed}}};const read=await leesToestand(snapshot),restored=read.gegevens.get(st.cur);const backupPacket=JSON.parse(await backup('reserve-proef-123',JSON.stringify(snapshot))),key=await reserveKey('reserve-proef-123',from64(backupPacket.zout)),decoded=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(backupPacket.iv)},key,from64(backupPacket.data))));const again=await leesToestand(decoded);return {same:JSON.stringify(restored.boek)===JSON.stringify(old.boek),red:restored.codeRedText,backup:JSON.stringify(again.gegevens.get(st.cur).boek)===JSON.stringify(old.boek)}})()`);assert.deepEqual(result,{same:true,red:'',backup:true});
    await a.reload();await a.waitForSelector('#unlock');await a.type('#pass','proef-wachtzin-123');await a.click('#unlock button');await a.waitForSelector('#camera');assert.equal(await run(a,'st.s'),'scan');
   }
+  // Settlement checks the receiving creditor, never the debtor repaying.
+  await run(b,`(async()=>{const original=kringGegevens.get(st.cur);window.beforeSettlement=original;const base=original.boek[0],r={...bookBody(base),id:b64url(crypto.getRandomValues(new Uint8Array(16))),maker:st.memberId,pub:publicKey(st.key),payer:st.memberId,parts:[{id:st.memberId,amount:100}],total:100,type:'deposit',direction:1,reverse:null,names:{...base.names,[st.memberId]:'2'}};r.sig=await bookSign(bookBody(r));r.confirmations={};await saveBookGroup(st.cur,{...original,boek:[r]});window.oldConfirm=askConfirm;window.confirmationsAsked=0;askConfirm=async()=>{window.confirmationsAsked++;return false};ga('book')})()`);
+  await b.select('#bookKind','settled');await value(b,'amount','10');await b.select('#from',idB);await b.select('#to',idA);await run(b,"bookSubmit('settled')");assert.equal(await b.evaluate(()=>window.confirmationsAsked),0);assert.equal(await run(b,'st.s'),'showQRs');await run(b,'askConfirm=window.oldConfirm;saveBookGroup(st.cur,window.beforeSettlement)');
+  // Same camera code within a second causes one action/toast, also across an in-flight decode.
+  await run(b,`(async()=>{const old=processCode;let calls=0;processCode=async()=>{calls++;await Promise.resolve()};cameraScan={value:null,at:0};await Promise.all([scanCameraCode('proef-code'),scanCameraCode('proef-code')]);window.scanCalls=calls;processCode=old})()`);assert.equal(await b.evaluate(()=>window.scanCalls),1);
   if(mode==='all'||mode==='lifecycle'){
    // Six chairs, counted once; removal rotates keys without deleting past entries.
    const prior=await run(b,"makeMessage(st.cur,'Proef voor sleutelwisseling')");
@@ -107,8 +125,10 @@ async function suite(mode='all'){
    const oldKey=await run(b,'st.k[st.cur].kring.sleutel'),count=await run(b,'kringGegevens.get(st.cur).boek.length');
    await run(b,"window.removing=A.removeMember(st.k[st.cur].leden.find(m=>m.id!==st.memberId).id);void 0");await b.waitForSelector('dialog');await b.click('dialog button[value=yes]');await run(b,'window.removing');
    assert.notEqual(await run(b,'st.k[st.cur].kring.sleutel'),oldKey);assert.equal(await run(b,'kringGegevens.get(st.cur).boek.length'),count);
+   const membersAfter=await run(b,'JSON.stringify(st.k[st.cur].leden)');const replay=await run(b,'syncQRs(kringGegevens.get(st.cur).boek)');await run(b,'A.scan()');for(const url of replay)await scan(b,url);assert.equal(await run(b,'JSON.stringify(st.k[st.cur].leden)'),membersAfter,'Removed members stay removed after sync');
    assert.equal(await run(b,`readMessage(${JSON.stringify(prior)}).then(()=>false,()=>true)`),true);
    await run(b,"saveBookGroup(st.cur,kringGegevens.get(st.cur),[...st.k[st.cur].leden,{id:random64(8),alias:'Proefstoel nieuw',sym:'🌱',pub:null}])");assert.equal(await run(b,'st.tablesFull'),fullBefore+1);
+   const fullMembers=await run(b,'JSON.stringify(st.k[st.cur].leden)');for(const url of replay)await scan(b,url);assert.equal(await run(b,'JSON.stringify(st.k[st.cur].leden)'),fullMembers);
   }
   // 12. Both languages, responsive screens, no runtime errors and no overflow.
   for(const name of ['scan','home','group','ledger','book','message','settings','backup','restore']){
@@ -121,16 +141,16 @@ async function suite(mode='all'){
   for(const context of contexts)await context.close();
  }
  // Offline release contract: all assets exist, installation is local, update stays explicit.
- const sw=fs.readFileSync('sw.js','utf8');assert(sw.includes("VERSION = '31'"));assert(source.includes('const VERSION=31;'));assert(sw.includes("event.data?.type === 'ACTIVATE_UPDATE'"));assert(sw.includes('cache.match'));
+ const sw=fs.readFileSync('sw.js','utf8');assert(sw.includes("VERSION = '32'"));assert(source.includes('const VERSION=32;'));assert(sw.includes("event.data?.type === 'ACTIVATE_UPDATE'"));assert(sw.includes('cache.match'));
  const assets=sw.match(/const ASSETS = \[([\s\S]*?)\];/)[1].match(/'([^']+)'/g).map(s=>s.slice(1,-1));for(const asset of assets)assert(fs.existsSync(asset));
  if(mode==='all'||mode==='lifecycle')await offlineTest(browser);
  }finally{await browser.close()}
 }
 async function offlineTest(browser){
- const http=require('node:http'),path=require('node:path');let revision=31;
- const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const name=pathname==='/'?'index.html':pathname.slice(1);if(name.includes('..')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);res.end();return}res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',name.endsWith('.html')?'text/html':name.endsWith('.js')?'application/javascript':name.endsWith('.json')?'application/json':name.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(name==='sw.js'?fs.readFileSync(name,'utf8').replace("VERSION = '31'",`VERSION = '${revision}'`):fs.readFileSync(name))});
+ const http=require('node:http'),path=require('node:path');let revision=32;
+ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const name=pathname==='/'?'index.html':pathname.slice(1);if(name.includes('..')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);res.end();return}res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',name.endsWith('.html')?'text/html':name.endsWith('.js')?'application/javascript':name.endsWith('.json')?'application/json':name.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(name==='sw.js'?fs.readFileSync(name,'utf8').replace("VERSION = '32'",`VERSION = '${revision}'`):fs.readFileSync(name))});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const context=await browser.createBrowserContext(),p=await context.newPage();
- try{await p.goto(`http://127.0.0.1:${server.address().port}/`);await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);revision=32;await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});await p.waitForSelector('#update:not([hidden])');assert.equal(await p.evaluate(()=>document.querySelector('#update-button').disabled),false);await p.click('#update-button');await p.waitForFunction(async()=>!(await caches.keys()).includes('tafel-offline-31'));await p.setOfflineMode(true);await p.reload();await p.waitForSelector('#camera');assert.equal(await p.evaluate(()=>document.body.dataset.screen),'scan');console.log('PASS offline installation, explicit update and offline reload');
+ try{await p.goto(`http://127.0.0.1:${server.address().port}/`);await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);revision=33;await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});await p.waitForSelector('#update:not([hidden])');assert.equal(await p.evaluate(()=>document.querySelector('#update-button').disabled),false);await p.click('#update-button');await p.waitForFunction(async()=>!(await caches.keys()).includes('tafel-offline-32'));await p.setOfflineMode(true);await p.reload();await p.waitForSelector('#camera');assert.equal(await p.evaluate(()=>document.body.dataset.screen),'scan');console.log('PASS offline installation, explicit update and offline reload');
  }finally{await context.close();await new Promise(resolve=>server.close(resolve))}
 }
 module.exports=suite;

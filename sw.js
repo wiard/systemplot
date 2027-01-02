@@ -1,5 +1,5 @@
 // Verhoog VERSION bij elke release, ook bij wijzigingen in fonts of lib.
-const VERSION = '31';
+const VERSION = '32';
 const PREFIX = 'tafel-offline-';
 const CACHE = PREFIX + VERSION;
 const ASSETS = [
