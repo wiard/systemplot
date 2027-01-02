@@ -35,7 +35,7 @@ async function suite(mode='all'){
   // 2. Booking imports never manage membership; joining does that explicitly.
   assert.equal(await run(a,'st.k[st.cur].leden.length'),1);
   const submit=async(p,kind,amount,unit='EUR',memo='')=>{
-   await screen(p,'book');await p.select('#bookKind',kind);await value(p,'amount',amount);await value(p,'unit',unit);await value(p,'memo',memo);
+   await screen(p,'book');await run(p,`$('bookKind').value=${JSON.stringify(kind)};updateBookKind()`);await value(p,'amount',amount);await value(p,'unit',unit);await value(p,'memo',memo||'Proefuitgave');
    if(kind==='debt'||kind==='settled'){await p.select('#from',await run(p,'st.memberId'));await p.select('#to',idA)}
    await p.click('#book button');await p.waitForFunction(()=>!document.querySelector('#book')||!document.querySelector('#book button').disabled);
    assert.equal(await run(p,'st.s'),'showQRs',await p.$eval('#status',e=>e.textContent).catch(()=>''));
@@ -110,6 +110,36 @@ async function suite(mode='all'){
    await value(a,'memo','Proef opslagfout');await run(a,"window.oldSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===KEY)throw Error('quota');return window.oldSet.call(this,k,v)}");await a.click('#book button');await a.waitForFunction(()=>!document.querySelector('#book button').disabled);assert.equal(await run(a,'kringGegevens.get(st.cur).boek.length'),saved);assert(await a.$eval('#status',e=>e.textContent.length>0));await run(a,'Storage.prototype.setItem=window.oldSet');
 
   }
+  if(mode==='all'||mode==='ledger'){
+   // Kas v36: fresh real bookings, settlement QR, optional fields and totals.
+   const originals=await Promise.all(pages.map(p=>run(p,'kringGegevens.get(st.cur)')));
+   for(const p of pages)await run(p,'saveBookGroup(st.cur,{...kringGegevens.get(st.cur),boek:[]})');
+   await screen(a,'home');assert(await a.$('[data-a=openMessage]'));
+   for(const savedScreen of ['home','group']){await run(a,`st.s=${JSON.stringify(savedScreen)};save()`);await a.reload();await a.waitForSelector('#unlock');await a.type('#pass','proef-wachtzin-123');await a.click('#unlock button');await a.waitForSelector('#camera');assert.equal(await run(a,'st.s'),'scan');assert.equal(await a.$eval('#camera',e=>!!e.srcObject),false);assert(await a.$('[data-a=openMessage]'));await run(a,`st.cur=${JSON.stringify(gid)}`)}
+   await screen(a,'book');assert.equal(await a.$eval('#bookMore',e=>e.open),false);assert.equal(await a.$eval('#memo',e=>e.required),true);assert.equal(await a.$eval('#bookKind',e=>e.type),'hidden');
+   await value(a,'amount','30');await a.click('#book button');assert.equal(await run(a,'st.s'),'book');await value(a,'memo','Samen eten');await a.click('#book button');await a.waitForFunction(()=>document.body.dataset.screen==='showQRs');
+   const expense=await run(a,'qrURL');for(const p of [b,c]){await screen(p,'scan');await scan(p,expense)}
+   const expected=[idB,idC].sort().map(from=>({from,to:idA,amount:1000,unit:'EUR'}));
+   assert.deepEqual((await run(a,'paymentPlan(kringGegevens.get(st.cur).boek)')).sort((x,y)=>x.from.localeCompare(y.from)),expected.sort((x,y)=>x.from.localeCompare(y.from)));
+   await screen(a,'ledger');assert.equal(await a.$$eval('.payment',es=>es.length),2);assert.equal(await a.$eval('#spending',e=>e.open),false);assert((await a.$eval('#spending summary',e=>e.textContent)).includes('30'));
+   assert.equal(await run(a,'expenseTotals(kringGegevens.get(st.cur).boek,true)'),lang==='nl'?'geld: € 30,00':'money: €30.00');assert.equal(await run(a,"expenseTotals([{type:'expense',unit:'constructor',category:'other',total:100,direction:1}])"),'1 constructor');
+   for(let i=0;i<2;i++){
+    await screen(a,'ledger');await a.click('[data-a=settlePayment]');await a.waitForFunction(()=>document.body.dataset.screen==='showQRs');const paid=await run(a,'qrURL');assert.equal(await run(a,'kringGegevens.get(st.cur).boek.at(-1).type'),'debt');
+    for(const p of [b,c]){await screen(p,'scan');await scan(p,paid)}
+    for(const p of pages)assert.equal((await run(p,'paymentPlan(kringGegevens.get(st.cur).boek)')).length,1-i);
+   }
+   await screen(b,'ledger');assert((await b.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'Iedereen staat quitte.':'Everyone is square.'));
+   // Four crossing expenses: resulting transfers cancel every integer balance.
+   for(const [p,amount] of [[a,'12'],[b,'9'],[c,'6'],[a,'3']]){const url=await submit(p,'expense',amount);for(const q of pages.filter(q=>q!==p)){await screen(q,'scan');await scan(q,url)}}
+   const balanced=await run(a,`(()=>{const entries=kringGegevens.get(st.cur).boek,balances=bookBalances(entries),plan=paymentPlan(entries);for(const p of plan){balances[p.unit][p.from]+=p.amount;balances[p.unit][p.to]-=p.amount}return {zero:Object.values(balances).every(u=>Object.values(u).every(n=>n===0)),count:plan.length}})()`);assert.equal(balanced.zero,true);assert.equal(balanced.count,2);
+   await screen(a,'book');await a.click('#bookMore summary');await a.click('#isDeposit');await value(a,'amount','5');await value(a,'memo','Borgproef');await a.click('#book button');await a.waitForFunction(()=>document.body.dataset.screen==='showQRs');assert.equal(await run(a,'kringGegevens.get(st.cur).boek.at(-1).type'),'deposit');
+   const depositQR=await run(a,'qrURL');await screen(b,'scan');await scan(b,depositQR);await screen(b,'book');const beforeWarning=await run(b,'kringGegevens.get(st.cur).boek.length');await value(b,'amount','60');await value(b,'memo','Borggrens');await b.click('#book button');await b.waitForSelector('dialog');assert((await b.$eval('dialog',e=>e.textContent)).includes(lang==='nl'?'boven zijn borg':'over their deposit'));await b.click('dialog button[value=no]');await b.waitForFunction(()=>!document.querySelector('#book button').disabled);assert.equal(await run(b,'kringGegevens.get(st.cur).boek.length'),beforeWarning);
+
+   await screen(a,'book');await a.click('#bookMore summary');await value(a,'unit','liter water');await a.select('#category','water');await run(a,`document.querySelectorAll('[name=shared]').forEach(e=>e.checked=e.value!==${JSON.stringify(idC)})`);await value(a,'amount','4');await value(a,'memo','Waterproef');await a.click('#book button');await a.waitForFunction(()=>document.body.dataset.screen==='showQRs');assert.equal(await run(a,'kringGegevens.get(st.cur).boek.at(-1).parts.length'),2);assert((await run(a,'paymentPlan(kringGegevens.get(st.cur).boek)')).some(p=>p.unit==='liter water'));
+   await screen(a,'book');await value(a,'amount','1');await value(a,'memo','Oude uitgave');await value(a,'bookDate','2020-01-01');await a.click('#book button');await a.waitForFunction(()=>document.body.dataset.screen==='showQRs');await screen(a,'ledger');await a.click('#spending > summary');assert.equal(await a.$eval('.book-entry strong',e=>e.textContent),'Waterproef');await a.click('#categories > summary');assert((await a.$eval('#categories',e=>e.textContent)).includes(lang==='nl'?'water':'water'));
+   for(const name of ['ledger','book','home']){await screen(a,name);assert(!/kerfstok|huishoudboekje|household book|tally/i.test(await a.$eval('#app',e=>e.textContent)));assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)}
+   for(const [i,p] of pages.entries())await run(p,`saveBookGroup(st.cur,${JSON.stringify(originals[i])})`);
+  }
   if(mode==='all'||mode==='messages'){
    // 8-10. All three kinds, sender, local code-red meaning, fixed opaque export, foreign group.
    for(const p of pages)await run(p,"saveBookGroup(st.cur,{...kringGegevens.get(st.cur),codeRedText:'Kom naar de afgesproken plek'})");
@@ -147,10 +177,10 @@ async function suite(mode='all'){
   assert.deepEqual(await run(b,'bookBalances(kringGegevens.get(st.cur).boek)'),{EUR:{[idB]:-1000,[idA]:1000}});
   assert.equal(await run(b,`checkOverDeposit(kringGegevens.get(st.cur).boek,1600,${JSON.stringify(idA)},'EUR')`),-100,'Real excess repayment still warns');
   assert.equal(await run(b,`checkOverDeposit(kringGegevens.get(st.cur).boek,100,${JSON.stringify(idB)},'EUR')`),-600,'Real debtor excess still warns');
-  await b.select('#bookKind','settled');await value(b,'amount','10');await b.select('#from',idB);await b.select('#to',idA);await run(b,"bookSubmit('settled')");assert.equal(await b.evaluate(()=>window.confirmationsAsked),0);assert.equal(await run(b,'st.s'),'showQRs');
+  await run(b,"$('bookKind').value='settled';updateBookKind()");await value(b,'amount','10');await b.select('#from',idB);await b.select('#to',idA);await run(b,"bookSubmit('settled')");assert.equal(await b.evaluate(()=>window.confirmationsAsked),0);assert.equal(await run(b,'st.s'),'showQRs');
   assert.deepEqual(await run(b,'bookBalances(kringGegevens.get(st.cur).boek)'),{EUR:{[idB]:0,[idA]:0}});
   // Payer sharing an expense builds credit, even when their own share exceeds deposit.
-  await screen(b,'book');await value(b,'amount','30');await b.select('#payer',idB);await run(b,`document.querySelectorAll('[name=shared]').forEach(e=>e.checked=e.value===st.memberId)`);await run(b,"bookSubmit('expense')");assert.equal(await b.evaluate(()=>window.confirmationsAsked),0);assert.equal(await run(b,'st.s'),'showQRs');
+  await screen(b,'book');await value(b,'amount','30');await value(b,'payer',idB);await run(b,`document.querySelectorAll('[name=shared]').forEach(e=>e.checked=e.value===st.memberId)`);await run(b,"bookSubmit('expense')");assert.equal(await b.evaluate(()=>window.confirmationsAsked),0);assert.equal(await run(b,'st.s'),'showQRs');
   await run(b,'askConfirm=window.oldConfirm;saveBookGroup(st.cur,window.beforeSettlement)');
   // Same camera code within a second causes one action/toast, also across an in-flight decode.
   await run(b,`(async()=>{const old=processCode;let calls=0;processCode=async()=>{calls++;await Promise.resolve()};cameraScan={value:null,at:0};await Promise.all([scanCameraCode('proef-code'),scanCameraCode('proef-code')]);window.scanCalls=calls;processCode=old})()`);assert.equal(await b.evaluate(()=>window.scanCalls),1);
@@ -174,6 +204,8 @@ async function suite(mode='all'){
    await run(b,'A.departureBook()');assert.equal(await b.$eval('#bookKind',e=>e.value),'settled');assert.equal(await b.$eval('#from',e=>e.value),leaving);await run(b,'A.resumeDeparture()');
    const count=await run(b,'kringGegevens.get(st.cur).boek.length');await run(b,"window.removing=A.finishDeparture();void 0");await b.waitForSelector('dialog');await b.click('dialog button[value=yes]');await run(b,'window.removing');
    assert.notEqual(await run(b,'st.k[st.cur].kring.sleutel'),oldKey);assert.equal(await run(b,'kringGegevens.get(st.cur).boek.length'),count);await screen(b,'ledger');assert((await b.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'vertrokken':'departed'));assert((await b.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'tekort € 5,00':'shortfall €5.00'));
+   // A historical debtor can still be settled through Kas without changing record format.
+   const beforeFormerPayment=await run(b,'kringGegevens.get(st.cur)');await run(b,'A.settlePayment(0)');assert.equal(await run(b,'st.s'),'showQRs');assert.equal(await run(b,'decodeBookQR(qrURL).then(r=>r.type)'),'debt');assert.equal((await run(b,'paymentPlan(kringGegevens.get(st.cur).boek)')).length,0);await run(b,`saveBookGroup(st.cur,${JSON.stringify(beforeFormerPayment)})`);
    assert.deepEqual(await run(b,'kringGegevens.get(st.cur).departed'),[leaving]);assert.deepEqual(await run(b,`(async()=>{await A.invite();const p=decode(qrURL.split('=')[1],'i');return (await kringLees({sleutel:p.k.s,iv:p.k.i,data:p.k.d})).departed})()`),[leaving]);
    // An invitation intentionally omits bookings. Preserve the departure marker until later sync supplies the debt.
    const departureInvite=await run(b,'qrURL');await run(c,`delete st.k[${JSON.stringify(gid)}];st.kies=st.kies.filter(id=>id!==${JSON.stringify(gid)});kringGegevens.delete(${JSON.stringify(gid)});st.cur=null`);await scan(c,departureInvite);await run(c,'dismissParty()');assert.deepEqual(await run(c,'kringGegevens.get(st.cur).departed'),[leaving]);assert.equal(await run(c,'kringGegevens.get(st.cur).boek.length'),0);
@@ -194,16 +226,16 @@ async function suite(mode='all'){
   for(const context of contexts)await context.close();
  }
  // Offline release contract: all assets exist, installation is local, update stays explicit.
- const sw=fs.readFileSync('sw.js','utf8');assert(sw.includes("VERSION = '35'"));assert(source.includes('const VERSION=35;'));assert(sw.includes("event.data?.type === 'ACTIVATE_UPDATE'"));assert(sw.includes('cache.match'));
+ const sw=fs.readFileSync('sw.js','utf8');assert(sw.includes("VERSION = '36'"));assert(source.includes('const VERSION=36;'));assert(sw.includes("event.data?.type === 'ACTIVATE_UPDATE'"));assert(sw.includes('cache.match'));
  const assets=sw.match(/const ASSETS = \[([\s\S]*?)\];/)[1].match(/'([^']+)'/g).map(s=>s.slice(1,-1));for(const asset of assets)assert(fs.existsSync(asset));
  if(mode==='all'||mode==='lifecycle')await offlineTest(browser);
  }finally{await browser.close()}
 }
 async function offlineTest(browser){
- const http=require('node:http'),path=require('node:path');let revision=34;
- const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const name=pathname==='/'?'index.html':pathname.slice(1);if(name.includes('..')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);res.end();return}res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',name.endsWith('.html')?'text/html':name.endsWith('.js')?'application/javascript':name.endsWith('.json')?'application/json':name.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(name==='sw.js'?fs.readFileSync(name,'utf8').replace("VERSION = '35'",`VERSION = '${revision}'`):fs.readFileSync(name))});
+ const http=require('node:http'),path=require('node:path');let revision=35;
+ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const name=pathname==='/'?'index.html':pathname.slice(1);if(name.includes('..')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);res.end();return}res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',name.endsWith('.html')?'text/html':name.endsWith('.js')?'application/javascript':name.endsWith('.json')?'application/json':name.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(name==='sw.js'?fs.readFileSync(name,'utf8').replace("VERSION = '36'",`VERSION = '${revision}'`):fs.readFileSync(name))});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const context=await browser.createBrowserContext(),p=await context.newPage();
- try{await p.goto(`http://127.0.0.1:${server.address().port}/`);await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);revision=35;await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});await p.waitForSelector('#update:not([hidden])');assert.equal(await p.evaluate(()=>document.querySelector('#update-button').disabled),false);await p.click('#update-button');await p.waitForFunction(async()=>!(await caches.keys()).includes('tafel-offline-34'));await p.setOfflineMode(true);await p.reload();await p.waitForSelector('#camera');assert.equal(await p.evaluate(()=>document.body.dataset.screen),'scan');console.log('PASS offline installation, explicit update and offline reload');
+ try{await p.goto(`http://127.0.0.1:${server.address().port}/`);await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);revision=36;await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});await p.waitForSelector('#update:not([hidden])');assert.equal(await p.evaluate(()=>document.querySelector('#update-button').disabled),false);await p.click('#update-button');await p.waitForFunction(async()=>!(await caches.keys()).includes('tafel-offline-35'));await p.setOfflineMode(true);await p.reload();await p.waitForSelector('#camera');assert.equal(await p.evaluate(()=>document.body.dataset.screen),'scan');console.log('PASS offline installation, explicit update and offline reload');
  }finally{await context.close();await new Promise(resolve=>server.close(resolve))}
 }
 module.exports=suite;

@@ -112,3 +112,4 @@ Wacht op de eigenaar:
 | Slank herstel 2 v33 | samengevoegd | main | P-256 decompressie, borgcontrole gefixed. Goedgekeurd door agy. |
 | Slank 2 v34 | samengevoegd | main | Besluit 29: afspeelbescherming, vertrek, bijwerken om beurten, code rood. |
 | Camera niet automatisch v35 | klaar | main | Camera start pas na tik, niet automatisch. Test erbij. |
+| Kas v36 | gebouwd en lokaal getest | codex/kas | Kas, kort uitgavenformulier, Meer, scannerstart en Open bericht; alle 15 testingangspunten groen; verslagen/kas.md; niet gepusht |

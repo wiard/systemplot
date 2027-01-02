@@ -1,4 +1,4 @@
-# Regressies voor Systemplot 34
+# Regressies voor Systemplot 36
 
 De actuele scenario’s staan in `systemplot-slank.cjs`. De veertien bestaande `.cjs`-namen blijven uitvoerbare ingangspunten en roepen het passende deel van dezelfde suite aan. Assertions voor vervallen terugcodes, losse sleutelscans, aparte afspraakbriefjes en geplakte boekingen zijn vervangen door assertions voor de nieuwe routes.
 
@@ -28,4 +28,6 @@ Optioneel bewaart `SYSTEMPLOT_SCREENSHOTS=/tmp/systemplot-review` schermafbeeldi
 
 De automatische tests vervangen geen controle van cameratoestemming, klembordtoestemming en delen op fysieke iOS-/Android-toestellen.
 
-Slank 2 voegt de tien scenario’s uit `opdrachten/slank-2-open-vragen.md` toe: berichtleeftijd, stille dubbele boekingen, afspraakvolgnummers, vertrek vóór sleutelwisseling, tweerichtingsbijwerken en versiegebonden code-roodinstellingen. De bijwerkreeks bevat nu ook een instellingsrecord wanneer er geen boekingen zijn. De offlineproef controleert update 33→34.
+Slank 2 voegt de tien scenario’s uit `opdrachten/slank-2-open-vragen.md` toe: berichtleeftijd, stille dubbele boekingen, afspraakvolgnummers, vertrek vóór sleutelwisseling, tweerichtingsbijwerken en versiegebonden code-roodinstellingen. De bijwerkreeks bevat nu ook een instellingsrecord wanneer er geen boekingen zijn. De offlineproef controleert update 35→36.
+
+Kas v36 test betaalvoorstellen per eenheid, Geregeld via echte boeking-QR’s, een kort verplicht uitgavenformulier, Meer met deelnemers/eenheid/categorie/borg, uitgaventotalen, borgwaarschuwing vóór opslaan en ontgrendelen van bewaard home/group naar scanner. De bestaande regressies voor handtekeningen, QR-structuur, oude boekingen en vertrek blijven actief.
