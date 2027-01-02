@@ -309,7 +309,7 @@ const wisReserve=()=>{if(bk)URL.revokeObjectURL(bk);bk=''};
 const save=()=>store.set(st);
 let messageEpoch=0;
 const clearMessage=()=>{messageEpoch++;for(const id of ['messageBox','messageOutput','messageBody','messageHeading','messageAge']){const el=$(id);if(el){if('value' in el)el.value='';el.textContent=''}}};
-const ga=s=>{if(s==='start')s='scan';clearMessage();if($('pasteBox'))$('pasteBox').value='';stopCamera();if(s!=='invited'&&pendingAdmission)resetAdmission();if(!(pendingList.length&&s==='invite'))clearQR();wisReserve();st.s=s;draw();scrollTo(0,0);if(s==='scan')startCamera()};
+const ga=s=>{if(s==='start')s='scan';clearMessage();if($('pasteBox'))$('pasteBox').value='';stopCamera();if(s!=='invited'&&pendingAdmission)resetAdmission();if(!(pendingList.length&&s==='invite'))clearQR();if(!['departure','book','showQRs'].includes(s))departing=null;wisReserve();st.s=s;draw();scrollTo(0,0);if(s==='scan')startCamera()};
 const leesToestand=async x=>{
 if(x?.versie!==5||typeof x.alias!=='string'||!x.alias.trim()||x.alias.length>100||typeof x.sym!=='string'||x.sym.length>32||!x.key||typeof x.vp!=='string'||!x.k||Array.isArray(x.k)||typeof x.k!=='object')throw Error('state');
 await crypto.subtle.importKey('jwk',x.key,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
@@ -571,7 +571,7 @@ if(local){
 g.departed=[...new Set([...readDeparted(local.departed),...readDeparted(g.departed)])];
 g.boek=await mergeBook(local.boek||[],g.boek||[]);g.boekSleutels={...local.boekSleutels,...g.boekSleutels};
 const a=local.afspraak,b=g.afspraak;
-if(b.versie<=a.versie){g.afspraak=a;same=true}else g.afspraak=b;
+if(b.versie<=a.versie){g.afspraak=a;if(b.versie<a.versie&&(a.plek||a.datum||a.tijd))same=true}else g.afspraak=b;
 if(readSeq({seq:g.codeRedSeq})<=readSeq({seq:local.codeRedSeq})){g.codeRedSeq=local.codeRedSeq;g.codeRedText=local.codeRedText}
 }
 g.boekSleutels={...g.boekSleutels,[st.memberId]:publicKey(st.key)};
