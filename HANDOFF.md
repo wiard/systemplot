@@ -269,3 +269,12 @@ Gebouwd op `codex/systemplot-slank`; appcommit `30671ac`. Scanner als ingang, é
 Alle 15 `.cjs`-ingangspunten zijn geslaagd: 60 taal-/schermmaatcombinaties (NL/EN, 390×844 en 1280×900) en vijf offlinecontroles. De volledige suite is na de laatste correctie aan de sleutelbinding opnieuw groen. Geen app-JavaScript-fouten of horizontale overflow in de geteste schermen.
 
 Restpunten: verversen kan offline geen nieuwe leden ophalen; bijwerken herhaalt alle regels omdat een ontvangstinventaris ontbreekt; uitzonderlijk grote regels passen niet in één QR onder 600 tekens. Ze blijven leesbaar, maar uitvoer via de compacte QR-route wordt met uitleg geweigerd. Geen afkappen of stil gegevensverlies. Fysieke telefoons en onafhankelijke review staan open. Zie `verslagen/systemplot-slank.md` en `testen/README.md`. Niet gepusht of samengevoegd.
+
+
+## Slank herstel — versie 32
+
+Uitgevoerd op `codex/systemplot-slank`, naar `opdrachten/slank-herstel.md`. Nieuwe boekingen gebruiken korte lidnummers en maximaal 40 tekens notitie. De 33-byte gecomprimeerde publieke sleutel, handtekening en reeksinformatie zitten binnen AES-GCM; buiten blijven uitsluitend versie, groeps-id en IV. Grote oude regels gaan als wisselende reeks. `importBook` wijzigt geen leden, Verrekend wisselt de richting vóór borgcontrole en camerascans hebben een debounce van één seconde.
+
+Alle 15 `.cjs`-ingangspunten slagen: 60 taal-/schermmaatcombinaties en vijf offlinecontroles; de zes herstelregressies zijn groen. `node --check` en `git diff --check` slagen. Verslag: `verslagen/slank-herstel.md`.
+
+Agy-goedkeuring staat open: de headless review kon geen leescommando toestaan. De automatische goedkeuringscontrole blokkeerde zowel alle toolrechten uitschakelen als het delen van de volledige broncode met de externe agy-dienst zonder expliciete toestemming. Nog geen onafhankelijke goedkeuring. Niet gepusht of samengevoegd.
