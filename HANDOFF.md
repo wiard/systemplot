@@ -1,6 +1,19 @@
 # Overdracht (HANDOFF)
 
-Stand: 1 januari 2027. Dit bestand wordt na elke taak bijgewerkt.
+Stand: 2 januari 2027. Dit bestand wordt na elke taak bijgewerkt.
+
+## Versie 33 — Systemplot slank (samengevoegd)
+
+Besluit 27 en 28 vastgelegd in BESLUITEN.md. Scanner als startscherm, boekingen via compacte QR, geheim bericht met bericht/afspraak/code rood.
+
+Samengevoegd op main na drie rondes:
+1. `versie 31`: hoofdstructuur gebouwd, afgekeurd door agy (QR-grootte, publieke sleutel leesbaar, drie bugs)
+2. `versie 32`: QR-grootte opgelost (korte lidnummers, max 40 tekens notitie, reeks bij >600), publieke sleutel binnen AES-GCM, bugs gefixed. Afgekeurd door agy (Safari/WebKit ondersteunt geen 33-byte sleutels, borgwaarschuwing voor schuldeiser)
+3. `versie 33`: P-256 decompressie naar 65 bytes, borgcontrole vanuit getekend saldo. Goedgekeurd door agy.
+
+Alle tests groen. Niet gepusht.
+
+---
 
 ## Versie 30 — borg in de kerfstok
 
