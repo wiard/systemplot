@@ -98,7 +98,7 @@ to{transform:scaleX(1)}
 select{width:100%;padding:12px;border:2px solid var(--ink);border-radius:12px;font:inherit;background:var(--paper);color:var(--ink)}.book-entry,body[data-screen=ledger] p,body[data-screen=book] p{overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:8px}nav button{flex:1;width:auto;padding:10px 8px;font-size:14px;margin:6px 0}fieldset{border:2px dashed var(--grape);border-radius:16px;margin:16px 0}fieldset input{width:auto}textarea{font:inherit;width:100%;max-width:100%;min-height:5em;padding:14px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink)}
 details{margin:16px 0}summary{cursor:pointer;padding:12px 0;font-weight:700}summary:focus-visible{outline:3px solid var(--grape);outline-offset:3px}
 </style></head><body><aside id="update" hidden role="status"><span id="update-text"></span><button id="update-button"></button></aside><main id="app"></main><div id="toast" role="status"></div><script src="lib/qrcode.js"></script><script src="lib/jsQR.js"></script><script>{
-const VERSION=36;
+const VERSION=37;
 const L={
   "nl": {
 "removeQuestion":"{naam} uit de groep halen?\n\nEr komt een nieuwe sleutel. Iedereen die blijft, moet jouw code opnieuw scannen. {naam} houdt wat al op zijn telefoon staat, maar krijgt niets nieuws meer.","rescanNotice":"Laat iedereen die blijft dit scannen.","renewKey":"{naam} heeft de sleutel van {groep} vernieuwd. Overnemen?","stillIn":"Wie hoort er nog bij?","oldKey":"Deze code heeft een oude sleutel. Laat {naam} jouw code scannen als die er nog bij hoort.","twoKeys":"Deze groep heeft twee sleutels. Die van {naam} overnemen?","restoreWarning":"Een oude reservekopie zet ook de oude sleutels terug. Scan daarna de nieuwste code van een groepslid.",
@@ -623,7 +623,7 @@ dialog.addEventListener('cancel',e=>e.preventDefault());dialog.addEventListener(
 let departing=null;
 A.removeMember=lidId=>{const lid=st.k[st.cur]?.leden.find(m=>m.id===lidId);if(!lid||lidId===st.memberId)return;departing={gid:st.cur,id:lidId};ga('departure')};
 S.departure=()=>{const entries=kringGegevens.get(st.cur).boek||[],id=departing?.id;return `${top('group')}<h1>${t('finalSettlement')}</h1><p>${esc(memberName(id))}</p>${memberStatusHtml(entries,id)}<p>${settlementHtml(entries,id)}</p>${button('settled','departureBook')}${button('depositSettled','departureDeposit')}${button('continueDeparture','finishDeparture','','pri')}`};
-A.departureBook=()=>{if(departing?.gid!==st.cur)return;ga('book');$('bookKind').value='settled';$('bookKind').dispatchEvent(new Event('change',{bubbles:true}));$('from').value=departing.id};
+A.departureBook=()=>{if(departing?.gid!==st.cur)return;ga('book');$('bookKind').value='settled';$('bookKind').dispatchEvent(new Event('change',{bubbles:true}));$('from').value=departing.id;$('memo').value=t('finalSettlement')+' '+memberName(departing.id)};
 A.departureDeposit=()=>{if(departing?.gid!==st.cur)return;ga('book');$('bookKind').value='depositSettled';$('bookKind').dispatchEvent(new Event('change',{bubbles:true}));$('depositMember').value=departing.id;$('memo').value=t('depositSettled')};
 A.resumeDeparture=()=>{if(departing?.gid===st.cur)ga('departure')};
 A.finishDeparture=async()=>{const lidId=departing?.id;if(departing?.gid!==st.cur)return;
@@ -815,7 +815,7 @@ A.showTable=async gid=>{st.cur=gid;const generation=opslagGeneratie,urls=await s
 A.showCurrent=()=>A.showTable(st.cur);
 A.shareBook=async id=>{const r=kringGegevens.get(st.cur).boek.find(r=>r.id===id);if(r)await showBookURLs(await bookQRs(r))};
 // Prevent overlapping book mutations from repeated taps.
-for(const name of ['reverseBook','shareBook','showTable']){const action=A[name];A[name]=async(...args)=>{busy=true;try{return await action(...args)}finally{busy=false}}}
+for(const name of ['reverseBook','shareBook','showTable','settlePayment']){const action=A[name];A[name]=async(...args)=>{if(busy)return;busy=true;try{return await action(...args)}finally{busy=false}}}
 
 const receiveHash=(hash=location.hash)=>{if(!hash)return;history.replaceState(null,'',location.pathname+location.search);if(!st.key){if(localStorage.getItem(KEY))queuedHash=hash;else{queuedHash='';if(hash.startsWith('#i='))return processCode('https://systemplot.com/'+hash);ga('start')}return}processCode('https://systemplot.com/'+hash)};
 window.addEventListener('hashchange',()=>receiveHash());

@@ -124,7 +124,12 @@ async function suite(mode='all'){
    await screen(a,'ledger');assert.equal(await a.$$eval('.payment',es=>es.length),2);assert.equal(await a.$eval('#spending',e=>e.open),false);assert((await a.$eval('#spending summary',e=>e.textContent)).includes('30'));
    assert.equal(await run(a,'expenseTotals(kringGegevens.get(st.cur).boek,true)'),lang==='nl'?'geld: € 30,00':'money: €30.00');assert.equal(await run(a,"expenseTotals([{type:'expense',unit:'constructor',category:'other',total:100,direction:1}])"),'1 constructor');
    for(let i=0;i<2;i++){
-    await screen(a,'ledger');await a.click('[data-a=settlePayment]');await a.waitForFunction(()=>document.body.dataset.screen==='showQRs');const paid=await run(a,'qrURL');assert.equal(await run(a,'kringGegevens.get(st.cur).boek.at(-1).type'),'debt');
+    await screen(a,'ledger');
+    const countBefore=await run(a,'kringGegevens.get(st.cur).boek.length');
+    assert.deepEqual(await run(a,`(()=>{window.paymentPending=A.settlePayment(0);const active=busy;window.duplicatePayment=A.settlePayment(0);return {active,stillActive:busy}})()`),{active:true,stillActive:true});
+    await run(a,'Promise.all([window.paymentPending,window.duplicatePayment])');
+    assert.equal(await run(a,'busy'),false);assert.equal(await run(a,'kringGegevens.get(st.cur).boek.length'),countBefore+1,'Repeated settlement creates exactly one booking');
+    await a.waitForFunction(()=>document.body.dataset.screen==='showQRs');const paid=await run(a,'qrURL');assert.equal(await run(a,'kringGegevens.get(st.cur).boek.at(-1).type'),'debt');
     for(const p of [b,c]){await screen(p,'scan');await scan(p,paid)}
     for(const p of pages)assert.equal((await run(p,'paymentPlan(kringGegevens.get(st.cur).boek)')).length,1-i);
    }
@@ -201,7 +206,7 @@ async function suite(mode='all'){
    await run(b,'A.resumeDeparture()');await run(b,'A.departureBook()');await value(b,'amount','3');await run(b,"bookSubmit('settled')");assert.equal(await run(b,'st.s'),'showQRs');assert.equal(await run(b,`bookBalances(kringGegevens.get(st.cur).boek).EUR[${JSON.stringify(leaving)}]`),0);assert.equal(await run(b,'st.k[st.cur].kring.sleutel'),oldKey);
    await run(b,`(async()=>{const r={...bookBody(window.departureDebt),id:b64url(crypto.getRandomValues(new Uint8Array(16))),total:1000,parts:[{id:${JSON.stringify(leaving)},amount:1000}]};r.sig=await bookSign(bookBody(r));r.confirmations={};await saveBookGroup(st.cur,{...kringGegevens.get(st.cur),boek:[window.departureDeposit,r]});A.resumeDeparture()})()`);
    assert.equal(await run(b,`settlementHtml(kringGegevens.get(st.cur).boek,${JSON.stringify(leaving)})`),lang==='nl'?'tekort € 5,00':'shortfall €5.00');
-   await run(b,'A.departureBook()');assert.equal(await b.$eval('#bookKind',e=>e.value),'settled');assert.equal(await b.$eval('#from',e=>e.value),leaving);await run(b,'A.resumeDeparture()');
+   await run(b,'A.departureBook()');assert.equal(await b.$eval('#memo',e=>e.value),(lang==='nl'?'Eindafrekening ':'Final settlement ')+await run(b,`memberName(${JSON.stringify(leaving)})`));assert.equal(await b.$eval('#bookKind',e=>e.value),'settled');assert.equal(await b.$eval('#from',e=>e.value),leaving);await run(b,'A.resumeDeparture()');
    const count=await run(b,'kringGegevens.get(st.cur).boek.length');await run(b,"window.removing=A.finishDeparture();void 0");await b.waitForSelector('dialog');await b.click('dialog button[value=yes]');await run(b,'window.removing');
    assert.notEqual(await run(b,'st.k[st.cur].kring.sleutel'),oldKey);assert.equal(await run(b,'kringGegevens.get(st.cur).boek.length'),count);await screen(b,'ledger');assert((await b.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'vertrokken':'departed'));assert((await b.$eval('#app',e=>e.textContent)).includes(lang==='nl'?'tekort € 5,00':'shortfall €5.00'));
    // A historical debtor can still be settled through Kas without changing record format.
@@ -226,16 +231,16 @@ async function suite(mode='all'){
   for(const context of contexts)await context.close();
  }
  // Offline release contract: all assets exist, installation is local, update stays explicit.
- const sw=fs.readFileSync('sw.js','utf8');assert(sw.includes("VERSION = '36'"));assert(source.includes('const VERSION=36;'));assert(sw.includes("event.data?.type === 'ACTIVATE_UPDATE'"));assert(sw.includes('cache.match'));
+ const sw=fs.readFileSync('sw.js','utf8');assert(sw.includes("VERSION = '37'"));assert(source.includes('const VERSION=37;'));assert(sw.includes("event.data?.type === 'ACTIVATE_UPDATE'"));assert(sw.includes('cache.match'));
  const assets=sw.match(/const ASSETS = \[([\s\S]*?)\];/)[1].match(/'([^']+)'/g).map(s=>s.slice(1,-1));for(const asset of assets)assert(fs.existsSync(asset));
  if(mode==='all'||mode==='lifecycle')await offlineTest(browser);
  }finally{await browser.close()}
 }
 async function offlineTest(browser){
- const http=require('node:http'),path=require('node:path');let revision=35;
- const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const name=pathname==='/'?'index.html':pathname.slice(1);if(name.includes('..')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);res.end();return}res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',name.endsWith('.html')?'text/html':name.endsWith('.js')?'application/javascript':name.endsWith('.json')?'application/json':name.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(name==='sw.js'?fs.readFileSync(name,'utf8').replace("VERSION = '36'",`VERSION = '${revision}'`):fs.readFileSync(name))});
+ const http=require('node:http'),path=require('node:path');let revision=36;
+ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const name=pathname==='/'?'index.html':pathname.slice(1);if(name.includes('..')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);res.end();return}res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',name.endsWith('.html')?'text/html':name.endsWith('.js')?'application/javascript':name.endsWith('.json')?'application/json':name.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(name==='sw.js'?fs.readFileSync(name,'utf8').replace("VERSION = '37'",`VERSION = '${revision}'`):fs.readFileSync(name))});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const context=await browser.createBrowserContext(),p=await context.newPage();
- try{await p.goto(`http://127.0.0.1:${server.address().port}/`);await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);revision=36;await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});await p.waitForSelector('#update:not([hidden])');assert.equal(await p.evaluate(()=>document.querySelector('#update-button').disabled),false);await p.click('#update-button');await p.waitForFunction(async()=>!(await caches.keys()).includes('tafel-offline-35'));await p.setOfflineMode(true);await p.reload();await p.waitForSelector('#camera');assert.equal(await p.evaluate(()=>document.body.dataset.screen),'scan');console.log('PASS offline installation, explicit update and offline reload');
+ try{await p.goto(`http://127.0.0.1:${server.address().port}/`);await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);revision=37;await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});await p.waitForSelector('#update:not([hidden])');assert.equal(await p.evaluate(()=>document.querySelector('#update-button').disabled),false);await p.click('#update-button');await p.waitForFunction(async()=>!(await caches.keys()).includes('tafel-offline-36'));await p.setOfflineMode(true);await p.reload();await p.waitForSelector('#camera');assert.equal(await p.evaluate(()=>document.body.dataset.screen),'scan');console.log('PASS offline installation, explicit update and offline reload');
  }finally{await context.close();await new Promise(resolve=>server.close(resolve))}
 }
 module.exports=suite;
