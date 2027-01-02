@@ -1,6 +1,6 @@
 # Besluiten van de eigenaar
 
-Stand: 1 januari 2027. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
+Stand: 2 januari 2027. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
 
 ## Genomen
 
@@ -35,6 +35,8 @@ Stand: 1 januari 2027. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
     2. *Vertrek.* Verwijderen van een lid begint met een eindafrekening. De groep boekt zelf; de app dwingt niets af. Een open tekort blijft zichtbaar in de kerfstok.
     3. *Bijwerken.* Om beurten; de app stelt de tweede beurt zelf voor.
     4. *Code rood.* De betekenis is een groepsinstelling met volgnummer, mee in uitnodiging en bijwerkcode. Wijzigen alleen aan tafel.
+30. **Kas** (2 januari 2027). Kerfstok en huishoudboekje worden in de interface één scherm: "Kas" / "Money". Bovenaan wie betaalt wie (het kleinste aantal betalingen), één knop "Ik betaalde iets", onderaan ingeklapt wat de groep uitgaf. De woorden kerfstok en huishoudboekje verdwijnen uit wat de gebruiker ziet.
+31. **Geheim bericht: voor wie?** (2 januari 2027). Een geheim bericht heeft zes mogelijke ontvangers, in twee kleuren. Besloten (blauw): één persoon, één tafel, meer tafels (met "Al mijn tafels"). Open (oranje): met een woord, openbaar. Bij versturen de vraag "Voor wie?", bij openen altijd een label. Van buiten ziet elke envelop er hetzelfde uit. De envelop van besluit 20 krijgt een paar vaste maten in plaats van één.
 
 ### Gewijzigde besluiten
 
