@@ -322,6 +322,17 @@ De volledige `systemplot-slank.cjs`-suite is na reviewcorrecties groen: NL/EN op
 
 De automatische goedkeuringscontrole blokkeerde de externe agy-review wegens mogelijke overdracht van lokale broncode. De afzonderlijke interne dirigent-beoordelaar heeft de functionele diff na herstel goedgekeurd; diens verslag staat in `verslagen/slank-2-review.md`. Native Safari en fysieke telefoons blijven buiten deze ronde. Niet gepusht of samengevoegd.
 
+## Versie 37 — busy-wrapper en vertreknotitie (samengevoegd)
+
+Twee kleine verbeteringen uit de review van versie 36:
+
+1. `A.settlePayment` zit nu in de `busy`-wrapper zodat dubbel tikken maar één boeking geeft
+2. `A.departureBook` vult de notitie vooraf in met "Eindafrekening {codenaam}" / "Final settlement {codename}"
+
+Nieuwe tests controleren de busy-status en memo-inhoud. Alle 15 testingangspunten groen. agy akkoord. Samengevoegd op main en gepusht.
+
+---
+
 ## Versie 36 — Kas (samengevoegd)
 
 Besluit 30 vastgelegd in BESLUITEN.md. Kerfstok en huishoudboekje worden één scherm: Kas / Money.

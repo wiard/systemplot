@@ -113,3 +113,4 @@ Wacht op de eigenaar:
 | Slank 2 v34 | samengevoegd | main | Besluit 29: afspeelbescherming, vertrek, bijwerken om beurten, code rood. |
 | Camera niet automatisch v35 | klaar | main | Camera start pas na tik, niet automatisch. Test erbij. |
 | Kas v36 | samengevoegd | main | Kas, kort uitgavenformulier, Meer, scannerstart en Open bericht; alle 15 testingangspunten groen; verslagen/kas.md |
+| Fixes v37 | samengevoegd | main | busy-wrapper, vertreknotitie; verslagen/v37-fixes.md |
