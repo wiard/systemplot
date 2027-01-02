@@ -28,6 +28,14 @@ Stand: 1 januari 2027. Nummers volgen hoofdstuk 7 van OVERDRACHT.md.
 24. **Alleen leden ondertekenen kerfstokhandelingen** (1 januari 2027). Een handeling is geldig als de handtekening klopt tegen de ondertekeningssleutel van een lid uit de bekende ledenlijst. Sleutelwisseling gebeurt eenmalig bij toetreden, wederzijds via QR. De sleutels staan in de versleutelde opslag en blijven bewaard. Sleutels gaan niet mee in de exportenvelop.
 25. **Kerfstokregels alleen via plakken** (1 januari 2027). De envelop van 2048 bytes is te groot voor een leesbare QR. QR blijft alleen voor aansluiten en voor de eenmalige uitwisseling van ondertekeningssleutels.
 26. **Borg in de kerfstok** (1 januari 2027). Een groep kan per lid een borg bijhouden als garantie. Systemplot bewaart nooit geld: de borg ligt buiten de app, bijvoorbeeld contant bij een penningmeester. De app houdt alleen bij hoeveel ieder inlegde en waarschuwt bij te veel schuld. Er is geen partij die borgen van meerdere groepen bewaart.
+27. **Systemplot is de scanner** (2 januari 2027). Alles aan tafel gebeurt met tonen en scannen. Scannen is meedoen, boeken en bevestigen tegelijk.
+28. **Het geheime bericht** (2 januari 2027). Het geheime bericht is het tweede principe. Het gaat als onopvallende tekst zonder link en wordt geopend met "Open bericht". Besluit 20 (vaste envelop, geen kop) geldt alleen nog voor berichten.
+
+### Gewijzigde besluiten
+
+**Besluit 24 (vervangen):** De publieke sleutel zit in de boeking, aan tafel gescand. Sleutelwisseling via de groeps-QR is niet meer nodig; de ondertekeningssleutel reist mee in elke boeking.
+
+**Besluit 25 (vervallen):** Kerfstokregels gaan via QR in plaats van plakken. De envelop van 2048 bytes is niet meer nodig voor boekingen.
 
 ## Nog open (niet zelf invullen, voorleggen)
 
