@@ -2,6 +2,18 @@
 
 Stand: 2 januari 2027. Dit bestand wordt na elke taak bijgewerkt.
 
+## Versie 34 — Slank 2: de vier open vragen (samengevoegd)
+
+Besluit 29 vastgelegd in BESLUITEN.md. Vier open vragen beantwoord:
+1. Afspeelbescherming: bekende boekingen negeren, verzendmoment in berichten
+2. Vertrek: eindafrekening eerst, dan pas nieuwe groepssleutel. Open tekort als "vertrokken"
+3. Bijwerken: om beurten, app stelt tweede beurt voor
+4. Code rood: groepsinstelling met volgnummer, mee in uitnodiging en bijwerkreeks
+
+Samengevoegd op main na fixes voor twee bugs (afspraakmelding zonder afspraak, departing-status lek). Alle tests groen. Niet gepusht.
+
+---
+
 ## Versie 33 — Systemplot slank (samengevoegd)
 
 Besluit 27 en 28 vastgelegd in BESLUITEN.md. Scanner als startscherm, boekingen via compacte QR, geheim bericht met bericht/afspraak/code rood.
