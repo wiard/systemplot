@@ -115,3 +115,10 @@ Wacht op de eigenaar:
 | Taak | Status | Branch | Opmerking |
 |---|---|---|---|
 | Slank herstel | gebouwd en lokaal getest; agy-goedkeuring geblokkeerd | codex/systemplot-slank | Versie 32; zes herstelregressies en alle 15 `.cjs`-ingangspunten groen (60 taal-/schermmaatcombinaties, vijf offlinecontroles). Externe agy-herbeoordeling wacht op expliciete toestemming voor codedeling na afwijzing door automatische goedkeuringscontrole. Zie verslagen/slank-herstel.md. Niet gepusht of samengevoegd. |
+
+
+## Herstel 2: Systemplot slank
+
+| Taak | Status | Branch | Opmerking |
+|---|---|---|---|
+| Slank herstel 2 | gebouwd en lokaal getest | codex/systemplot-slank | Versie 33; volledige systemplot-slank-suite groen (NL/EN, mobiel/desktop, offline/update). Regressies voor 65-byte P-256-import en aflossing met borg bij beide leden. Native Safari en onafhankelijke review open. Zie verslagen/slank-herstel-2.md. Niet gepusht of samengevoegd. |

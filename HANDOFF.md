@@ -278,3 +278,10 @@ Uitgevoerd op `codex/systemplot-slank`, naar `opdrachten/slank-herstel.md`. Nieu
 Alle 15 `.cjs`-ingangspunten slagen: 60 taal-/schermmaatcombinaties en vijf offlinecontroles; de zes herstelregressies zijn groen. `node --check` en `git diff --check` slagen. Verslag: `verslagen/slank-herstel.md`.
 
 Agy-goedkeuring staat open: de headless review kon geen leescommando toestaan. De automatische goedkeuringscontrole blokkeerde zowel alle toolrechten uitschakelen als het delen van de volledige broncode met de externe agy-dienst zonder expliciete toestemming. Nog geen onafhankelijke goedkeuring. Niet gepusht of samengevoegd.
+
+
+## Slank herstel 2 — versie 33
+
+De twee fixes uit `opdrachten/slank-herstel-2.md` zijn uitgevoerd op `codex/systemplot-slank`: P-256-decompressie naar 65 bytes vóór raw import en borgcontrole vanuit het getekende saldo, met overslaan van de uitgavenbetaler. App en cache staan op 33.
+
+De volledige `testen/systemplot-slank.cjs`-suite slaagt: NL/EN op 390×844 en 1280×900, plus offline installatie, expliciete update 32→33 en offline herladen. Nieuwe regressies controleren beide sleutelpariteiten, 65-byte import met nagebootste Safari-beperking, en aflossing bij borg voor schuldenaar én schuldeiser zonder bevestiging. Syntaxcontrole en `git diff --check` slagen. Geen andere testingangspunten uitgevoerd. Native Safari en fysieke telefoons blijven te toetsen; onafhankelijke review staat open. Zie `verslagen/slank-herstel-2.md`. Niet gepusht of samengevoegd.
