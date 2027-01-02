@@ -18,8 +18,9 @@ async function suite(mode='all'){
    p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('fetching the script')&&!m.text().includes('Failed to load resource'))errors.push(m.text())});
    p.on('request',r=>{const url=new URL(r.url());if(r.isNavigationRequest())return r.respond({status:200,contentType:'text/html',body:html});if(url.protocol==='data:')return r.continue();const name=decodeURIComponent(url.pathname).slice(1);if(!name.includes('..')&&fs.existsSync(name)&&fs.statSync(name).isFile())return r.respond({status:200,body:fs.readFileSync(name),contentType:name.endsWith('.js')?'application/javascript':name.endsWith('.json')?'application/json':name.endsWith('.woff2')?'font/woff2':'image/png'});network.push(url.href);return r.abort()});
    await p.goto('http://localhost:8765');await run(p,`st.taal=${JSON.stringify(lang)};draw()`);
-   // 1. First use is scanner; setup is reached via My tables.
+   // 1. First use is scanner; setup is reached via My tables. Camera does not start automatically.
    assert.equal(await run(p,'st.s'),'scan');assert(await p.$('#camera'));assert(await p.$('[data-a=showWhat]'));assert(await p.$('[data-a=openMessage]'));
+   assert(await p.$('#start-scan'),'Start scanner button must be visible');assert.equal(await p.$eval('#camera',e=>!!e.srcObject),false,'Camera must not start automatically');
    await p.click('[data-v=home]');await p.click('[data-v=you]');await p.type('#alias',['Zeewind','Maanlicht','Bosuil'][i]);await p.type('#pass','proef-wachtzin-123');await p.click('#you button');await p.waitForFunction(()=>document.body.dataset.screen==='scan');
   }
   const [a,b,c]=pages;
@@ -193,16 +194,16 @@ async function suite(mode='all'){
   for(const context of contexts)await context.close();
  }
  // Offline release contract: all assets exist, installation is local, update stays explicit.
- const sw=fs.readFileSync('sw.js','utf8');assert(sw.includes("VERSION = '34'"));assert(source.includes('const VERSION=34;'));assert(sw.includes("event.data?.type === 'ACTIVATE_UPDATE'"));assert(sw.includes('cache.match'));
+ const sw=fs.readFileSync('sw.js','utf8');assert(sw.includes("VERSION = '35'"));assert(source.includes('const VERSION=35;'));assert(sw.includes("event.data?.type === 'ACTIVATE_UPDATE'"));assert(sw.includes('cache.match'));
  const assets=sw.match(/const ASSETS = \[([\s\S]*?)\];/)[1].match(/'([^']+)'/g).map(s=>s.slice(1,-1));for(const asset of assets)assert(fs.existsSync(asset));
  if(mode==='all'||mode==='lifecycle')await offlineTest(browser);
  }finally{await browser.close()}
 }
 async function offlineTest(browser){
- const http=require('node:http'),path=require('node:path');let revision=33;
- const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const name=pathname==='/'?'index.html':pathname.slice(1);if(name.includes('..')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);res.end();return}res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',name.endsWith('.html')?'text/html':name.endsWith('.js')?'application/javascript':name.endsWith('.json')?'application/json':name.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(name==='sw.js'?fs.readFileSync(name,'utf8').replace("VERSION = '34'",`VERSION = '${revision}'`):fs.readFileSync(name))});
+ const http=require('node:http'),path=require('node:path');let revision=34;
+ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const name=pathname==='/'?'index.html':pathname.slice(1);if(name.includes('..')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);res.end();return}res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',name.endsWith('.html')?'text/html':name.endsWith('.js')?'application/javascript':name.endsWith('.json')?'application/json':name.endsWith('.woff2')?'font/woff2':'application/octet-stream');res.end(name==='sw.js'?fs.readFileSync(name,'utf8').replace("VERSION = '35'",`VERSION = '${revision}'`):fs.readFileSync(name))});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const context=await browser.createBrowserContext(),p=await context.newPage();
- try{await p.goto(`http://127.0.0.1:${server.address().port}/`);await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);revision=34;await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});await p.waitForSelector('#update:not([hidden])');assert.equal(await p.evaluate(()=>document.querySelector('#update-button').disabled),false);await p.click('#update-button');await p.waitForFunction(async()=>!(await caches.keys()).includes('tafel-offline-33'));await p.setOfflineMode(true);await p.reload();await p.waitForSelector('#camera');assert.equal(await p.evaluate(()=>document.body.dataset.screen),'scan');console.log('PASS offline installation, explicit update and offline reload');
+ try{await p.goto(`http://127.0.0.1:${server.address().port}/`);await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);revision=35;await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});await p.waitForSelector('#update:not([hidden])');assert.equal(await p.evaluate(()=>document.querySelector('#update-button').disabled),false);await p.click('#update-button');await p.waitForFunction(async()=>!(await caches.keys()).includes('tafel-offline-34'));await p.setOfflineMode(true);await p.reload();await p.waitForSelector('#camera');assert.equal(await p.evaluate(()=>document.body.dataset.screen),'scan');console.log('PASS offline installation, explicit update and offline reload');
  }finally{await context.close();await new Promise(resolve=>server.close(resolve))}
 }
 module.exports=suite;

@@ -33,6 +33,7 @@ Vraagt agy om toestemming of loopt hij af: review zelf doen, verslag schrijven, 
 - Wat niet in het plan staat, gebeurt niet. Nieuwe ideeën gaan als voorstel naar HANDOFF.md.
 - Open besluiten in BESLUITEN.md vul je nooit zelf in. Leg ze voor in HANDOFF.md.
 - HANDOFF.md en verslag noemen altijd dezelfde testuitslag.
+- **Nooit `git stash drop` of `rm -rf` op werk dat niet van jou is.** Meld het en wacht op instructies.
 
 ## Tests
 

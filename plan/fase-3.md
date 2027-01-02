@@ -103,29 +103,12 @@ Wacht op de eigenaar:
 | Zes aan tafel | gebouwd en lokaal getest | codex/zes-aan-tafel | Alle 14 Node-testbestanden groen; verslagen/zes-aan-tafel.md; niet gepusht |
 
 
-## Vervolg: Systemplot slank
+## Systemplot slank (versie 31-35)
 
 | Taak | Status | Branch | Opmerking |
 |---|---|---|---|
-| Systemplot slank | gebouwd en lokaal getest; grenzen expliciet vastgelegd | codex/systemplot-slank | Versie 31; 15 `.cjs`-ingangspunten groen (60 taal-/schermmaatcombinaties, vijf offlinecontroles); volledige suite na laatste sleutelbindingcorrectie opnieuw groen. Zie verslagen/systemplot-slank.md voor de QR-groottegrens, offline ledenontdekking en herhalen van regels. Fysieke telefoons en onafhankelijke review open; niet gepusht. |
-
-
-## Herstel: Systemplot slank
-
-| Taak | Status | Branch | Opmerking |
-|---|---|---|---|
-| Slank herstel | gebouwd en lokaal getest; agy-goedkeuring geblokkeerd | codex/systemplot-slank | Versie 32; zes herstelregressies en alle 15 `.cjs`-ingangspunten groen (60 taal-/schermmaatcombinaties, vijf offlinecontroles). Externe agy-herbeoordeling wacht op expliciete toestemming voor codedeling na afwijzing door automatische goedkeuringscontrole. Zie verslagen/slank-herstel.md. Niet gepusht of samengevoegd. |
-
-
-## Herstel 2: Systemplot slank
-
-| Taak | Status | Branch | Opmerking |
-|---|---|---|---|
-| Slank herstel 2 | gebouwd en lokaal getest | codex/systemplot-slank | Versie 33; volledige systemplot-slank-suite groen (NL/EN, mobiel/desktop, offline/update). Regressies voor 65-byte P-256-import en aflossing met borg bij beide leden. Native Safari en onafhankelijke review open. Zie verslagen/slank-herstel-2.md. Niet gepusht of samengevoegd. |
-
-
-## Slank 2: de vier open vragen
-
-| Taak | Status | Branch | Opmerking |
-|---|---|---|---|
-| Slank 2 | gebouwd, lokaal getest en intern goedgekeurd | codex/slank-2 | Versie 34; alle zes punten en tien scenario’s. Alle 15 testingangen na reviewcorrecties groen: 60 NL/EN-schermmaatcombinaties op 390/1280 px en vijf offlinecontroles, inclusief update 33→34. Commit 4f86cae. Agy extern geblokkeerd door automatische goedkeuringscontrole; interne dirigent-review goedgekeurd na herstel. Zie verslagen/slank-2.md en verslagen/slank-2-review.md. Geen push of merge. |
+| Systemplot slank v31 | samengevoegd | main | Scanner als startscherm, boekingen via QR, geheim bericht. Afgekeurd door agy. |
+| Slank herstel v32 | samengevoegd | main | Korte lidnummers, sleutel binnen AES-GCM. Afgekeurd door agy (Safari/WebKit). |
+| Slank herstel 2 v33 | samengevoegd | main | P-256 decompressie, borgcontrole gefixed. Goedgekeurd door agy. |
+| Slank 2 v34 | samengevoegd | main | Besluit 29: afspeelbescherming, vertrek, bijwerken om beurten, code rood. |
+| Camera niet automatisch v35 | klaar | main | Camera start pas na tik, niet automatisch. Test erbij. |
